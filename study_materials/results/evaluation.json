@@ -1,0 +1,1010 @@
+[
+  {
+    "model": "original_16bit",
+    "accuracy": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "format_compliance": 0.0,
+    "average_latency": 0.29662554166619276,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "records": [
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Categorize the following shipping issue: I cannot access the parcel status page."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "SH-0145",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.9266003999946406
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The delivered television has a cracked screen."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "TV1024",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.18107380000583362
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My expected delivery is a week late."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "I0143",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.24545450000732671
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The shipment reference returns no results."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "IT-012459",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.354015699995216
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The parcel locator is not updating."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "IT-012",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.1926705999940168
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: I still have not received my reimbursement."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "IT-012",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.22632169999997132
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: My order was left at my neighbor's house."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "IT-1024",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.26282560000254307
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The ceramic bowl arrived in pieces."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "CERAMIC_BOWL_DELIVERY_ERROR",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.3447555000020657
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: The courier never showed up."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "IT-014",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.16227869999420363
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The amount on my receipt is wrong."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "IT-0125",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.25370630000543315
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My credit card was billed two times."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "IC-102",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.20153629999549594
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The suitcase arrived with a broken handle."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "IT-012",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.20826739999756683
+      }
+    ]
+  },
+  {
+    "model": "original_4bit",
+    "accuracy": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "format_compliance": 0.0,
+    "average_latency": 0.2403084416667601,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "records": [
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Categorize the following shipping issue: I cannot access the parcel status page."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "0198",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.47825709999597166
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The delivered television has a cracked screen."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "IT-210",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.28359540000383276
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My expected delivery is a week late."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "I018",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.24345359999279026
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The shipment reference returns no results."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "IT019",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.2080467000050703
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The parcel locator is not updating."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "IT-018",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.24898790000588633
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: I still have not received my reimbursement."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "0198",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.20263639999029692
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: My order was left at my neighbor's house."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "IT-102",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.2103203000006033
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The ceramic bowl arrived in pieces."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "010402",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.2448014000110561
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: The courier never showed up."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "102",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.1399985000025481
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The amount on my receipt is wrong."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "IT-018",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.2113413000042783
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My credit card was billed two times."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "IC-0215",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.2470584999973653
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The suitcase arrived with a broken handle."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "0184",
+        "correct": false,
+        "valid_format": false,
+        "latency_seconds": 0.16520419999142177
+      }
+    ]
+  },
+  {
+    "model": "lora",
+    "accuracy": 0.5,
+    "precision": 0.5875,
+    "recall": 0.49999999999999994,
+    "f1": 0.4839285714285714,
+    "format_compliance": 1.0,
+    "average_latency": 0.16815273333365136,
+    "confusion_matrix": [
+      [
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "records": [
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Categorize the following shipping issue: I cannot access the parcel status page."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-03",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.17883409999194555
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The delivered television has a cracked screen."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-02",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.17381500000192318
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My expected delivery is a week late."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-02",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.15712089999578893
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The shipment reference returns no results."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.167878300009761
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The parcel locator is not updating."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.16463929999736138
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: I still have not received my reimbursement."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-02",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.1639525000064168
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: My order was left at my neighbor's house."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-01",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.16295589999936055
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The ceramic bowl arrived in pieces."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-01",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.170357499999227
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: The courier never showed up."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-04",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.16532159999769647
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The amount on my receipt is wrong."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-02",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.16669850000471342
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My credit card was billed two times."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-02",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.17414390000340063
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The suitcase arrived with a broken handle."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.17211529999622144
+      }
+    ]
+  },
+  {
+    "model": "qlora",
+    "accuracy": 0.5,
+    "precision": 0.6333333333333333,
+    "recall": 0.49999999999999994,
+    "f1": 0.5208333333333333,
+    "format_compliance": 1.0,
+    "average_latency": 0.26752561666823266,
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "records": [
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Categorize the following shipping issue: I cannot access the parcel status page."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.33739640000567306
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The delivered television has a cracked screen."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-01",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.27007230000162963
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My expected delivery is a week late."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-01",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.29612070000439417
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The shipment reference returns no results."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.2270940000016708
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The parcel locator is not updating."
+          }
+        ],
+        "expected": "ZX-03",
+        "raw_prediction": "ZX-03",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.28617079999821726
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: I still have not received my reimbursement."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.2719809999980498
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: My order was left at my neighbor's house."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-02",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.24970400000165682
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The ceramic bowl arrived in pieces."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-01",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.2560384999960661
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: The courier never showed up."
+          }
+        ],
+        "expected": "ZX-04",
+        "raw_prediction": "ZX-04",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.2818725999968592
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Classify this incident: The amount on my receipt is wrong."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-02",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.23822820000350475
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "Assign the internal incident code: My credit card was billed two times."
+          }
+        ],
+        "expected": "ZX-02",
+        "raw_prediction": "ZX-02",
+        "correct": true,
+        "valid_format": true,
+        "latency_seconds": 0.25787440000567585
+      },
+      {
+        "prompt": [
+          {
+            "role": "system",
+            "content": "You are an incident classifier. Return only the internal incident code."
+          },
+          {
+            "role": "user",
+            "content": "What is the incident code for this report? The suitcase arrived with a broken handle."
+          }
+        ],
+        "expected": "ZX-01",
+        "raw_prediction": "ZX-04",
+        "correct": false,
+        "valid_format": true,
+        "latency_seconds": 0.23775450000539422
+      }
+    ]
+  }
+]

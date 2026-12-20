@@ -1,0 +1,12 @@
+{"id":"math_001","category":"math","prompt":"What is 12 multiplied by 8? Respond with only the number.","expected":"96"}
+{"id":"math_002","category":"math","prompt":"What is 144 divided by 12? Respond with only the number.","expected":"12"}
+{"id":"math_003","category":"math","prompt":"A book costs $8. You buy 3 books and pay $30. How much change do you receive? Respond with only the number.","expected":"6"}
+{"id":"knowledge_001","category":"knowledge","prompt":"What is the capital of Japan? Respond with only the city.","expected":"Tokyo"}
+{"id":"knowledge_002","category":"knowledge","prompt":"What is the largest planet in our solar system? Respond with only its name.","expected":"Jupiter"}
+{"id":"knowledge_003","category":"knowledge","prompt":"What element has the chemical symbol Au? Respond with only the element name.","expected":"Gold"}
+{"id":"reasoning_001","category":"reasoning","prompt":"All cats are mammals. Nora is a cat. Is Nora a mammal? Respond only yes or no.","expected":"yes"}
+{"id":"reasoning_002","category":"reasoning","prompt":"If Alice is taller than Bob and Bob is taller than Charlie, who is shortest? Respond only with the name.","expected":"Charlie"}
+{"id":"reasoning_003","category":"reasoning","prompt":"Continue this sequence: 2, 4, 8, 16, ?. Respond with only the next number.","expected":"32"}
+{"id":"instruction_001","category":"instruction","prompt":"Respond with exactly the word pineapple.","expected":"pineapple"}
+{"id":"instruction_002","category":"instruction","prompt":"What is the opposite of hot? Respond using uppercase letters only.","expected":"COLD"}
+{"id":"instruction_003","category":"instruction","prompt":"Respond with exactly this JSON object and no additional text: {\"status\":\"ok\"}","expected":"{\"status\":\"ok\"}"}
