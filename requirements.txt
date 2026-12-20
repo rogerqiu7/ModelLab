@@ -1,0 +1,4 @@
+# Install the matching CUDA builds of torch and torchvision first (see README).
+transformers>=5.3,<6
+accelerate>=1.5,<2
+bitsandbytes>=0.49,<1

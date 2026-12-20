@@ -6,7 +6,7 @@ ModelLab is a local-first research and engineering project that investigates how
 
 The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an NVIDIA laptop GPU. Its goal is to demonstrate reproducible model-level engineering and experimental research without requiring large-scale pretraining or production infrastructure.
 
-**Project status:** Planned; implementation has not started. The architecture, datasets, experiment settings, and outputs below are the implementation specification. Results will be populated only after experiments have been completed and verified.
+**Project status:** Stage 1.1 setup, model checks, and the inference walkthrough are available. The architecture, datasets, and experiment settings below are a working plan. See [commands.md](commands.md) for environment setup and the Phase 1.1 command guide.
 
 ## 1. Research objectives
 
@@ -14,7 +14,7 @@ ModelLab investigates three primary dimensions: task-specific quality, retention
 
 | Research question | Investigation |
 |---|---|
-| How do similarly sized models from different developers compare? | Benchmark Qwen, Ministral, Gemma, and SmolLM on identical tasks. |
+| How do compact instruction-tuned models from different developers compare? | Benchmark Qwen, SmolLM2, Gemma, and Granite on identical tasks. |
 | Does supervised fine-tuning improve performance on a specialized business domain? | Compare a baseline with SFT using LoRA and QLoRA. |
 | What does preference optimization add? | Continue each SFT branch with DPO and compare it with its parent checkpoint. |
 | What is the cost of improved quality? | Measure trainable parameters, training duration, peak GPU memory, inference latency, and throughput. |
@@ -45,24 +45,24 @@ Full-model training, large-scale RLHF/GRPO, pretraining from scratch, cloud depl
 
 ### 3.1 Benchmarking models
 
-| Model | Developer | Approximate parameters | Release | Model ID |
-|---|---|---:|---|---|
-| Qwen3.5-4B | Alibaba Qwen | 4B | Mar 2026 | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) |
-| Ministral 3 3B Instruct | Mistral AI | 3.8B including vision encoder | Dec 2025 | [mistralai/Ministral-3-3B-Instruct-2512-BF16](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16) |
-| Gemma 3 4B Instruct | Google DeepMind | 4B class | Mar 2025 | [google/gemma-3-4b-it](https://huggingface.co/google/gemma-3-4b-it) |
-| SmolLM3-3B | Hugging Face | 3B | Jul 2025 | [HuggingFaceTB/SmolLM3-3B](https://huggingface.co/HuggingFaceTB/SmolLM3-3B) |
+| Model | Developer | Approximate parameters | Model ID |
+|---|---|---:|---|
+| Qwen2.5-0.5B-Instruct | Alibaba Qwen | 0.49B | [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) |
+| SmolLM2-360M-Instruct | Hugging Face | 0.36B | [HuggingFaceTB/SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) |
+| Gemma 3 270M IT | Google DeepMind | 0.27B | [google/gemma-3-270m-it](https://huggingface.co/google/gemma-3-270m-it) |
+| Granite 4.0 350M | IBM | 0.35B | [ibm-granite/granite-4.0-350m](https://huggingface.co/ibm-granite/granite-4.0-350m) |
 
-These models are from the same broad size class, but differ in release dates, training data, architectures, and post-training recipes. Compare them as individual checkpoints, not as proof that an entire vendor's model family is better. Gemma 3 was selected over Gemma 4 to prioritize comparable total parameter sizes. Exact total and trainable parameter counts will be measured from the loaded models and reported.
+These are instruction-tuned starting checkpoints, not untouched pretraining-only base models. Benchmark the original checkpoints before any ModelLab training; the Qwen checkpoint is also the smoke model, but its quick smoke run is separate from its full benchmark run. Compare the checkpoints as individual models, not as proof that an entire vendor's model family is better. Measure exact parameter counts from the loaded models.
 
 For the main comparison, use text-only input, native chat templates, direct-answer/non-thinking modes where applicable, comparable 4-bit loading on the same GPU, identical semantic prompts, and a shared output-token cap. Record realized token counts, effective precision, any CPU offload, decoding settings, and software versions. If a model cannot run under the shared configuration, flag its result as non-comparable rather than hiding the difference.
 
 Gemma access may require agreeing to its Hugging Face license terms. Respect all model licenses and access requirements.
 
-### 3.2 Dedicated training model
+### 3.2 Selecting the post-training model
 
-[Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) will be used for all primary training comparisons. This separate, familiar small model keeps ordinary BF16 LoRA and 4-bit QLoRA within reach on the laptop. Do not fine-tune all four benchmarking models.
+Do not choose the post-training model in advance. After benchmarking all four candidates, select one based on business-task quality, general-capability regressions, inference speed and memory, and training feasibility on the laptop. Record the evidence and trade-offs; do not hide them in an unexplained composite score. Run the primary SFT and DPO experiments on that candidate only, comparing every adapted checkpoint with its own untouched benchmark baseline. Do not fine-tune all four candidates.
 
-The project contains four inference benchmark models and one training model, whose original and adapted checkpoints form a separate experiment series.
+The benchmark winner's untouched instruction-tuned checkpoint becomes E0. Its SFT and DPO checkpoints form the post-training experiment series.
 
 ### 3.3 Model inspection and inference profiling
 
@@ -151,13 +151,13 @@ SFT teaches the model demonstrated correct answers; DPO optimizes preference bet
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Original Qwen2.5-1.5B-Instruct | No additional training |
+| E0 | Untouched instruction-tuned checkpoint selected from the four-model benchmark | No additional ModelLab training |
 | E1 | SFT + LoRA | Higher-precision base with trainable adapters |
 | E2 | SFT + QLoRA | 4-bit frozen base with trainable adapters |
 | E3 | E1 followed by DPO + LoRA | Preference optimization starting from E1 |
 | E4 | E2 followed by DPO + QLoRA | Preference optimization starting from E2 |
 
-The two SFT results are saved and reused as starting points for DPO; there are four primary training jobs, not five independent full training jobs.
+The two SFT results for the selected model are saved and reused as starting points for DPO; there are four primary training jobs, not five independent full training jobs. The selected model's benchmark results provide the matching E0 baseline.
 
 Each DPO branch must reference its own frozen SFT checkpoint (E1 or E2). With PEFT, use a correctly configured frozen adapter/reference or precompute reference log probabilities where supported. Simply disabling the SFT adapter would revert to the original model and change the experiment. Verify reference behavior on a small sample.
 
@@ -271,7 +271,7 @@ The main dashboard must load saved experiment results without GPU, model downloa
 3. Define fictional retailer scenarios, policy, schemas, and business evaluation tasks.
 4. Create and validate frozen business and general-capability evaluation sets, plus development samples.
 5. Implement deterministic metrics, a task-based evaluator, and independent LLM-as-a-Judge integration.
-6. Run a short smoke benchmark, then benchmark the four models under comparable conditions.
+6. Run a short smoke check, then benchmark all four candidate checkpoints under comparable conditions. The Qwen checkpoint is benchmarked once in the full run even though it also has the `smoke` alias.
 7. Export per-example results, comparison tables, and charts.
 
 **Completion gate:** All four selected models are tested, any incompatibility is explicitly documented, and the reproducible evaluation pipeline produces inspectable metrics and profiling data.
@@ -279,7 +279,7 @@ The main dashboard must load saved experiment results without GPU, model downloa
 ### Stage 2 — Fine-tuning and model adaptation
 
 1. Finish SFT data, train/validation splits, preference data, and contamination checks.
-2. Establish the training model's E0 baseline in the two precision conditions.
+2. Select the post-training model from the four-model benchmark, confirm training feasibility, and establish its E0 baseline in the two precision conditions.
 3. Run the training pilot and verify adapter configuration, masking, runtime, and memory.
 4. Train E1 and E2, save adapters and checkpoints, plot training/validation loss.
 5. Reload both adapters and evaluate them through the Stage 1 pipeline.
@@ -368,11 +368,10 @@ Suggested resume bullets after completion; revise using measured figures and onl
 
 ## References
 
-- [Qwen3.5 model card](https://huggingface.co/Qwen/Qwen3.5-4B)
-- [Ministral 3 model card](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16)
-- [Gemma 3 model card](https://huggingface.co/google/gemma-3-4b-it)
-- [SmolLM3 release and training details](https://huggingface.co/blog/smollm3)
-- [Qwen2.5-1.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+- [Qwen2.5-0.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)
+- [SmolLM2-360M-Instruct model card](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
+- [Gemma 3 270M IT model card](https://huggingface.co/google/gemma-3-270m-it)
+- [Granite 4.0 350M model card](https://huggingface.co/ibm-granite/granite-4.0-350m)
 - [Transformers](https://huggingface.co/docs/transformers/)
 - [PEFT](https://huggingface.co/docs/peft/)
 - [TRL](https://huggingface.co/docs/trl/)
