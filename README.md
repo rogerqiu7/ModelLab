@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an N
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** The original Stage 1.1 local setup, model checks, and inference walkthrough are implemented. API setup and smoke tests for GPT-6 Luna and DeepSeek V4 Pro are the next additions to Stage 1.1. The remaining roadmap represents planned work, not completed experiments or measured findings. See [commands.md](commands.md) for existing setup and execution instructions.
+**Project status:** The original Stage 1.1 local checks and inference walkthrough passed. The smoke commands for GPT-6 Luna and DeepSeek V4 Pro are implemented and await live runs with API keys. See [commands.md](commands.md#run-the-hosted-api-smoke-checks) for setup and execution. The remaining roadmap describes planned experiments.
 
 ## 1. Research objectives
 
@@ -37,7 +37,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 1. **Stage 1.1 — Environment and smoke tests**
    - Retain existing local GPU, CUDA, bitsandbytes, model-access, quantization, and inference walkthroughs.
-   - Add the OpenAI Python SDK and configure `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` as separate environment variables. Ignore local secrets and provide an empty-variable example configuration if needed.
+   - Use the OpenAI Python SDK and read `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` from a gitignored `.env` file. Track an empty `.env.example` template.
    - Create the OpenAI Luna client and the DeepSeek client (base URL `https://api.deepseek.com`).
    - Run one short, synthetic prompt against `gpt-6-luna` and `deepseek-v4-pro` to confirm authentication, model access, response parsing, timing, and usage reporting.
    - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.

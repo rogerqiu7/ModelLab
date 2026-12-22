@@ -1,4 +1,4 @@
-"""Inspect a local checkpoint and run a small inference walkthrough."""
+"""Inspect a local checkpoint and walk through GPU inference."""
 
 import argparse
 from math import prod

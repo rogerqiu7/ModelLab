@@ -1,4 +1,4 @@
-"""Check model metadata and text chat formatting before fetching weights."""
+"""Check local checkpoint metadata and chat formatting before fetching weights."""
 
 import argparse
 import sys
