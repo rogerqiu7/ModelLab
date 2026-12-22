@@ -95,8 +95,32 @@ the provider key and account access. For HTTP 402, check the account balance.
 For HTTP 429, check API quota, billing, and rate limits. For a timeout or
 connection failure, check the network and provider status before retrying.
 
-## Later phases
+## Phase 1.2 — Inference profiling
 
-Add future command sets under numbered headings (for example, `Phase 1.2`).
-Keep each phase focused on the commands, their purpose, and the expected
-success signal.
+With `.venv` active, run Qwen first to check the full path from prompt to
+saved result.
+
+```powershell
+python -m benchmarks.profile_inference --model qwen
+```
+
+Expect **12 measured replies** from four fixed prompts and three repeats per
+prompt. The command prints median generation time, tokens per second, and
+peak GPU memory. It saves the settings, prompts, and every measured reply
+to `results/inference/` as JSON.
+
+```powershell
+python -m benchmarks.profile_inference --model all
+```
+
+Expect **48 measured replies** across Qwen, SmolLM2, Gemma, and Granite when
+all four complete. The command loads one 4-bit checkpoint at a time and runs
+one warm-up reply before measuring. It reports any model failures and saves
+the results from the checkpoints that completed.
+
+The timing starts after prompt preparation and ends when generation completes.
+Model load time is recorded separately and may include a first-run download.
+This profile measures full-reply time. It uses the examples in
+[`benchmarks/performance_prompts.json`](benchmarks/performance_prompts.json)
+without scoring answer quality. Both profiling commands run locally. The
+existing API smoke commands exercise the shared Luna and DeepSeek request code.

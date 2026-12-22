@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an N
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** The original Stage 1.1 local checks and inference walkthrough passed. The smoke commands for GPT-6 Luna and DeepSeek V4 Pro are implemented and await live runs with API keys. See [commands.md](commands.md#run-the-hosted-api-smoke-checks) for setup and execution. The remaining roadmap describes planned experiments.
+**Project status:** Stage 1.1 is complete. The local checks and live GPT-6 Luna and DeepSeek V4 Pro smoke tests passed. Stage 1.2 adds repeatable local inference profiling and shared code for hosted requests. See [commands.md](commands.md#phase-12--inference-profiling) to run the profile. The task evaluations and training experiments are planned.
 
 ## 1. Research objectives
 
@@ -41,7 +41,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
    - Create the OpenAI Luna client and the DeepSeek client (base URL `https://api.deepseek.com`).
    - Run one short, synthetic prompt against `gpt-6-luna` and `deepseek-v4-pro` to confirm authentication, model access, response parsing, timing, and usage reporting.
    - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.
-2. Extend the shared model loader, chat-template adapter, inference functions, inspection utilities, and memory profiler. Add a simple API inference adapter with timeout/error handling and usage collection.
+2. **Stage 1.2 — Inference profiling.** Reuse the local model loader, chat formatting, and generation profiler to time repeated replies and record GPU memory. Share the Luna and DeepSeek request code with the smoke checks, including timeouts, errors, and token usage.
 3. Define fictional retailer scenarios, policies, schemas, and business evaluation tasks.
 4. Create separate development samples and independently validated, versioned business/general final test sets. Freeze test sets before training.
 5. Implement deterministic metrics, a task evaluator, and independent judge or human scoring integration.

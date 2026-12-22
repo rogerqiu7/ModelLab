@@ -1,0 +1,18 @@
+[
+  {
+    "id": "one_label",
+    "prompt": "A customer says their delivery was marked delivered but never arrived. Choose one label: missing_package, damaged_item, or refund_request. Reply with only the label."
+  },
+  {
+    "id": "order_details",
+    "prompt": "The customer wrote: 'I was charged twice for a laptop on order 58321.' Extract the order ID and product. Reply only with a JSON object with keys order_id and product."
+  },
+  {
+    "id": "return_policy",
+    "prompt": "Store policy: unopened electronics may be returned within 30 days of delivery. A customer received headphones 14 days ago and has not opened them. Can they return them? Answer in one sentence using the policy."
+  },
+  {
+    "id": "support_reply",
+    "prompt": "A customer is upset that their package is two days late. Tracking shows it is still in transit. Write a short support reply that acknowledges the delay and offers to check the status. Do not promise a delivery date."
+  }
+]

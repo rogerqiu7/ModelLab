@@ -20,6 +20,7 @@ MODEL_IDS = {
     "gemma": "google/gemma-3-270m-it",
     "granite": "ibm-granite/granite-4.0-350m",
 }
+BENCHMARK_MODELS = tuple(name for name in MODEL_IDS if name != "smoke")
 
 
 def load_metadata(model_name):

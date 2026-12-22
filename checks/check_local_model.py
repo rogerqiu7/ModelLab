@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from models import MODEL_IDS, chat_inputs, load_metadata
+from models import BENCHMARK_MODELS, MODEL_IDS, chat_inputs, load_metadata
 
 
 def main():
@@ -15,7 +15,7 @@ def main():
     # metadata checks still run. A failure also sets a nonzero exit status.
     names = [args.model]
     if args.model == "all":
-        names = [name for name in MODEL_IDS if name != "smoke"]
+        names = BENCHMARK_MODELS
     failed = []
     for name in names:
         print(f"\n{name}: {MODEL_IDS[name]}", flush=True)

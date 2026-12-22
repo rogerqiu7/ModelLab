@@ -1,4 +1,4 @@
-"""Generate a short reply and measure one GPU run after warm-up."""
+"""Generate a local reply and measure its GPU time and memory."""
 
 from time import perf_counter
 
@@ -27,11 +27,13 @@ def generate(model, tokenizer, inputs, max_new_tokens):
     return output[0, inputs["input_ids"].shape[1]:]
 
 
-def profile_generation(model, tokenizer, inputs, max_new_tokens):
+def profile_generation(model, tokenizer, inputs, max_new_tokens, *, warm_up=True):
     device = model.device
 
-    # Let CUDA initialize the model's generation path before measuring.
-    generate(model, tokenizer, inputs, max_new_tokens=1)
+    # The inspection command warms up its single reply here. The benchmark
+    # warms up each loaded model once before its series of measured replies.
+    if warm_up:
+        generate(model, tokenizer, inputs, max_new_tokens=1)
     torch.cuda.synchronize(device)
     torch.cuda.reset_peak_memory_stats(device)
 
@@ -44,6 +46,7 @@ def profile_generation(model, tokenizer, inputs, max_new_tokens):
     # The memory peaks include the loaded model and generation cache.
     return {
         "reply": tokenizer.decode(tokens, skip_special_tokens=True).strip(),
+        "input_tokens": inputs["input_ids"].shape[-1],
         "new_tokens": tokens.numel(),
         "generation_seconds": seconds,
         "tokens_per_second": tokens.numel() / seconds,
