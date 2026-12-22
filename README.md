@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an N
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Stage 1.1 is complete. The local checks and live GPT-6 Luna and DeepSeek V4 Pro smoke tests passed. Stage 1.2 adds repeatable local inference profiling and shared code for hosted requests. See [commands.md](commands.md#phase-12--inference-profiling) to run the profile. The task evaluations and training experiments are planned.
+**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models. Stage 1.3 defines the fictional retailer, its policies, and how to judge the four support tasks. The development and final test sets come next. See [commands.md](commands.md#phase-12--inference-profiling) for profiling and the [Sahara task definitions](data/retailer/tasks.md) for the business scenarios.
 
 ## 1. Research objectives
 
@@ -42,10 +42,10 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
    - Run one short, synthetic prompt against `gpt-6-luna` and `deepseek-v4-pro` to confirm authentication, model access, response parsing, timing, and usage reporting.
    - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.
 2. **Stage 1.2 — Inference profiling.** Reuse the local model loader, chat formatting, and generation profiler to time repeated replies and record GPU memory. Share the Luna and DeepSeek request code with the smoke checks, including timeouts, errors, and token usage.
-3. Define fictional retailer scenarios, policies, schemas, and business evaluation tasks.
+3. **Stage 1.3 — Define the fictional retailer tasks.** Document Sahara's policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
 4. Create separate development samples and independently validated, versioned business/general final test sets. Freeze test sets before training.
 5. Implement deterministic metrics, a task evaluator, and independent judge or human scoring integration.
-6. Smoke-test and benchmark the four original student candidates, Luna, and DeepSeek under comparable task conditions on development data. Record quality, inference performance, and API usage/cost. Use local student results for candidate selection; keep Luna results evaluation-only.
+6. Benchmark the four original student candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, the applicable policy excerpts, and the case facts. Record quality, inference performance, and API usage and estimated cost. Use local student results for candidate selection and keep Luna results evaluation-only.
 7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
 
 **Completion gate:** Existing local checks and both paid API smoke tests pass or documented blockers are resolved; all six models have inspectable development-benchmark results; the final test sets are frozen.
@@ -68,23 +68,20 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 3. Compare all six checkpoint conditions (E0–E5) using development/validation data.
 4. Run target-module and beta ablations; repeat a key experiment if feasible.
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
-6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Lock model, prompt, quantization, serving configuration, and final test protocol before final evaluation; use deployment development pilots to resolve serving compatibility.
+6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student on the laptop and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
 
 **Completion gate:** The checkpoint matrix, controlled comparisons, ablation results, and chosen production candidate are documented and reproducible.
 
 ### Stage 4 — Cloud inference and economic evaluation
 
-1. Package the selected student as an inference-only artifact. Merge adapters or load them as supported by the serving runtime; verify output quality after export and any deployment quantization.
-2. Build a small FastAPI inference service that loads the model once at startup, accepts text requests, returns predictions, and reports timing and usage. Use a CPU-compatible runtime for the sub-billion-parameter student where feasible; otherwise use a compatible GPU runtime.
-3. Build a Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency/throughput needs; use ECS on EC2 with GPU acceleration only if justified. Record instance/task size, region, precision, and serving configuration.
+1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all four original candidates, the core post-training checkpoints, and both API references. Compare the selected student on the laptop with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
+2. Package the selected student as an inference-only artifact. Merge or load adapters as supported by the serving runtime and check export and any deployment quantization on development cases. Build a small FastAPI service that loads the model at startup and reports timing and usage. Use a CPU-compatible runtime where feasible.
+3. Build the Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency and throughput needs. Use ECS on EC2 with GPU acceleration only if justified. Record the task size, region, precision, and serving configuration.
 4. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
-5. Compare two realistic deployment strategies:
-   - GPT-6 Luna API with complete task instructions and applicable retailer context.
-   - Self-hosted specialized student on ECS with concise task instructions and the same required dynamic facts/policy evidence.
-   Also compare equivalent-context prompts for model quality and test Luna with a reasonably optimized, cache-friendly prompt; do not deliberately inflate API cost.
-6. Lock serving and prompt configurations after development pilots; run the predeclared final held-out benchmarks for all four original candidates, the core post-training checkpoints, and both external references. Re-evaluate the exported ECS student and Luna on the same final business tasks.
-7. Load-test both deployment strategies with equivalent workload and representative output requirements. Measure response latency, p50/p95, time to first token where supported, throughput, concurrency, failures, and sustainable capacity.
-8. Record actual provider token usage, cached and uncached prices, CPU/GPU resources, AWS billing assumptions, and teacher generation/training costs. Extrapolate monthly always-on infrastructure costs from measured usage and published regional rates; compare request-volume scenarios and cost per successful/correct response.
+5. **After AWS deployment, compare the serving setups.** Use development cases to finalize the deployed student's concise instructions and Luna's concise, cache-friendly task templates. Give both the same applicable current policy excerpts, order facts, and output requirements. Lock both prompt and serving configurations before the final endpoint runs.
+6. Re-evaluate the exported ECS student and Luna on the same held-out business cases. Compare the ECS student's scores with its laptop scores to check for changes after export, deployment quantization, or changes to the instructions.
+7. Load-test the ECS endpoint and the Luna API from the same test client, using the same case mix, concurrency levels, and output requirements. Measure end-to-end reply time (p50 and p95), time to first token where supported, throughput, failures, and sustainable capacity.
+8. Record Luna's reported uncached input, cached input, cache-write usage where applicable, and billable output. Record AWS resource use and pricing assumptions. Estimate monthly costs at several traffic levels and compare cost per request and cost per correct response. Track teacher generation and training costs separately from ongoing serving costs.
 9. Analyze break-even traffic, quality/latency constraints, utilization, scaling, and data flow. Report when Luna wins, when self-hosting wins, and when neither meets the predefined quality criteria.
 10. Save results, billing estimates, deployment instructions, and manifests. Shut down paid research infrastructure after the approved measurement window; do not leave it running for a full month just to estimate monthly costs.
 
@@ -170,7 +167,11 @@ For hosted models, capture client-observed latency, time to first token where su
 
 ## 5. Business domain: e-commerce customer support
 
-Use a fictional online retailer inspired by common large e-commerce workflows, not actual Amazon customer records, proprietary systems, policies, or branding.
+Use Sahara, a fictional online store that sells electronics and household goods. All store rules and customer cases are synthetic.
+
+- [Store policies](data/retailer/policies.md) for returns, refunds, deliveries, item issues, duplicate charges, and cancellations.
+- [Task instructions](data/retailer/tasks.md), [allowed ticket labels](data/retailer/ticket_labels.json), and [extraction format](data/retailer/extraction.schema.json).
+- [Worked examples](data/retailer/examples.jsonl) with customer messages and expected answers or review checklists.
 
 Scenarios include returns, refunds, missing deliveries, damaged items, incorrect items, duplicate charges, cancellations, account issues, and product inquiries.
 
@@ -178,12 +179,18 @@ Scenarios include returns, refunds, missing deliveries, damaged items, incorrect
 |---|---|---|---|
 | Ticket classification | Package marked delivered but never received | Assign the missing-package category | Accuracy, macro precision/recall/F1 |
 | Information extraction | Order 58321 for a laptop was charged twice | Extract order ID, product, and issue using required JSON fields | Schema validity, exact field accuracy |
-| Policy-grounded QA | Provided policy allows unopened electronics returns within 30 days; purchase was 14 days ago | Answer eligibility correctly without inventing exceptions | Decision accuracy, policy adherence |
+| Policy-grounded QA | An unopened item was delivered 14 days ago, and the policy allows returns within 30 days of delivery | Answer eligibility correctly using the supplied policy | Decision accuracy, policy adherence |
 | Response generation | Customer complains about a late delivery | Acknowledge issue and provide appropriate next steps | Judge rubric, human spot check |
 
 Preference optimization uses these same tasks. Chosen responses follow the supplied policies and requested format; rejected responses contain realistic errors such as invented refund guarantees, wrong classifications, invalid JSON, or unsupported claims.
 
 Test the ability to apply new or modified policies supplied at inference time, not just recall rules seen during training. Include ambiguity, missing information, escalation, and uncertainty scenarios.
+
+### Building a Sahara request
+
+Keep one versioned prompt template per task. The template gives the model the task instructions and required reply format. For each case, the application selects the current policy excerpts by their policy IDs and adds the customer message and any available order facts. The evaluator keeps the expected answer or scoring checklist for use after generation.
+
+For example, a return eligibility request includes the policy on unopened electronics and the order's delivery date and item condition. Give Luna and the student the same facts and applicable policy text, including updated rules when a case calls for them. In the deployment comparison, the specialized student can use shorter task instructions while Luna uses a concise template developed for its API. Both setups keep the same evidence and reply requirements.
 
 ## 6. Data engineering
 
@@ -432,7 +439,7 @@ Each run has a unique ID and manifest with model revision, dataset version, prom
 
 ### Inference economics methodology
 
-For Luna, calculate request cost using recorded input, cached input, cache-write charges where applicable, and billable output tokens (including billable reasoning tokens), multiplied by dated provider rates.
+For Luna, put stable task instructions early in the request and case-specific facts later so eligible repeated context can benefit from prompt caching. Record actual cache usage during the load tests. Calculate request cost using provider-reported uncached input, cached input, cache writes where applicable, and billable output (including billable reasoning tokens) at the dated rates for each category. Reusable templates still supply input tokens on each request. [OpenAI prompt caching guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 
 For the self-hosted student, include always-on ECS compute, image/weight storage, networking/load balancing where used, logs, and other applicable resources. Show one-time teacher generation/training costs separately and amortize them over a stated period for a total-cost scenario. Identify maintenance/operations costs and whether they are measured or excluded.
 
@@ -445,7 +452,7 @@ Report cost per request, cost per correct response, expected monthly cost, throu
 
 Self-hosting may improve control over inference data flows, but privacy requires appropriate deployment controls. Compare data paths and discuss third-party hosting, logging, network egress, and operational trade-offs; do not claim compliance certification or absolute privacy from this prototype.
 
-## 14. What recruiters can inspect
+## 14. Skills demonstrated
 
 | Evidence | Skill demonstrated |
 |---|---|
@@ -458,18 +465,6 @@ Self-hosting may improve control over inference data flows, but privacy requires
 | ECS deployment and load tests | Cloud model serving, inference engineering and systems performance |
 | Cost and capacity analysis | LLM unit economics and infrastructure trade-offs |
 | Dashboard, paper and reproducible commands | Research communication and reproducibility |
-
-## 15. Results and resume guidance
-
-**Results pending.** The final README should lead with measured findings and useful figures, link to the dashboard and research paper, and retain this specification as a reference.
-
-Potential resume bullets after completion; revise using measured figures and claim only work actually performed:
-
-- Built a reproducible LLM evaluation platform comparing four sub-billion-parameter open-weight models against GPT-6 Luna and DeepSeek V4 Pro on business and general-capability benchmarks.
-- Implemented response-based knowledge distillation, supervised fine-tuning, LoRA, QLoRA, and DPO using PyTorch, Transformers, PEFT, and TRL on a single 8 GB GPU.
-- Designed matched control experiments and ablations to quantify teacher-response learning, preference optimization, accuracy, and inference efficiency.
-- Deployed a specialized student to AWS ECS and measured quality, latency, throughput, and cost trade-offs against a commercial LLM API across workload levels.
-- Authored an independent research paper and reproducible experiment dashboard; describe preprint submission/posting status accurately.
 
 ## 16. Development principles for collaborators and coding agents
 

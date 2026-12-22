@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sahara ticket extraction v1.0",
+  "type": "object",
+  "properties": {
+    "order_id": {
+      "description": "Explicit order ID as written, including leading zeros, or null if missing or ambiguous.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "product": {
+      "description": "Explicit name of the product the issue concerns. For an incorrect item, use the ordered product. Use null if missing or ambiguous.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "issue": {
+      "description": "The matching Sahara ticket label, or null if the issue is missing or ambiguous.",
+      "type": ["string", "null"],
+      "minLength": 1
+    }
+  },
+  "required": ["order_id", "product", "issue"],
+  "additionalProperties": false
+}

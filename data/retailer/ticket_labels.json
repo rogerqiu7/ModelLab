@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "labels": {
+    "missing_package": "Tracking shows delivered and the customer cannot find the package.",
+    "late_delivery": "The package has not arrived and is late or still in transit past the expected date.",
+    "damaged_item": "The intended item arrived broken or damaged.",
+    "incorrect_item": "The customer received a different item from the one they ordered.",
+    "duplicate_charge": "The customer reports more than one charge for the same purchase.",
+    "return_request": "The customer wants to start a return or request a new refund.",
+    "refund_status": "The customer asks about the progress of an existing refund or refund request.",
+    "cancellation": "The customer asks to cancel an order.",
+    "account_issue": "The customer reports trouble signing in or managing their account.",
+    "product_inquiry": "The customer asks about product features, compatibility, or availability.",
+    "needs_review": "The primary issue is unclear, outside the known categories, or tied between issues."
+  }
+}
