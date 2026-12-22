@@ -1,47 +1,130 @@
 # ModelLab
 
-**Small-language-model benchmarking, parameter-efficient post-training, and applied LLM research**
+**Small-language-model benchmarking, knowledge distillation, parameter-efficient post-training, and inference economics**
 
-ModelLab is a local-first research and engineering project that investigates how open-weight language models perform across realistic business tasks, how post-training changes their behavior, and what those changes cost in computation.
+ModelLab is a local-first research and engineering project investigating whether very small open-weight language models can be specialized for realistic business tasks and become competitive alternatives to proprietary LLM APIs in quality, latency, and cost.
 
-The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an NVIDIA laptop GPU. Its goal is to demonstrate reproducible model-level engineering and experimental research without requiring large-scale pretraining or production infrastructure.
+The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an NVIDIA laptop GPU for model experimentation and training. It uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
 
-**Project status:** Stage 1.1 setup, model checks, and the inference walkthrough are available. The architecture, datasets, and experiment settings below are a working plan. See [commands.md](commands.md) for environment setup and the Phase 1.1 command guide.
+**Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
+
+**Project status:** The original Stage 1.1 local setup, model checks, and inference walkthrough are implemented. API setup and smoke tests for GPT-6 Luna and DeepSeek V4 Pro are the next additions to Stage 1.1. The remaining roadmap represents planned work, not completed experiments or measured findings. See [commands.md](commands.md) for existing setup and execution instructions.
 
 ## 1. Research objectives
 
-ModelLab investigates three primary dimensions: task-specific quality, retention of general capabilities, and computational efficiency.
+**Primary research question:** Can a sub-billion-parameter open-weight model specialized through knowledge distillation and post-training achieve competitive e-commerce customer support performance compared with GPT-6 Luna while reducing inference cost and latency?
+
+The business motivations are:
+
+- **Unit economics at scale:** Explore whether fixed-cost self-hosted infrastructure can offer lower cost per request than proprietary per-token APIs at sufficient traffic and utilization. Compute, scaling, maintenance, and training costs still apply.
+- **Lower latency:** Investigate whether small models and shorter specialized prompts improve response time and throughput for real-time business workflows.
+- **Data privacy and infrastructure control:** Investigate how self-hosting inference within a company's private cloud network can reduce third-party data exposure, subject to network, access, logging, and retention controls.
 
 | Research question | Investigation |
 |---|---|
-| How do compact instruction-tuned models from different developers compare? | Benchmark Qwen, SmolLM2, Gemma, and Granite on identical tasks. |
-| Does supervised fine-tuning improve performance on a specialized business domain? | Compare a baseline with SFT using LoRA and QLoRA. |
-| What does preference optimization add? | Continue each SFT branch with DPO and compare it with its parent checkpoint. |
-| What is the cost of improved quality? | Measure trainable parameters, training duration, peak GPU memory, inference latency, and throughput. |
-| Which adaptation choices matter most? | Ablate LoRA target modules and DPO beta while holding other settings constant. |
-| Does specialization cause regressions? | Evaluate every core checkpoint against an unchanged general-capabilities benchmark. |
+| How do compact instruction-tuned models compare? | Benchmark Qwen, SmolLM2, Gemma, and Granite against GPT-6 Luna and DeepSeek V4 Pro. |
+| Does knowledge distillation improve specialized performance? | Compare the original student with teacher-response SFT and a matched conventional SFT control. |
+| What does preference optimization add? | Continue each distilled SFT branch with DPO and compare with its parent. |
+| Which adaptation choices matter? | Ablate LoRA target modules and DPO beta. |
+| Does specialization cause regressions? | Evaluate checkpoints on general capabilities and new or modified retailer policies. |
+| When is self-hosting more economical? | Compare AWS ECS compute and supporting costs with Luna API usage across request volumes and concurrency levels. |
 
-The aim is to characterize performance-efficiency trade-offs on the selected tasks and hardware, not to establish that one model or training method is universally superior.
+These are research hypotheses, not assumed benefits or universal claims. Report negative results, trade-offs, limitations, and the conditions under which each approach works.
 
-## 2. Environment and scope
+## 2. Implementation roadmap
+
+### Stage 1 — Model exploration and evaluation
+
+1. **Stage 1.1 — Environment and smoke tests**
+   - Retain existing local GPU, CUDA, bitsandbytes, model-access, quantization, and inference walkthroughs.
+   - Add the OpenAI Python SDK and configure `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` as separate environment variables. Ignore local secrets and provide an empty-variable example configuration if needed.
+   - Create the OpenAI Luna client and the DeepSeek client (base URL `https://api.deepseek.com`).
+   - Run one short, synthetic prompt against `gpt-6-luna` and `deepseek-v4-pro` to confirm authentication, model access, response parsing, timing, and usage reporting.
+   - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.
+2. Extend the shared model loader, chat-template adapter, inference functions, inspection utilities, and memory profiler. Add a simple API inference adapter with timeout/error handling and usage collection.
+3. Define fictional retailer scenarios, policies, schemas, and business evaluation tasks.
+4. Create separate development samples and independently validated, versioned business/general final test sets. Freeze test sets before training.
+5. Implement deterministic metrics, a task evaluator, and independent judge or human scoring integration.
+6. Smoke-test and benchmark the four original student candidates, Luna, and DeepSeek under comparable task conditions on development data. Record quality, inference performance, and API usage/cost. Use local student results for candidate selection; keep Luna results evaluation-only.
+7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
+
+**Completion gate:** Existing local checks and both paid API smoke tests pass or documented blockers are resolved; all six models have inspectable development-benchmark results; the final test sets are frozen.
+
+### Stage 2 — Knowledge distillation and fine-tuning
+
+1. Select one student from the local-model development benchmark, confirm training feasibility, and establish E0 in both precision conditions.
+2. Generate and validate DeepSeek teacher responses for SFT training/validation; build matched conventional SFT data and DPO preference pairs. Verify provenance, splits, teacher costs, and contamination controls.
+3. Run training pilots to verify masking, adapter configuration, runtime, and memory.
+4. Train E1 (distilled SFT + LoRA), E2 (distilled SFT + QLoRA), and E5 (conventional SFT + QLoRA).
+5. Save/reload adapters, plot losses, and evaluate them through the shared pipeline on development/validation data.
+6. Analyze task improvement, teacher imitation versus verified correctness, JSON validity, mistakes, and general-capability regressions.
+
+**Completion gate:** E0, E1, E2, and E5 have comparable development/validation results and resource measurements; adapters reload successfully; the distillation control comparison is reproducible.
+
+### Stage 3 — Preference optimization and controlled experiments
+
+1. Validate DPO preferences and frozen reference behavior.
+2. Continue E1 and E2 with DPO to produce E3 and E4.
+3. Compare all six checkpoint conditions (E0–E5) using development/validation data.
+4. Run target-module and beta ablations; repeat a key experiment if feasible.
+5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
+6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Lock model, prompt, quantization, serving configuration, and final test protocol before final evaluation; use deployment development pilots to resolve serving compatibility.
+
+**Completion gate:** The checkpoint matrix, controlled comparisons, ablation results, and chosen production candidate are documented and reproducible.
+
+### Stage 4 — Cloud inference and economic evaluation
+
+1. Package the selected student as an inference-only artifact. Merge adapters or load them as supported by the serving runtime; verify output quality after export and any deployment quantization.
+2. Build a small FastAPI inference service that loads the model once at startup, accepts text requests, returns predictions, and reports timing and usage. Use a CPU-compatible runtime for the sub-billion-parameter student where feasible; otherwise use a compatible GPU runtime.
+3. Build a Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency/throughput needs; use ECS on EC2 with GPU acceleration only if justified. Record instance/task size, region, precision, and serving configuration.
+4. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
+5. Compare two realistic deployment strategies:
+   - GPT-6 Luna API with complete task instructions and applicable retailer context.
+   - Self-hosted specialized student on ECS with concise task instructions and the same required dynamic facts/policy evidence.
+   Also compare equivalent-context prompts for model quality and test Luna with a reasonably optimized, cache-friendly prompt; do not deliberately inflate API cost.
+6. Lock serving and prompt configurations after development pilots; run the predeclared final held-out benchmarks for all four original candidates, the core post-training checkpoints, and both external references. Re-evaluate the exported ECS student and Luna on the same final business tasks.
+7. Load-test both deployment strategies with equivalent workload and representative output requirements. Measure response latency, p50/p95, time to first token where supported, throughput, concurrency, failures, and sustainable capacity.
+8. Record actual provider token usage, cached and uncached prices, CPU/GPU resources, AWS billing assumptions, and teacher generation/training costs. Extrapolate monthly always-on infrastructure costs from measured usage and published regional rates; compare request-volume scenarios and cost per successful/correct response.
+9. Analyze break-even traffic, quality/latency constraints, utilization, scaling, and data flow. Report when Luna wins, when self-hosting wins, and when neither meets the predefined quality criteria.
+10. Save results, billing estimates, deployment instructions, and manifests. Shut down paid research infrastructure after the approved measurement window; do not leave it running for a full month just to estimate monthly costs.
+
+**Completion gate:** A working ECS endpoint has been compared with Luna under reproducible quality and load tests. Cost assumptions, capacity, privacy boundaries, and limitations are documented. Paid research infrastructure is cleaned up.
+
+### Stage 5 — Research publication and visualization
+
+1. Review related work on knowledge distillation, small-model adaptation, quantization, preference optimization, and LLM inference economics; position the contribution against existing research.
+2. Generate final quality, training, ablation, latency, cost, and break-even figures from saved results.
+3. Build the GPU-free localhost dashboard and optional separate playground.
+4. Write the independent paper: *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*.
+5. Document methodology, model/provider versions, dataset provenance, experimental conditions, uncertainty, reproducibility, and limitations. Publish permitted datasets, adapters/configurations, and results; respect all licenses and provider terms.
+6. Update the README, usage instructions, screenshots, paper link, and measured resume bullets.
+7. Prepare and submit the preprint to arXiv, including any required account/endorsement steps. Do not claim peer review merely because a preprint is posted.
+
+**Completion gate:** The paper, code, permitted artifacts, dataset manifests, results, and dashboard are independently inspectable. Every numerical claim corresponds to a recorded run or clearly labeled cost estimate. Report arXiv submission or posting status accurately.
+
+## 3. Environment and scope
 
 | Item | Plan |
 |---|---|
 | Language | Python |
 | Frameworks | PyTorch, Hugging Face Transformers, Datasets, PEFT, TRL |
 | Quantization | bitsandbytes, including NF4 where compatible |
-| Evaluation | Python, scikit-learn, deterministic scorers, LLM-as-a-Judge |
+| External APIs | OpenAI and DeepSeek via the OpenAI Python SDK |
+| Evaluation | Python, scikit-learn, deterministic scorers, independent LLM-as-a-Judge |
 | Results | JSON/JSONL/CSV, charts, loss and profiling logs |
 | Dashboard | HTML, CSS, JavaScript, Chart.js, lightweight Python localhost server |
 | Hardware | NVIDIA RTX 5050 Laptop GPU (8 GB VRAM), 16 GB system RAM |
 | Development environment | Windows, CUDA |
+| Cloud inference | Docker, ECR, ECS, FastAPI, CloudWatch |
 | Experiment tracking | Local files first; Weights & Biases optional |
 
-Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Start with a compatibility smoke test and profile memory before committing to full runs. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models, quantization schemes, or training settings.
+Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Run compatibility and memory pilots first. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models or training settings.
 
-Full-model training, large-scale RLHF/GRPO, pretraining from scratch, cloud deployment, Kubernetes, RAG, vector databases, and agent orchestration are intentionally outside scope. Existing application-layer experience does not need to be duplicated here.
+Train the student locally. Use hosted APIs for Luna and DeepSeek; do not download, train, or self-host the teacher. Deploy only the selected student to an always-on ECS service for the final research experiment.
 
-## 3. Model selection
+Full-model training, large-scale RLHF/GRPO, pretraining from scratch, Lambda, Kubernetes, RAG, vector databases, and agent orchestration are outside scope.
+
+## 4. Model selection
 
 ### 3.1 Benchmarking models
 
@@ -52,116 +135,154 @@ Full-model training, large-scale RLHF/GRPO, pretraining from scratch, cloud depl
 | Gemma 3 270M IT | Google DeepMind | 0.27B | [google/gemma-3-270m-it](https://huggingface.co/google/gemma-3-270m-it) |
 | Granite 4.0 350M | IBM | 0.35B | [ibm-granite/granite-4.0-350m](https://huggingface.co/ibm-granite/granite-4.0-350m) |
 
-These are instruction-tuned starting checkpoints, not untouched pretraining-only base models. Benchmark the original checkpoints before any ModelLab training; the Qwen checkpoint is also the smoke model, but its quick smoke run is separate from its full benchmark run. Compare the checkpoints as individual models, not as proof that an entire vendor's model family is better. Measure exact parameter counts from the loaded models.
+These are instruction-tuned starting checkpoints, not pretraining-only base models. Evaluate each original checkpoint before ModelLab training. Qwen also serves as the local smoke model, but its full benchmark is run only once per benchmark condition. Measure exact parameter counts from the loaded models.
 
-For the main comparison, use text-only input, native chat templates, direct-answer/non-thinking modes where applicable, comparable 4-bit loading on the same GPU, identical semantic prompts, and a shared output-token cap. Record realized token counts, effective precision, any CPU offload, decoding settings, and software versions. If a model cannot run under the shared configuration, flag its result as non-comparable rather than hiding the difference.
+For the local comparison, use text-only inputs, native chat templates, direct-answer/non-thinking modes where applicable, comparable 4-bit loading on the same GPU, semantically identical prompts, and a shared output-length budget. Record realized token counts, effective precision, CPU offload, decoding settings, and software versions. Flag incompatible runs rather than concealing differences.
 
 Gemma access may require agreeing to its Hugging Face license terms. Respect all model licenses and access requirements.
 
-### 3.2 Selecting the post-training model
+### 3.2 External reference models
 
-Do not choose the post-training model in advance. After benchmarking all four candidates, select one based on business-task quality, general-capability regressions, inference speed and memory, and training feasibility on the laptop. Record the evidence and trade-offs; do not hide them in an unexplained composite score. Run the primary SFT and DPO experiments on that candidate only, comparing every adapted checkpoint with its own untouched benchmark baseline. Do not fine-tune all four candidates.
+| Model | API model ID | Role |
+|---|---|---|
+| GPT-6 Luna | `gpt-6-luna` | Low-cost commercial baseline and final API competitor |
+| DeepSeek V4 Pro | `deepseek-v4-pro` | High-capability benchmark and distillation teacher |
 
-The benchmark winner's untouched instruction-tuned checkpoint becomes E0. Its SFT and DPO checkpoints form the post-training experiment series.
+Use separate API clients and credentials through the OpenAI SDK. Benchmark both models on the same evaluation tasks as the local models. Pin model versions where available and record returned model identifiers, provider, timestamp, generation settings, reasoning mode, and token usage. Do not assume either API model is an upper bound on every task.
 
-### 3.3 Model inspection and inference profiling
+For quality comparisons, provide equivalent operative business information and response constraints. Use native interfaces, document differences in reasoning modes and tokenization, and avoid claiming a shared token limit produces identical computation across models.
 
-For every benchmark model, inspect architecture, layer count, attention and feed-forward projections where exposed, hidden dimensions, tokenization, native chat formatting, special tokens, and parameter counts. Run representative prompts and inspect logits, next-token probabilities, and selected hidden-state dimensions. Demonstrate how generation settings affect output using a small separate experiment.
+GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, labels, scores, corrections, or data-selection signals to train or develop the student. DeepSeek's API terms permit model distillation, subject to applicable terms and law; verify and document the terms in effect when generating the training data.
 
-Measure warm inference latency, time to first token where supported, generated tokens, tokens per second, and peak allocated/reserved VRAM. Report cold load time separately. Use GPU synchronization and warm-up runs; compare a fixed performance prompt set and short output caps. Do not conflate a longer response with slower token generation.
+### 3.3 Selecting the post-training model
 
-## 4. Business domain: e-commerce customer support
+Select one of the four local candidates using development-set business quality, general capability, inference efficiency, memory, and training feasibility. Record evidence and trade-offs rather than relying on an unexplained composite score.
+
+The selected original checkpoint becomes E0. Run all primary SFT, distillation, and DPO experiments on this checkpoint only. Do not fine-tune all four models. Keep the final held-out test sets separate from model and hyperparameter selection.
+
+### 3.4 Model inspection and inference profiling
+
+Inspect each local model's architecture, layer count, attention and feed-forward projections, hidden dimensions, tokenization, chat formatting, special tokens, and parameter counts where exposed. Inspect logits, next-token probabilities, selected hidden-state dimensions, and the effect of generation settings.
+
+Measure warm inference latency, time to first token where supported, generated tokens, tokens per second, and peak allocated/reserved VRAM. Report cold load time separately. Use GPU synchronization, warm-up runs, and fixed representative performance prompts.
+
+For hosted models, capture client-observed latency, time to first token where supported, API usage, billed tokens, and estimated cost. Internal architecture and GPU metrics that are not exposed are marked N/A. Compare local compute profiles separately from end-to-end API and cloud-serving latency.
+
+## 5. Business domain: e-commerce customer support
 
 Use a fictional online retailer inspired by common large e-commerce workflows, not actual Amazon customer records, proprietary systems, policies, or branding.
 
-Support scenarios include returns, refunds, missing deliveries, damaged items, incorrect items, duplicate charges, cancellations, account issues, and product inquiries.
+Scenarios include returns, refunds, missing deliveries, damaged items, incorrect items, duplicate charges, cancellations, account issues, and product inquiries.
 
 | Task | Example input | Expected behavior | Primary metrics |
 |---|---|---|---|
 | Ticket classification | Package marked delivered but never received | Assign the missing-package category | Accuracy, macro precision/recall/F1 |
 | Information extraction | Order 58321 for a laptop was charged twice | Extract order ID, product, and issue using required JSON fields | Schema validity, exact field accuracy |
-| Policy-grounded QA | Provided policy allows unopened electronics returns within 30 days; customer purchased 14 days ago | Answer eligibility correctly and avoid inventing exceptions | Expected decision accuracy, policy adherence |
-| Response generation | Customer complains about a late delivery | Acknowledge issue, provide appropriate next step, avoid unsupported guarantees | Judge rubric, human spot check |
+| Policy-grounded QA | Provided policy allows unopened electronics returns within 30 days; purchase was 14 days ago | Answer eligibility correctly without inventing exceptions | Decision accuracy, policy adherence |
+| Response generation | Customer complains about a late delivery | Acknowledge issue and provide appropriate next steps | Judge rubric, human spot check |
 
-Preference optimization is applied to responses from these same tasks. For example, given an identical refund complaint and policy, a chosen answer accurately explains eligibility and next steps, while the rejected answer invents a refund guarantee. Other preference pairs test correct classification, valid formatting, appropriate uncertainty, or concise helpfulness.
+Preference optimization uses these same tasks. Chosen responses follow the supplied policies and requested format; rejected responses contain realistic errors such as invented refund guarantees, wrong classifications, invalid JSON, or unsupported claims.
 
-## 5. Data engineering
+Test the ability to apply new or modified policies supplied at inference time, not just recall rules seen during training. Include ambiguity, missing information, escalation, and uncertainty scenarios.
 
-Define an explicit category taxonomy, output schemas, fictional retailer policy document, task definitions, and labeling rules before generating datasets. Cases should vary in wording, missing fields, ambiguous situations, policy exceptions, customer tone, and difficulty.
+## 6. Data engineering
+
+Define an explicit category taxonomy, output schemas, fictional retailer policy document, task definitions, and labeling rules before generating datasets. Vary wording, missing fields, policy exceptions, customer tone, and difficulty.
 
 | Dataset | Target size | Purpose |
 |---|---:|---|
-| SFT training | 320 examples | Teach desired business-task behavior |
-| SFT validation | 64 examples | Monitor loss and select settings |
+| Distilled SFT training | 320 examples | Learn from verified DeepSeek responses |
+| Distilled SFT validation | 64 examples | Monitor loss and select settings |
+| Conventional SFT control | 320 examples | Independently authored/rule-based targets for the same training prompts |
+| Conventional SFT validation | 64 examples | Matched validation prompts with independently verified targets |
 | DPO training | 160 chosen/rejected pairs | Optimize preferences |
 | DPO validation | 40 pairs | Monitor preference optimization |
-| Business evaluation | 100 examples | Final held-out specialization evaluation |
-| General capabilities evaluation | 100 examples | Measure regressions on tasks outside retail support |
+| Development benchmark | Separate business/general samples | Select model and settings before final evaluation |
+| Business evaluation | 100 examples | Frozen held-out specialization test |
+| General capabilities evaluation | 100 examples | Frozen held-out regression test |
 
-Target approximately balanced task representation. For example, the business test set may contain 25 examples per task. General evaluation should use small answerable factual, numeric, reasoning, instruction-following, and structured-output tasks, with public benchmark subsets or original examples as appropriate; document sources, licenses and contamination limitations.
+Start with approximately balanced task representation (for example, 25 business test examples per task). General evaluation includes factual, numeric, reasoning, instruction-following, and structured-output tasks. Document public benchmark sources, licenses, and contamination limitations. Dataset sizes are starting targets and may be revised before final testing based on pilots and budget.
 
-Rules:
+### Response-based knowledge distillation
 
-- Use synthetic customer data; never use actual customer PII or confidential workplace data.
-- Split by underlying scenario/template group before creating paraphrases or preference pairs. Prevent near-duplicate cases from crossing train, validation, and test boundaries.
-- Record example IDs, task labels, source/generation method, scenario IDs, expected answer or rubric, and split.
-- Manually audit samples for correctness, ambiguity, realistic difficulty, and quality. Do not use an LLM-generated label as unquestioned ground truth.
-- Include policy context with policy-grounded prompts, including policies not memorized during training.
-- Freeze and version test sets before training. Develop configurations on validation data, not final test data.
-- Record dataset versions, hashes, counts, and any exclusions.
+1. Define retailer policies, expected behavior, and unique training scenarios.
+2. Send training and validation scenarios with relevant instructions to DeepSeek V4 Pro through its API.
+3. Collect high-quality responses and convert them to supervised user/assistant training pairs.
+4. Validate formatting, factual correctness, policy adherence, and ambiguity using independent reference rules and human review. Reject or correct invalid examples and record the changes.
+5. Save teacher responses, model version, prompt version, usage, cost, and dataset provenance.
+6. Fine-tune the selected student using the verified response pairs via LoRA and QLoRA.
 
-## 6. Automated evaluation
+This is response-based (black-box) knowledge distillation: the student learns from teacher outputs, not teacher weights or probability distributions. No teacher hosting or access to its logits is required.
 
-Build one reusable evaluation pipeline that accepts a model/checkpoint, dataset, and generation configuration and produces comparable per-example records and aggregated results.
+Create a matched conventional SFT control using independently authored or deterministic answers for the same prompts. Use the same student, train/validation scenarios, example count, adapter settings, and comparable training budget. Document differences in completion length and label construction.
+
+### Data integrity rules
+
+- Use only synthetic customer data; never use actual customer PII or confidential employer or university research data.
+- Split by underlying scenario/template group before creating paraphrases or preference pairs. Prevent near-duplicates from crossing splits.
+- Record example IDs, task labels, generation source, scenario IDs, expected answer/rubric, split, dataset versions, hashes, counts, and exclusions.
+- Establish and independently verify ground truth. Do not treat unverified teacher responses as correct labels.
+- Use DeepSeek or independently authored/rule-based data for training examples and DPO preferences; keep OpenAI evaluation outputs entirely separate from student development.
+- Freeze final test sets before training, including unseen scenarios and policy changes. Never tune on their results or feed test outputs back into training.
+- Record any teacher-generation cost, failed calls, and filtering decisions. Use paid generation only after approval.
+
+## 7. Automated evaluation
+
+Build one reusable evaluation pipeline accepting a model/checkpoint, dataset, and generation configuration.
+
+Support three inference backends: local Hugging Face models, hosted model APIs, and the deployed ECS inference endpoint. Reuse the same task scorers and result schema across all backends.
 
 ### Deterministic metrics
 
-- Strict and normalized exact match where the answer format warrants it.
+- Strict and normalized exact match where appropriate.
 - Numeric match for standalone numeric answers.
 - Classification accuracy, macro precision, recall, F1, and confusion matrices.
 - JSON parsing, schema validation, and field-level accuracy.
 - Policy decision correctness and explicit expected constraints.
-- Optional semantic similarity as an auxiliary diagnostic, not proof of factual correctness.
+- Optional semantic similarity as an auxiliary diagnostic, not proof of correctness.
 
-Report task-specific metrics rather than hiding different failure modes in one aggregate. If using a macro aggregate, define its normalization and weighting explicitly.
+Report task-specific metrics. Define any aggregate's normalization and weighting explicitly.
 
 ### LLM-as-a-Judge
 
-Use an independently selected stronger external judge with a fixed model version, prompt, rubric, and scoring scale. The model being evaluated must not serve as its own judge.
+Use an independently selected judge with a fixed model version, prompt, rubric, and scale. Neither the teacher nor the commercial baseline should judge its own outputs. The judge provider/model is not yet selected; use a separate permitted provider or human rubric scoring if an independent model judge is unavailable. Do not use judge scores as student training signals.
 
 | Rubric dimension | What it measures |
 |---|---|
 | Correctness | Facts, classifications, and decisions match supplied evidence |
-| Helpfulness | The response addresses the user's issue and offers suitable next steps |
+| Helpfulness | Addresses the issue and offers suitable next steps |
 | Policy adherence | No unsupported refunds, guarantees, or invented rules |
-| Tone | Appropriate empathy, clarity, and professionalism |
+| Tone | Empathy, clarity, and professionalism |
 | Conciseness | Relevant and sufficiently complete without unnecessary content |
 
-Evaluate individual responses on a consistent scale such as 1–5, and compare pairs for selected checkpoint comparisons. Allow ties and record judge reasons. Blind model/checkpoint identity, randomize answer order and check position sensitivity on a subset. Manually review a sample of judge decisions for agreement, bias, and systematic mistakes.
+Evaluate applicable responses on a consistent 1–5 scale. For selected pairwise comparisons, allow ties, blind model identity, randomize order, and test position sensitivity. Manually review a representative sample of judge decisions for bias and errors.
 
-Reuse a fixed, representative subset of roughly 30–50 applicable open-ended cases per configuration, subject to budget and available cases. Cache judge outputs. Keep deterministic scores separate from subjective judge scores; do not present judge opinions as ground truth. The judge provider/model is intentionally not yet selected. Keys must be supplied through local environment configuration and never committed. The saved-results dashboard must work without judge access.
+Reuse a fixed subset of approximately 30–50 applicable open-ended cases per configuration, subject to budget. Cache judge outputs. Keep deterministic scores separate from subjective scores. API keys must never be committed. The saved-results dashboard must work without judge access.
 
 ### Evaluation outputs
 
-Store expected outputs, raw and parsed predictions, metric values, error tags, judge results when applicable, latency, token counts, and run IDs. Expose errors for manual inspection, including invalid JSON, wrong categories, incorrect extraction, hallucinated policy, omission, verbosity, and generation truncation.
+Store expected outputs, raw and parsed predictions, metric values, error tags, judge results when applicable, latency, input/output/visible and billed reasoning tokens where available, cached tokens, estimated API cost, model/provider IDs, and run IDs.
 
-## 7. Post-training experiments
+Expose errors for inspection: invalid JSON, wrong categories, incorrect extraction, hallucinated policies, omissions, verbosity, truncation, timeouts, and failed API requests.
 
-SFT teaches the model demonstrated correct answers; DPO optimizes preference between chosen and rejected responses. LoRA and QLoRA specify how parameters are adapted: LoRA trains low-rank adapters on a frozen higher-precision model; QLoRA trains adapters on a frozen quantized base.
+## 8. Post-training experiments
+
+SFT teaches demonstrated answers. Response-based distillation supplies teacher-generated SFT targets. DPO optimizes preferences between chosen and rejected responses. LoRA trains low-rank adapters on a frozen higher-precision model; QLoRA trains adapters on a frozen quantized model.
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Untouched instruction-tuned checkpoint selected from the four-model benchmark | No additional ModelLab training |
-| E1 | SFT + LoRA | Higher-precision base with trainable adapters |
-| E2 | SFT + QLoRA | 4-bit frozen base with trainable adapters |
+| E0 | Original selected instruction-tuned checkpoint | No ModelLab training |
+| E1 | Distilled SFT + LoRA | Learn teacher responses using a higher-precision base |
+| E2 | Distilled SFT + QLoRA | Learn teacher responses using a 4-bit frozen base |
 | E3 | E1 followed by DPO + LoRA | Preference optimization starting from E1 |
 | E4 | E2 followed by DPO + QLoRA | Preference optimization starting from E2 |
+| E5 | Conventional SFT + QLoRA | Matched control without teacher-generated targets |
 
-The two SFT results for the selected model are saved and reused as starting points for DPO; there are four primary training jobs, not five independent full training jobs. The selected model's benchmark results provide the matching E0 baseline.
+E1 and E2 are reused as starting points for DPO. There are five primary training jobs, plus the original E0 baseline. E5 helps distinguish the contribution of teacher-response distillation from ordinary domain adaptation.
 
-Each DPO branch must reference its own frozen SFT checkpoint (E1 or E2). With PEFT, use a correctly configured frozen adapter/reference or precompute reference log probabilities where supported. Simply disabling the SFT adapter would revert to the original model and change the experiment. Verify reference behavior on a small sample.
+Each DPO branch must reference its own frozen SFT checkpoint. With PEFT, use a correctly configured frozen adapter/reference or precomputed reference log probabilities where supported. Simply disabling the SFT adapter reverts to the original model and changes the experiment. Verify the reference behavior.
 
-For fair interpretation, evaluate E0 in both higher precision and 4-bit precision, recording these as separate loading conditions. Compare a trained model against the baseline with the corresponding precision. For E1/E2 comparisons, optionally evaluate both in a common inference precision to distinguish training effects from deployment precision; record the conditions separately from native-precision efficiency results.
+Evaluate E0 in higher precision and 4-bit precision as separate loading conditions. Compare adapted checkpoints against E0 at corresponding inference precision. Where feasible, evaluate E1/E2 and E3/E4 using a common inference precision to distinguish adaptation effects from inference quantization.
 
 ### Starting SFT configuration
 
@@ -173,13 +294,13 @@ For fair interpretation, evaluate E0 in both higher precision and 4-bit precisio
 | Gradient accumulation | 8 |
 | Effective batch size | 8 |
 | Approximate optimizer updates | 80 |
-| Maximum sequence length | 256 tokens |
+| Maximum sequence length | 256 tokens initially |
 | Learning rate | 2e-4 |
 | LoRA rank / alpha / dropout | 8 / 16 / 0.05 |
 | Target modules | All supported language-model linear projections |
 | Base precision | BF16 for LoRA; 4-bit NF4 for QLoRA with compatible compute dtype |
 
-Use a consistent supervised completion masking strategy, optimizer, scheduler, seed, data order, and adapter settings. Verify that adapter parameters are trainable and base weights are frozen. Check that sequence truncation does not remove required reference answers.
+Use consistent supervised completion masking, optimizer, scheduler, seed, data order, and adapter settings. Verify frozen base weights and trainable adapters. Profile sequence lengths before training; increase the limit consistently if retailer context and reference answers would otherwise be truncated.
 
 ### Starting DPO configuration
 
@@ -191,180 +312,177 @@ Use a consistent supervised completion masking strategy, optimizer, scheduler, s
 | Gradient accumulation | 4 |
 | Effective batch size | 4 pairs |
 | Approximate optimizer updates | 40 |
-| Maximum sequence length | 256 tokens per prompt-completion sequence |
+| Maximum sequence length | 256 tokens per prompt-completion sequence initially |
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
-The core plan totals approximately 240 optimizer updates (2 x 80 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations and optional repeats. DPO operates on two completions per pair, so updates are not directly equivalent to SFT compute.
+The core plan totals approximately 320 optimizer updates (3 x 80 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
 
-Run a 20-update SFT pilot and a short DPO memory/speed pilot first. Estimate full runtime from measured speed and memory. Adjust sequence length, batch settings, or gradient checkpointing only if necessary, documenting matched changes across comparable branches. Target settings are hypotheses, not guaranteed optimal hyperparameters or guaranteed VRAM fit.
+Run a 20-update SFT pilot and a short DPO memory/speed pilot. Estimate full runtime from measured speed and memory. Adjust settings when necessary and document matched changes across comparable branches.
 
-Save adapters and metadata separately for every run. Verify reloading reproduces the intended behavior. Track training/validation loss, preference margins and accuracy where applicable, optimizer updates, runtime, peak VRAM, and trainable/total parameters.
+Save adapters and run metadata separately. Verify reloading reproduces intended behavior. Track training/validation loss, preference margins and accuracy where applicable, runtime, optimizer updates, peak VRAM, and total/trainable parameters.
 
-## 8. Controlled experiments and ablations
+## 9. Controlled experiments and ablations
 
 | Comparison | Question |
 |---|---|
-| E0 vs. E1 and E2 | Does task adaptation help at matched inference conditions? |
-| E1 vs. E2 | What quality and resource differences are observed between LoRA and QLoRA? |
-| E1 vs. E3; E2 vs. E4 | How does preference optimization change behavior relative to its SFT parent? |
+| E0 vs. E1 and E2 | Does teacher-response adaptation improve performance? |
+| E0 vs. E5 | Does conventional domain SFT help? |
+| E2 vs. E5 | What is the additional benefit of teacher-generated targets under matched QLoRA conditions? |
+| E1 vs. E2 | What quality and resource differences occur between LoRA and QLoRA? |
+| E1 vs. E3; E2 vs. E4 | How does DPO affect the SFT parent? |
 | E3 vs. E4 | How do the final native-precision pipelines compare? |
-| Q/V vs. all-linear adapters | Do more adapter target modules justify the additional parameters and memory? |
-| DPO beta 0.05 vs. 0.1 vs. 0.5 | How does preference-optimization strength affect quality and regressions? |
+| Q/V vs. all-linear adapters | Do extra adapter target modules justify their computational cost? |
+| DPO beta 0.05 vs. 0.1 vs. 0.5 | How does preference optimization strength affect quality and regressions? |
+| Selected student vs. DeepSeek | How much teacher performance is retained on the business domain? |
+| Selected student vs. Luna | Is the specialized student competitive on quality, latency, and cost? |
 
-Run the adapter ablation on one selected fixed training branch; compare it with the existing all-linear result. Run beta ablations on one selected fixed SFT parent; reuse its existing beta 0.1 result. These add approximately three training configurations. Hold other experimental factors constant.
+Run adapter ablations on one fixed branch and beta ablations on one fixed SFT parent, reusing existing reference runs. These add approximately three training configurations. Hold other experimental factors constant.
 
-Optional: add a continued-SFT control with comparable training budget to distinguish DPO-specific effects from additional training; without it, describe DPO comparisons as observed pipeline changes rather than isolated causal effects. Repeat the most important result with an additional training seed as budget permits.
+Optional: add a continued-SFT control with comparable training budget to isolate DPO-specific effects. Without it, describe DPO results as observed pipeline changes rather than isolated causal effects. Repeat the most important result with an additional training seed if feasible.
 
 ### Research methodology and limits
 
-- Record hypotheses and controlled variables before training.
-- Use fixed, versioned evaluation sets, reproducible seeds, pinned model and dependency revisions, and per-run manifests.
-- Use validation sets for selecting settings; report final test results without tuning against them.
-- Report paired per-example changes and paired bootstrap confidence intervals for selected metrics where appropriate. With small test sets, avoid treating tiny differences as definitive.
-- Review individual successes and failures; investigate regressions on the general-capabilities set.
-- State uncertainty due to dataset size, synthetic domain, hardware, release date differences, model architecture, quantization, judge bias, and training-seed variability.
+- Record hypotheses, controlled variables, task metrics, and acceptable quality/latency criteria before final testing.
+- Use versioned datasets, reproducible seeds, pinned model/dependency revisions, and run manifests.
+- Select candidates and settings on development/validation sets. Lock configurations before running final held-out evaluations.
+- Report paired per-example changes and paired bootstrap confidence intervals where appropriate. Avoid presenting small differences as definitive.
+- Investigate individual failures, general-capability regressions, and changed-policy performance.
+- Document dataset size, synthetic-domain limitations, architecture and release differences, model precision, teacher/judge bias, seed variability, and workload assumptions.
+- Separate model-level quality experiments from deployment-system comparisons. Do not claim broad model superiority from a single specialized workload.
 
-## 9. Lightweight model internals analysis
+## 10. Lightweight model internals analysis
 
-Use selected representative examples, not a sprawling interpretability study. Inspect model hierarchy and shapes, token IDs, logits, next-token probabilities, sample hidden-state dimensions, frozen vs. trainable parameters, and learned adapter tensors.
+Use selected representative examples, not a large interpretability study. Inspect the local model hierarchy and shapes, token IDs, logits, next-token probabilities, hidden-state dimensions, frozen/trainable parameters, and learned adapter tensors.
 
-For a selected correct classification, compare the probability or sequence log probability of an identical answer across pre- and post-training checkpoints of the same tokenizer/model. Inspect DPO preference margins and loss curves. Do not interpret hidden-state changes as causal explanations without evidence.
+Compare the probability or sequence log probability of an identical answer across pre- and post-training checkpoints of the same model/tokenizer. Inspect DPO preference margins and loss curves. Do not interpret hidden-state changes as causal explanations without evidence.
 
-## 10. Results, visualization and dashboard
+## 11. Results, visualization and dashboard
 
 Generate a static results bundle from completed runs so every chart can be reproduced from recorded data.
 
 | Output | Purpose |
 |---|---|
-| Four-model leaderboard | Accuracy by task, judge scores, latency, throughput, peak VRAM |
-| Post-training results table | E0–E4 business metrics and general-capability metrics |
+| Six-model benchmark | Compare four local candidates with Luna and DeepSeek; hardware-only metrics are N/A for APIs |
+| Post-training results | E0–E5 business and general-capability metrics |
 | Training curves | SFT/DPO training and validation diagnostics |
-| Before/after chart | Improvement and regression across task categories |
-| Performance-efficiency chart | Accuracy and GPU memory or training time |
+| Before/after chart | Distillation improvement and regressions |
+| Performance-efficiency charts | Quality vs. GPU memory, runtime, and latency |
 | Ablation charts | Adapter-target and beta comparisons |
-| Error explorer | Raw responses, expected answers, scored fields, failure categories, judge reasons |
-| Research report | Hypotheses, methods, results, interpretation, limitations and next steps |
+| Deployment comparison | Student vs. Luna quality, latency, throughput and error rate |
+| Cost and break-even charts | Monthly cost vs. volume, cost per request, cost per correct response, capacity limits |
+| Privacy/data-flow diagram | Compare self-hosted and proprietary API data paths and limitations |
+| Error explorer | Predictions, expected answers, scores, error categories, judge reasons |
+| Research paper | Hypotheses, methods, findings, prior work, limitations, and conclusions |
 
-Do not publish example scores as real results. Display unavailable metrics as pending, failed, or not applicable with an explanation.
+Do not publish example scores as real results. Mark unavailable metrics as pending, failed, or not applicable with explanations.
 
 ### Interactive localhost dashboard (final stage)
 
-Build a simple, original interface using HTML/CSS/JavaScript, Chart.js and a lightweight Python server bound to localhost. Proposed views:
+Build a simple, original interface using HTML/CSS/JavaScript, Chart.js, and a lightweight Python localhost server.
 
 1. Overview and model leaderboard.
-2. Model Explorer: metadata, architecture and tokenization examples.
-3. Training Experiments: compare checkpoint quality, general regressions and losses.
-4. Evaluation Explorer: filter by model, task, metric and error type.
-5. Efficiency and Ablations: visualize resource costs and controlled comparisons.
-6. Research Findings: summarize conclusions and link to the report.
-7. Model Playground: optional live inference for one selected locally loaded model, with a sequential comparison mode.
+2. Model Explorer: metadata, architecture, and tokenization.
+3. Training Experiments: checkpoint quality, regressions, and losses.
+4. Evaluation Explorer: filter by model, task, metric, and error type.
+5. Efficiency and Ablations: resource costs and controlled comparisons.
+6. Deployment and Economics: cloud vs. API performance, workload cost curves, and break-even analysis.
+7. Research Findings: conclusions and paper link.
+8. Model Playground: optional live local inference with sequential comparison.
 
-The main dashboard must load saved experiment results without GPU, model downloads, training, or API keys. The live playground is separate and may require GPU access and locally available model weights. Avoid loading all models together just to display a comparison.
-
-## 11. Implementation roadmap
-
-### Stage 1 — Model exploration and evaluation
-
-1. Set up a small Python environment and verify CUDA, bitsandbytes, and model access.
-2. Implement a shared model loader, tokenizer/chat template adapter, inference function, inspection utilities, and memory profiler.
-3. Define fictional retailer scenarios, policy, schemas, and business evaluation tasks.
-4. Create and validate frozen business and general-capability evaluation sets, plus development samples.
-5. Implement deterministic metrics, a task-based evaluator, and independent LLM-as-a-Judge integration.
-6. Run a short smoke check, then benchmark all four candidate checkpoints under comparable conditions. The Qwen checkpoint is benchmarked once in the full run even though it also has the `smoke` alias.
-7. Export per-example results, comparison tables, and charts.
-
-**Completion gate:** All four selected models are tested, any incompatibility is explicitly documented, and the reproducible evaluation pipeline produces inspectable metrics and profiling data.
-
-### Stage 2 — Fine-tuning and model adaptation
-
-1. Finish SFT data, train/validation splits, preference data, and contamination checks.
-2. Select the post-training model from the four-model benchmark, confirm training feasibility, and establish its E0 baseline in the two precision conditions.
-3. Run the training pilot and verify adapter configuration, masking, runtime, and memory.
-4. Train E1 and E2, save adapters and checkpoints, plot training/validation loss.
-5. Reload both adapters and evaluate them through the Stage 1 pipeline.
-6. Analyze specialization improvements, JSON validity, mistakes, and general-capability regressions.
-
-**Completion gate:** E0, E1 and E2 have comparable business/general evaluation results and resource measurements; saved adapters reload successfully.
-
-### Stage 3 — Post-training and applied research
-
-1. Verify DPO chosen/rejected data quality and the frozen reference behavior.
-2. Continue each SFT branch with DPO to produce E3 and E4.
-3. Evaluate and compare all five primary configurations.
-4. Run target-module and beta ablations; repeat a key experiment if feasible.
-5. Analyze errors, regression metrics, uncertainty, and selected model internals.
-6. Generate final charts and write the research report.
-7. Build the localhost dashboard from saved results and verify both GPU-free browsing and the separate playground if implemented.
-8. Update the README with verified results, limitations, reproducible usage instructions and screenshots.
-
-**Completion gate:** The experiment matrix, evaluation records, ablation findings, report, and interactive dashboard are independently inspectable. Every numerical claim corresponds to a saved run.
+The main dashboard loads saved results without GPU, downloads, training, or API keys. Keep live inference separate and explicitly opt in to paid calls. Avoid loading all models together.
 
 ## 12. Planned repository organization
 
-The following is a proposed layout, not an instruction to scaffold every directory before it is needed. Keep modules small and use straightforward Python rather than an elaborate framework.
+Add files and directories only when required by the roadmap. Retain and extend current Phase 1.1 modules before restructuring.
 
 | Path | Responsibility |
 |---|---|
-| README.md | Project entry point, specification, results and navigation |
-| configs/ | Model, generation, dataset and experiment configurations |
-| data/ | Dataset definitions, synthetic examples and split manifests |
-| src/modellab/ | Model loading, inference, inspection, metrics, evaluation, training and experiment orchestration |
-| tests/ | Metric, schema, data integrity, and configuration tests |
-| results/ | Run manifests, predictions, metrics and resource measurements |
-| reports/ | Generated charts and concise research report |
-| dashboard/ | Local HTML/CSS/JS interface and small server integration |
+| README.md | Project specification, results, and navigation |
+| commands.md | Setup and reproducible execution |
+| models.py / inference.py / checks/ | Existing local model and smoke-check utilities |
+| configs/ | Model, prompt, generation, dataset, experiment, and cost configurations |
+| data/ | Synthetic samples, verified teacher data, and split manifests |
+| src/modellab/ | Inference backends, inspection, metrics, evaluation, distillation and training |
+| tests/ | Metric, schema, data integrity, inference, and configuration tests |
+| results/ | Run manifests, predictions, metrics, usage, and resource measurements |
+| deployment/ | Docker, inference endpoint, ECS configuration and load tests |
+| reports/ | Generated figures and research paper |
+| dashboard/ | Local HTML/CSS/JS interface and server |
 
-Store downloaded weights outside Git. Ignore bulky checkpoints, environment files, credentials and transient caches; retain lightweight metadata and representative outputs. Document how to obtain or recreate adapters without committing large artifacts.
+Store downloaded weights outside Git. Ignore bulky checkpoints, environment files, credentials, and transient caches; retain lightweight metadata and permitted representative outputs. Document how to recreate or obtain adapters without committing large model artifacts.
 
 ## 13. Planned execution modes
 
-The final CLI should expose a few clear workflows rather than many competing entry points. The exact command syntax will be decided when implementation begins.
+The final CLI should expose a few clear workflows; exact commands will be decided incrementally.
 
 | Mode | Behavior |
 |---|---|
-| Quick demo | Load one small model, inspect it and evaluate a small sample |
-| Benchmark | Run selected baseline/checkpoint evaluations against frozen datasets |
+| Quick demo | Run local inspection/inference or explicitly selected API smoke test |
+| Benchmark | Run selected models/checkpoints on the designated evaluation split |
+| Distill | Generate and validate teacher-response data |
 | Train | Run a named SFT or DPO configuration and save an artifact |
-| Analyze | Aggregate saved results and generate charts and comparisons |
-| Dashboard | Serve cached results on localhost; live inference only on request |
-| Full experiment | Run the selected core experiments sequentially, with explicit opt-in for training and paid judge requests |
+| Serve | Load the selected student and expose its inference endpoint |
+| Load test | Measure endpoint performance under a configured workload |
+| Analyze | Aggregate saved results and calculate quality/cost comparisons |
+| Dashboard | Serve saved results; live inference on request |
+| Full experiment | Run approved core experiments sequentially |
 
-Each full run should have a unique ID and manifest with model revision, dataset version, task/generation settings, seed, training configuration (when applicable), device/software metadata, timing, artifact paths and status. Support resuming or skipping successful work where practical. Avoid accidental paid judge calls during tests or dashboard browsing.
+Each run has a unique ID and manifest with model revision, dataset version, prompt/generation settings, seed, training configuration, device/software metadata, API provider and usage, timestamps, artifact paths, and status as applicable. Support resuming or skipping completed work. Avoid accidental paid API, judge, or AWS calls.
+
+### Inference economics methodology
+
+For Luna, calculate request cost using recorded input, cached input, cache-write charges where applicable, and billable output tokens (including billable reasoning tokens), multiplied by dated provider rates.
+
+For the self-hosted student, include always-on ECS compute, image/weight storage, networking/load balancing where used, logs, and other applicable resources. Show one-time teacher generation/training costs separately and amortize them over a stated period for a total-cost scenario. Identify maintenance/operations costs and whether they are measured or excluded.
+
+- API monthly cost = request volume x measured average API cost per request.
+- Self-hosted monthly cost = fixed deployment cost + variable request costs + additional capacity as needed.
+- For a single fixed-capacity service with negligible variable costs, illustrative break-even requests = monthly fixed cost / average API request cost.
+- If capacity or variable costs change, calculate piecewise or workload-specific break-even values, or report no feasible break-even.
+
+Report cost per request, cost per correct response, expected monthly cost, throughput, and utilization. Compare cached and uncached API scenarios where relevant. Do not extrapolate a single server beyond measured sustainable capacity or claim that marginal cost is literally zero.
+
+Self-hosting may improve control over inference data flows, but privacy requires appropriate deployment controls. Compare data paths and discuss third-party hosting, logging, network egress, and operational trade-offs; do not claim compliance certification or absolute privacy from this prototype.
 
 ## 14. What recruiters can inspect
 
 | Evidence | Skill demonstrated |
 |---|---|
-| Four-model benchmark and profiling | Open-weight LLM engineering, quantization, inference efficiency |
-| Reusable evaluation pipeline and task metrics | ML evaluation, model comparison, regression detection |
-| Versioned data and preference pairs | Dataset engineering and data quality |
-| Five checkpoint conditions | SFT, LoRA, QLoRA, DPO, adapter management |
-| Controlled ablations and report | Applied research design and empirical analysis |
-| Model inspection and diagnostics | Practical understanding of transformer internals |
-| Cached results dashboard and reproducible commands | Software engineering, experiment reproducibility, research communication |
+| Four local models plus two API baselines | Model benchmarking, inference and quantization |
+| Reusable evaluation pipeline and metrics | ML evaluation, model comparison and regression detection |
+| Teacher-response and control datasets | Knowledge distillation, dataset engineering and data quality |
+| Six checkpoint conditions | SFT, LoRA, QLoRA, DPO, adapter management |
+| Controlled ablations and uncertainty analysis | Applied research design and empirical analysis |
+| Model inspection and diagnostics | Practical transformer internals |
+| ECS deployment and load tests | Cloud model serving, inference engineering and systems performance |
+| Cost and capacity analysis | LLM unit economics and infrastructure trade-offs |
+| Dashboard, paper and reproducible commands | Research communication and reproducibility |
 
 ## 15. Results and resume guidance
 
-**Results pending.** The final README should lead with the key measured findings and two or three useful charts, link to the dashboard and full research report, and retain this specification as a reference (either here or in a linked project-design document if it grows).
+**Results pending.** The final README should lead with measured findings and useful figures, link to the dashboard and research paper, and retain this specification as a reference.
 
-Suggested resume bullets after completion; revise using measured figures and only claim work actually performed:
+Potential resume bullets after completion; revise using measured figures and claim only work actually performed:
 
-- Built a reproducible LLM experimentation framework benchmarking four open-weight models across business-task performance, general capabilities, inference throughput, and GPU memory usage.
-- Implemented parameter-efficient post-training with SFT, LoRA, QLoRA, and DPO using PyTorch, Transformers, PEFT and TRL on a single 8 GB GPU.
-- Developed task-specific automated evaluations, LLM-as-a-Judge scoring, and regression analysis for e-commerce customer support.
-- Designed controlled ablation experiments to characterize accuracy, preference alignment, and computational efficiency trade-offs; published experiment results and an interactive results explorer.
+- Built a reproducible LLM evaluation platform comparing four sub-billion-parameter open-weight models against GPT-6 Luna and DeepSeek V4 Pro on business and general-capability benchmarks.
+- Implemented response-based knowledge distillation, supervised fine-tuning, LoRA, QLoRA, and DPO using PyTorch, Transformers, PEFT, and TRL on a single 8 GB GPU.
+- Designed matched control experiments and ablations to quantify teacher-response learning, preference optimization, accuracy, and inference efficiency.
+- Deployed a specialized student to AWS ECS and measured quality, latency, throughput, and cost trade-offs against a commercial LLM API across workload levels.
+- Authored an independent research paper and reproducible experiment dashboard; describe preprint submission/posting status accurately.
 
 ## 16. Development principles for collaborators and coding agents
 
-- Follow the roadmap in order; do not build the dashboard or training platform before a working, tested evaluation pipeline exists.
-- Prefer simple, readable Python and focused modules over unnecessary abstraction, orchestration, or services.
-- Provide code incrementally with clear filenames, execution instructions, and explanatory comments when implementation begins.
-- Validate each feature with a small run before scaling it. Reuse shared model and evaluation logic across every checkpoint.
+- Follow the roadmap in order; do not build the dashboard or cloud deployment before the tested evaluation and training pipeline exists.
+- Prefer simple, readable Python and focused modules over unnecessary abstraction and orchestration.
+- Provide code incrementally with clear filenames, execution instructions, and explanatory comments.
+- Validate each feature with a small run before scaling. Reuse shared evaluation logic across checkpoints and backends.
 - Never invent measured results or conceal failed or incompatible configurations.
-- Treat the experiment settings as starting values. Propose and document any deviation before running expensive experiments; preserve fairness across comparison branches.
-- Keep all work local by default except approved model downloads and optional external judge calls. Ask before actions that incur cost or significantly expand scope.
-- Update this README and experiment manifests as decisions are made and results verified.
+- Treat experimental settings as starting values. Propose and document deviations before costly experiments; maintain fairness across branches.
+- Keep work local by default except approved downloads, explicit API calls, and the final focused ECS experiment. Obtain approval before paid API or infrastructure usage; set budgets and clean up resources.
+- Protect API keys and credentials. Never commit secrets or confidential customer, employer, or university data.
+- Respect model licenses and API terms; keep OpenAI comparative outputs separate from training and student-development signals.
+- Update this README, commands.md, and experiment manifests as decisions are made and results verified.
 
 ## References
 
@@ -375,4 +493,12 @@ Suggested resume bullets after completion; revise using measured figures and onl
 - [Transformers](https://huggingface.co/docs/transformers/)
 - [PEFT](https://huggingface.co/docs/peft/)
 - [TRL](https://huggingface.co/docs/trl/)
-
+- [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+- [OpenAI Services Agreement](https://openai.com/policies/services-agreement/)
+- [OpenAI Usage Policies](https://openai.com/policies/usage-policies/)
+- [DeepSeek API documentation](https://api-docs.deepseek.com/)
+- [DeepSeek API models and pricing](https://api-docs.deepseek.com/quick_start/pricing/)
+- [DeepSeek Open Platform Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html)
+- [AWS ECS pricing](https://aws.amazon.com/ecs/pricing/)
+- [AWS Fargate pricing](https://aws.amazon.com/fargate/pricing/)
+- [arXiv submission guidance](https://info.arxiv.org/help/submit/index.html)
