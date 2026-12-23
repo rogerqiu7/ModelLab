@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "source": "project_authored",
+  "hash_convention": "SHA-256 of UTF-8 text with LF line endings",
+  "retailer_files": {
+    "policies.md": "a3e034b5d7573a97da6f0b69619b3914c90e1f8d88baca0895cfe9a09bcffb78",
+    "tasks.md": "c33935e7c0164bb832f3123432ca5b8ce6bff174f8f6fe5fa60815cd96e48650",
+    "ticket_labels.json": "73e6bf4c37483df9c4f07f9749a9f80aa00e3476927739959d29f62449ebeea7",
+    "extraction.schema.json": "9a453f4c720bc8d72ae5ea79ef226f02be15545341fd8cfa979e8c97a8fbaef0"
+  },
+  "datasets": {
+    "sahara_dev.jsonl": {
+      "suite": "sahara",
+      "split": "dev",
+      "status": "development",
+      "count": 50,
+      "counts": {
+        "ticket_classification": 13,
+        "information_extraction": 13,
+        "policy_qa": 12,
+        "support_reply": 12
+      },
+      "sha256": "adf6ab85053cd319ecf1e901c29c403fb1bdb3431339bcfd212750344959a428"
+    },
+    "general_dev.jsonl": {
+      "suite": "general",
+      "split": "dev",
+      "status": "development",
+      "count": 25,
+      "counts": {
+        "factual": 5,
+        "numeric": 5,
+        "reasoning": 5,
+        "instruction_following": 5,
+        "structured_output": 5
+      },
+      "sha256": "dc02807b38b139d949a916761499e90ec7f7f7f368081fa37802a8514ec69ff2"
+    },
+    "sahara_final.jsonl": {
+      "suite": "sahara",
+      "split": "final",
+      "status": "frozen",
+      "count": 100,
+      "counts": {
+        "ticket_classification": 25,
+        "information_extraction": 25,
+        "policy_qa": 25,
+        "support_reply": 25
+      },
+      "sha256": "29481b7a43629db83a9078cc7050e47d128e537b83c019c0ff9b92eded9349cc"
+    },
+    "general_final.jsonl": {
+      "suite": "general",
+      "split": "final",
+      "status": "frozen",
+      "count": 50,
+      "counts": {
+        "factual": 10,
+        "numeric": 10,
+        "reasoning": 10,
+        "instruction_following": 10,
+        "structured_output": 10
+      },
+      "sha256": "c2307ee8c829471dd2e4f850d53858c13bdc05d5cfb80a51d004d197777cc18c"
+    }
+  }
+}

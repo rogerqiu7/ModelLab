@@ -157,3 +157,16 @@ Both hosted smoke checks passed from each machine. The earlier laptop calls
 took 2.25 s for Luna and 1.50 s for DeepSeek. The desktop calls took 2.48 s
 and 1.65 s, respectively. These are single end-to-end request times that
 include network and provider latency. [Laptop Luna](results/api_smoke/20261222T151045-luna-639c1395.json) · [Laptop DeepSeek](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) · [Desktop Luna](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) · [Desktop DeepSeek](results/api_smoke/20261222T235455-deepseek-a69aa19d.json)
+
+## Phase 1.4 — Evaluation data
+
+With `.venv` active, check the Phase 1.4 data from the repo root.
+
+```powershell
+python -m checks.check_evaluation_data
+```
+
+Expect four `cases OK` lines for 50 Sahara development cases, 25 general
+development cases, 100 Sahara final cases, and 50 general final cases. The
+last line is `Evaluation data version 1.0: OK`. The check uses local files
+to verify counts, file fingerprints, scenario splits, and answer formats.

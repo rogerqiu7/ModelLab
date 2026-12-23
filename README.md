@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Loca
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models on both machines. Stage 1.3 defines the fictional retailer, its policies, and how to judge the four support tasks. The development and final test sets come next. See [commands.md](commands.md#phase-12--inference-profiling) for profiling and the [Sahara task definitions](data/retailer/tasks.md) for the business scenarios.
+**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models on both machines. Stage 1.3 defines the Sahara support tasks. Stage 1.4 provides 75 development cases and 150 frozen final cases. The evaluation runner and scoring come next. See [commands.md](commands.md#phase-14--evaluation-data) to check the data.
 
 ## 1. Research objectives
 
@@ -43,7 +43,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
    - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.
 2. **Stage 1.2 — Inference profiling.** Reuse the local model loader, chat formatting, and generation profiler to time repeated replies and record GPU memory. Share the Luna and DeepSeek request code with the smoke checks, including timeouts, errors, and token usage.
 3. **Stage 1.3 — Define the fictional retailer tasks.** Document Sahara's policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
-4. Create separate development samples and independently validated, versioned business/general final test sets. Freeze test sets before training.
+4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 Sahara and 25 general development cases, and freeze 100 Sahara and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
 5. Implement deterministic metrics, a task evaluator, and independent judge or human scoring integration.
 6. Benchmark the four original student candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, the applicable policy excerpts, and the case facts. Record quality, inference performance, and API usage and estimated cost. Use local student results for candidate selection and keep Luna results evaluation-only.
 7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
@@ -204,22 +204,24 @@ Define an explicit category taxonomy, output schemas, fictional retailer policy 
 
 | Dataset | Target size | Purpose |
 |---|---:|---|
-| Distilled SFT training | 320 examples | Learn from verified DeepSeek responses |
+| Distilled SFT training | 300 Sahara pairs | Learn from verified DeepSeek responses |
 | Distilled SFT validation | 64 examples | Monitor loss and select settings |
-| Conventional SFT control | 320 examples | Independently authored/rule-based targets for the same training prompts |
+| Conventional SFT control | 300 Sahara pairs | Independently authored or rule-based targets for the same training prompts |
 | Conventional SFT validation | 64 examples | Matched validation prompts with independently verified targets |
 | DPO training | 160 chosen/rejected pairs | Optimize preferences |
 | DPO validation | 40 pairs | Monitor preference optimization |
-| Development benchmark | Separate business/general samples | Select model and settings before final evaluation |
-| Business evaluation | 100 examples | Frozen held-out specialization test |
-| General capabilities evaluation | 100 examples | Frozen held-out regression test |
+| Development benchmark | 50 [Sahara](data/evaluation/sahara_dev.jsonl) and 25 [general](data/evaluation/general_dev.jsonl) cases | Select model and settings before final evaluation |
+| Business final evaluation | 100 [Sahara cases](data/evaluation/sahara_final.jsonl) | Frozen held-out specialization test |
+| General capabilities final evaluation | 50 [general cases](data/evaluation/general_final.jsonl) | Frozen held-out regression test |
 
-Start with approximately balanced task representation (for example, 25 business test examples per task). General evaluation includes factual, numeric, reasoning, instruction-following, and structured-output tasks. Document public benchmark sources, licenses, and contamination limitations. Dataset sizes are starting targets and may be revised before final testing based on pilots and budget.
+The Sahara final set has 25 cases per task. General evaluation covers factual questions, arithmetic, reasoning, instruction following, and structured output. The four files use project-authored cases and reference answers. Development cases support prompt, scoring, and model selection work. Frozen final cases are reserved for the locked evaluation. The [manifest](data/evaluation/manifest.json) records counts, source, status, and fingerprints.
+
+Some Sahara final cases include `policy_overrides`. For those cases, use the supplied replacement text for that policy ID in the model's prompt. The evaluator holds back `expected` until scoring. Keep these case families separate from future training and validation cases.
 
 ### Response-based knowledge distillation
 
 1. Define retailer policies, expected behavior, and unique training scenarios.
-2. Send training and validation scenarios with relevant instructions to DeepSeek V4 Pro through its API.
+2. Send separate Sahara training and validation scenarios with relevant instructions to DeepSeek V4 Pro through its API. Generate 300 training question-answer pairs and use the separate validation target above.
 3. Collect high-quality responses and convert them to supervised user/assistant training pairs.
 4. Validate formatting, factual correctness, policy adherence, and ambiguity using independent reference rules and human review. Reject or correct invalid examples and record the changes.
 5. Save teacher responses, model version, prompt version, usage, cost, and dataset provenance.
@@ -301,12 +303,12 @@ Evaluate E0 in higher precision and 4-bit precision as separate loading conditio
 
 | Setting | Value |
 |---|---|
-| Training examples | 320 |
+| Training examples | 300 |
 | Epochs | 2 |
 | Per-device batch size | 1 |
 | Gradient accumulation | 8 |
 | Effective batch size | 8 |
-| Approximate optimizer updates | 80 |
+| Approximate optimizer updates | 75 |
 | Maximum sequence length | 256 tokens initially |
 | Learning rate | 2e-4 |
 | LoRA rank / alpha / dropout | 8 / 16 / 0.05 |
@@ -329,7 +331,7 @@ Use consistent supervised completion masking, optimizer, scheduler, seed, data o
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
-The core plan totals approximately 320 optimizer updates (3 x 80 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
+The core plan totals approximately 305 optimizer updates (3 x 75 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
 
 Run a 20-update SFT pilot and a short DPO memory/speed pilot. Estimate full runtime from measured speed and memory. Adjust settings when necessary and document matched changes across comparable branches.
 
