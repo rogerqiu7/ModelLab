@@ -4,11 +4,11 @@
 
 ModelLab is a local-first research and engineering project investigating whether very small open-weight language models can be specialized for realistic business tasks and become competitive alternatives to proprietary LLM APIs in quality, latency, and cost.
 
-The project uses Python, PyTorch, Hugging Face Transformers, PEFT, TRL, and an NVIDIA laptop GPU for model experimentation and training. It uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
+The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Local development and inference run on two Windows machines, an RTX 5050 laptop and an RTX 4060 desktop. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models. Stage 1.3 defines the fictional retailer, its policies, and how to judge the four support tasks. The development and final test sets come next. See [commands.md](commands.md#phase-12--inference-profiling) for profiling and the [Sahara task definitions](data/retailer/tasks.md) for the business scenarios.
+**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models on both machines. Stage 1.3 defines the fictional retailer, its policies, and how to judge the four support tasks. The development and final test sets come next. See [commands.md](commands.md#phase-12--inference-profiling) for profiling and the [Sahara task definitions](data/retailer/tasks.md) for the business scenarios.
 
 ## 1. Research objectives
 
@@ -110,10 +110,16 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 | Evaluation | Python, scikit-learn, deterministic scorers, independent LLM-as-a-Judge |
 | Results | JSON/JSONL/CSV, charts, loss and profiling logs |
 | Dashboard | HTML, CSS, JavaScript, Chart.js, lightweight Python localhost server |
-| Hardware | NVIDIA RTX 5050 Laptop GPU (8 GB VRAM), 16 GB system RAM |
 | Development environment | Windows, CUDA |
 | Cloud inference | Docker, ECR, ECS, FastAPI, CloudWatch |
 | Experiment tracking | Local files first; Weights & Biases optional |
+
+| Development machine | CPU | GPU | System RAM |
+|---|---|---|---|
+| Laptop | Intel Core 7 240H | GeForce RTX 5050 Laptop (8 GB GDDR7) | 16 GB DDR5 |
+| Desktop | Intel Core i7-13700F | GeForce RTX 4060 (8 GB GDDR6) | 16 GB DDR5 |
+
+Use either machine for development and inference checks. The laptop remains the reference for student training feasibility. For an experiment comparing model speeds or training configurations, use the same machine for all compared runs. Report cross-machine measurements by device and software environment. See the [saved profiling comparison](commands.md#saved-profiles-by-device).
 
 Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Run compatibility and memory pilots first. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models or training settings.
 

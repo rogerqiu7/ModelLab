@@ -1,6 +1,6 @@
 # ModelLab commands
 
-Run these commands in PowerShell from the repository root.
+Run these commands in PowerShell from the repository root on either Windows machine. Set up and activate a local `.venv` on each machine.
 
 ## Phase 1.1 — Setup and smoke test
 
@@ -39,6 +39,13 @@ python -m pip install -r requirements.txt
 Hugging Face terms/request access, then sign in with `hf auth login`. Without
 granted access, the check reports Gemma as failed while still checking the
 other models.
+
+### Verified laptop environment
+
+The RTX 5050 Laptop GPU passed the CUDA, BF16, and bitsandbytes NF4 checks on
+Python 3.12.13, PyTorch 2.11.0+cu128, CUDA 12.8, and bitsandbytes 0.51.0.
+This is the reference environment for laptop training feasibility. Run the GPU
+and quantization checks on the desktop before a training pilot there.
 
 ### Inspect a model
 
@@ -124,3 +131,29 @@ This profile measures full-reply time. It uses the examples in
 [`benchmarks/performance_prompts.json`](benchmarks/performance_prompts.json)
 without scoring answer quality. Both profiling commands run locally. The
 existing API smoke commands exercise the shared Luna and DeepSeek request code.
+
+### Saved profiles by device
+
+Each full run measured 12 replies per model using the same four prompts, 4-bit
+NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python
+3.12.13 and the desktop run used Python 3.14.7. The saved PyTorch, CUDA,
+Transformers, and bitsandbytes versions match across the three runs.
+
+| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time | Peak allocated VRAM on both |
+|---|---:|---:|---:|
+| Qwen | 0.680–1.002 s | 1.108 s | 0.45 GiB |
+| SmolLM2 | 0.823–1.108 s | 0.890 s | 0.43 GiB |
+| Gemma | 0.766–0.995 s | 0.901 s | 0.37 GiB |
+| Granite | 0.628–0.860 s | 0.797 s | 0.38 GiB |
+
+The desktop landed within the laptop's observed range on three models, and
+Qwen took longer on the desktop. Qwen and Granite also generated different
+token counts across devices, and the logs have no resolved model revisions.
+These runs describe the observed setups. A controlled hardware comparison
+would use pinned revisions, matched environments, and repeated runs on each
+machine. [Laptop run 1](results/inference/20261222T155703-all-56732582.json) · [Laptop run 2](results/inference/20261222T160459-all-e3553f7a.json) · [Desktop run](results/inference/20261222T235200-all-562ed89a.json)
+
+Both hosted smoke checks passed from each machine. The earlier laptop calls
+took 2.25 s for Luna and 1.50 s for DeepSeek. The desktop calls took 2.48 s
+and 1.65 s, respectively. These are single end-to-end request times that
+include network and provider latency. [Laptop Luna](results/api_smoke/20261222T151045-luna-639c1395.json) · [Laptop DeepSeek](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) · [Desktop Luna](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) · [Desktop DeepSeek](results/api_smoke/20261222T235455-deepseek-a69aa19d.json)

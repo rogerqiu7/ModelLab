@@ -1,0 +1,634 @@
+{
+  "run_id": "20261222T235200-all-562ed89a",
+  "started_at_utc": "2026-12-22T23:52:00.994812+00:00",
+  "status": "complete",
+  "device": "NVIDIA GeForce RTX 4060",
+  "software": {
+    "python": "3.14.7",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0"
+  },
+  "settings": {
+    "precision": "4bit",
+    "repeats_per_prompt": 3,
+    "warmup_replies_per_model": 1,
+    "max_new_tokens": 64,
+    "decoding": "greedy",
+    "use_kernels": false
+  },
+  "prompts": [
+    {
+      "id": "one_label",
+      "prompt": "A customer says their delivery was marked delivered but never arrived. Choose one label: missing_package, damaged_item, or refund_request. Reply with only the label."
+    },
+    {
+      "id": "order_details",
+      "prompt": "The customer wrote: 'I was charged twice for a laptop on order 58321.' Extract the order ID and product. Reply only with a JSON object with keys order_id and product."
+    },
+    {
+      "id": "return_policy",
+      "prompt": "Store policy: unopened electronics may be returned within 30 days of delivery. A customer received headphones 14 days ago and has not opened them. Can they return them? Answer in one sentence using the policy."
+    },
+    {
+      "id": "support_reply",
+      "prompt": "A customer is upset that their package is two days late. Tracking shows it is still in transit. Write a short support reply that acknowledges the delay and offers to check the status. Do not promise a delivery date."
+    }
+  ],
+  "models": [
+    {
+      "model": "qwen",
+      "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "model_revision": null,
+      "compute_dtype": "torch.bfloat16",
+      "load_seconds": 31.76705319993198,
+      "summary": {
+        "measured_replies": 12,
+        "median_generation_seconds": 1.1076544999959879,
+        "median_tokens_per_second": 21.061323227100896,
+        "peak_allocated_gib": 0.4457545280456543,
+        "peak_reserved_gib": 0.455078125
+      },
+      "trials": [
+        {
+          "prompt_id": "one_label",
+          "trial": 1,
+          "reply": "refund_request",
+          "input_tokens": 61,
+          "new_tokens": 3,
+          "generation_seconds": 0.17062029999215156,
+          "tokens_per_second": 17.582901918107037,
+          "peak_allocated_gib": 0.43825864791870117,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 2,
+          "reply": "refund_request",
+          "input_tokens": 61,
+          "new_tokens": 3,
+          "generation_seconds": 0.16300279996357858,
+          "tokens_per_second": 18.40459182707488,
+          "peak_allocated_gib": 0.43825864791870117,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 3,
+          "reply": "refund_request",
+          "input_tokens": 61,
+          "new_tokens": 3,
+          "generation_seconds": 0.1958636000053957,
+          "tokens_per_second": 15.316781678256476,
+          "peak_allocated_gib": 0.43825864791870117,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 1,
+          "reply": "{\n  \"order_id\": \"58321\",\n  \"product\": \"laptop\"\n}",
+          "input_tokens": 70,
+          "new_tokens": 23,
+          "generation_seconds": 1.1185659000184387,
+          "tokens_per_second": 20.562042879745274,
+          "peak_allocated_gib": 0.44563817977905273,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 2,
+          "reply": "{\n  \"order_id\": \"58321\",\n  \"product\": \"laptop\"\n}",
+          "input_tokens": 70,
+          "new_tokens": 23,
+          "generation_seconds": 1.027215600013733,
+          "tokens_per_second": 22.39062568723889,
+          "peak_allocated_gib": 0.44563817977905273,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 3,
+          "reply": "{\n  \"order_id\": \"58321\",\n  \"product\": \"laptop\"\n}",
+          "input_tokens": 70,
+          "new_tokens": 23,
+          "generation_seconds": 1.096743099973537,
+          "tokens_per_second": 20.971182768831607,
+          "peak_allocated_gib": 0.44563817977905273,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 1,
+          "reply": "Yes, the customer can return the headphones under the store's policy of returning items within 30 days of delivery.",
+          "input_tokens": 74,
+          "new_tokens": 25,
+          "generation_seconds": 1.4445734999608248,
+          "tokens_per_second": 17.306146070572368,
+          "peak_allocated_gib": 0.4457545280456543,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 2,
+          "reply": "Yes, the customer can return the headphones under the store's policy of returning items within 30 days of delivery.",
+          "input_tokens": 74,
+          "new_tokens": 25,
+          "generation_seconds": 1.1819513000082225,
+          "tokens_per_second": 21.151463685370185,
+          "peak_allocated_gib": 0.4457545280456543,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 3,
+          "reply": "Yes, the customer can return the headphones under the store's policy of returning items within 30 days of delivery.",
+          "input_tokens": 74,
+          "new_tokens": 25,
+          "generation_seconds": 1.0285107000963762,
+          "tokens_per_second": 24.306990678519323,
+          "peak_allocated_gib": 0.4457545280456543,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 1,
+          "reply": "\u60a8\u597d\uff0c\u611f\u8c22\u60a8\u7684\u53cd\u9988\u3002\u6211\u4eec\u975e\u5e38\u7406\u89e3\u60a8\u5bf9\u5305\u88f9\u5ef6\u8fdf\u7684\u4e0d\u6ee1\uff0c\u5e76\u4e14\u6211\u4eec\u6b63\u5728\u79ef\u6781\u5730\u5904\u7406\u8fd9\u4e2a\u95ee\u9898\u3002\u4e3a\u4e86\u786e\u4fdd\u60a8\u80fd\u591f\u5c3d\u5feb\u6536\u5230\u5305\u88f9\uff0c\u8bf7\u60a8\u63d0\u4f9b\u4e00\u4e0b\u5f53\u524d\u7684\u7269\u6d41\u72b6\u6001\u548c\u9884\u8ba1\u5230\u8fbe\u65f6\u95f4\u3002\u8fd9\u6837\u6211\u4eec\u53ef\u4ee5\u66f4\u597d\u5730\u5b89\u6392\u60a8\u7684\u7b49\u5f85\u8fc7\u7a0b\u3002\u8c22\u8c22\uff01",
+          "input_tokens": 72,
+          "new_tokens": 55,
+          "generation_seconds": 2.212379299919121,
+          "tokens_per_second": 24.86011327352894,
+          "peak_allocated_gib": 0.4456958770751953,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 2,
+          "reply": "\u60a8\u597d\uff0c\u611f\u8c22\u60a8\u7684\u53cd\u9988\u3002\u6211\u4eec\u975e\u5e38\u7406\u89e3\u60a8\u5bf9\u5305\u88f9\u5ef6\u8fdf\u7684\u4e0d\u6ee1\uff0c\u5e76\u4e14\u6211\u4eec\u6b63\u5728\u79ef\u6781\u5730\u5904\u7406\u8fd9\u4e2a\u95ee\u9898\u3002\u4e3a\u4e86\u786e\u4fdd\u60a8\u80fd\u591f\u5c3d\u5feb\u6536\u5230\u5305\u88f9\uff0c\u8bf7\u60a8\u63d0\u4f9b\u4e00\u4e0b\u5f53\u524d\u7684\u7269\u6d41\u72b6\u6001\u548c\u9884\u8ba1\u5230\u8fbe\u65f6\u95f4\u3002\u8fd9\u6837\u6211\u4eec\u53ef\u4ee5\u66f4\u597d\u5730\u5b89\u6392\u60a8\u7684\u7b49\u5f85\u8fc7\u7a0b\u3002\u8c22\u8c22\uff01",
+          "input_tokens": 72,
+          "new_tokens": 55,
+          "generation_seconds": 2.3341282999608666,
+          "tokens_per_second": 23.563400521266168,
+          "peak_allocated_gib": 0.4456958770751953,
+          "peak_reserved_gib": 0.455078125
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 3,
+          "reply": "\u60a8\u597d\uff0c\u611f\u8c22\u60a8\u7684\u53cd\u9988\u3002\u6211\u4eec\u975e\u5e38\u7406\u89e3\u60a8\u5bf9\u5305\u88f9\u5ef6\u8fdf\u7684\u4e0d\u6ee1\uff0c\u5e76\u4e14\u6211\u4eec\u6b63\u5728\u79ef\u6781\u5730\u5904\u7406\u8fd9\u4e2a\u95ee\u9898\u3002\u4e3a\u4e86\u786e\u4fdd\u60a8\u80fd\u591f\u5c3d\u5feb\u6536\u5230\u5305\u88f9\uff0c\u8bf7\u60a8\u63d0\u4f9b\u4e00\u4e0b\u5f53\u524d\u7684\u7269\u6d41\u72b6\u6001\u548c\u9884\u8ba1\u5230\u8fbe\u65f6\u95f4\u3002\u8fd9\u6837\u6211\u4eec\u53ef\u4ee5\u66f4\u597d\u5730\u5b89\u6392\u60a8\u7684\u7b49\u5f85\u8fc7\u7a0b\u3002\u8c22\u8c22\uff01",
+          "input_tokens": 72,
+          "new_tokens": 55,
+          "generation_seconds": 2.115232400014065,
+          "tokens_per_second": 26.001870999912008,
+          "peak_allocated_gib": 0.4456958770751953,
+          "peak_reserved_gib": 0.455078125
+        }
+      ]
+    },
+    {
+      "model": "smollm",
+      "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "model_revision": null,
+      "compute_dtype": "torch.bfloat16",
+      "load_seconds": 22.67932470003143,
+      "summary": {
+        "measured_replies": 12,
+        "median_generation_seconds": 0.890229000011459,
+        "median_tokens_per_second": 23.341881138575808,
+        "peak_allocated_gib": 0.4302072525024414,
+        "peak_reserved_gib": 0.5
+      },
+      "trials": [
+        {
+          "prompt_id": "one_label",
+          "trial": 1,
+          "reply": "Refund request.",
+          "input_tokens": 66,
+          "new_tokens": 5,
+          "generation_seconds": 0.26165999996010214,
+          "tokens_per_second": 19.108767105260256,
+          "peak_allocated_gib": 0.4297456741333008,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 2,
+          "reply": "Refund request.",
+          "input_tokens": 66,
+          "new_tokens": 5,
+          "generation_seconds": 0.22233370004687458,
+          "tokens_per_second": 22.48871852960595,
+          "peak_allocated_gib": 0.4297456741333008,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 3,
+          "reply": "Refund request.",
+          "input_tokens": 66,
+          "new_tokens": 5,
+          "generation_seconds": 0.2214741000207141,
+          "tokens_per_second": 22.57600324160865,
+          "peak_allocated_gib": 0.4297456741333008,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 1,
+          "reply": "{\n  \"order_id\": 58321,\n  \"product\": \"Laptop\"\n}",
+          "input_tokens": 73,
+          "new_tokens": 26,
+          "generation_seconds": 1.0502506999764591,
+          "tokens_per_second": 24.755993974184236,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 2,
+          "reply": "{\n  \"order_id\": 58321,\n  \"product\": \"Laptop\"\n}",
+          "input_tokens": 73,
+          "new_tokens": 26,
+          "generation_seconds": 1.1013906999723986,
+          "tokens_per_second": 23.606518559355525,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 3,
+          "reply": "{\n  \"order_id\": 58321,\n  \"product\": \"Laptop\"\n}",
+          "input_tokens": 73,
+          "new_tokens": 26,
+          "generation_seconds": 1.1343527999706566,
+          "tokens_per_second": 22.92055875444797,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 1,
+          "reply": "Yes, the customer can return the headphones 14 days after delivery.",
+          "input_tokens": 75,
+          "new_tokens": 16,
+          "generation_seconds": 0.6724746000254527,
+          "tokens_per_second": 23.7927201999814,
+          "peak_allocated_gib": 0.4302072525024414,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 2,
+          "reply": "Yes, the customer can return the headphones 14 days after delivery.",
+          "input_tokens": 75,
+          "new_tokens": 16,
+          "generation_seconds": 0.7302073000464588,
+          "tokens_per_second": 21.911585927697537,
+          "peak_allocated_gib": 0.4302072525024414,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 3,
+          "reply": "Yes, the customer can return the headphones 14 days after delivery.",
+          "input_tokens": 75,
+          "new_tokens": 16,
+          "generation_seconds": 0.6933236999902874,
+          "tokens_per_second": 23.077243717796087,
+          "peak_allocated_gib": 0.4302072525024414,
+          "peak_reserved_gib": 0.498046875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 1,
+          "reply": "Hi [Customer Name],\n\nI hope you're doing well. I understand that your package is still in transit, and I want to apologize for the delay. I'm here to help you get back on track. Can you please check the status of your package? I'd be happy to provide you with the latest",
+          "input_tokens": 73,
+          "new_tokens": 64,
+          "generation_seconds": 2.585491399979219,
+          "tokens_per_second": 24.753514941304545,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.5
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 2,
+          "reply": "Hi [Customer Name],\n\nI hope you're doing well. I understand that your package is still in transit, and I want to apologize for the delay. I'm here to help you get back on track. Can you please check the status of your package? I'd be happy to provide you with the latest",
+          "input_tokens": 73,
+          "new_tokens": 64,
+          "generation_seconds": 2.7075514999451116,
+          "tokens_per_second": 23.637592858823712,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.5
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 3,
+          "reply": "Hi [Customer Name],\n\nI hope you're doing well. I understand that your package is still in transit, and I want to apologize for the delay. I'm here to help you get back on track. Can you please check the status of your package? I'd be happy to provide you with the latest",
+          "input_tokens": 73,
+          "new_tokens": 64,
+          "generation_seconds": 2.62790830002632,
+          "tokens_per_second": 24.353970037447276,
+          "peak_allocated_gib": 0.4301176071166992,
+          "peak_reserved_gib": 0.5
+        }
+      ]
+    },
+    {
+      "model": "gemma",
+      "model_id": "google/gemma-3-270m-it",
+      "model_revision": null,
+      "compute_dtype": "torch.bfloat16",
+      "load_seconds": 20.221673899912275,
+      "summary": {
+        "measured_replies": 12,
+        "median_generation_seconds": 0.9006323500652798,
+        "median_tokens_per_second": 24.647423276008606,
+        "peak_allocated_gib": 0.37450456619262695,
+        "peak_reserved_gib": 0.4921875
+      },
+      "trials": [
+        {
+          "prompt_id": "one_label",
+          "trial": 1,
+          "reply": "The answer is **damaged_item**.",
+          "input_tokens": 44,
+          "new_tokens": 10,
+          "generation_seconds": 0.46680250007193536,
+          "tokens_per_second": 21.42233599532774,
+          "peak_allocated_gib": 0.37386131286621094,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 2,
+          "reply": "The answer is **damaged_item**.",
+          "input_tokens": 44,
+          "new_tokens": 10,
+          "generation_seconds": 0.4052606000332162,
+          "tokens_per_second": 24.67548041724356,
+          "peak_allocated_gib": 0.37386131286621094,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 3,
+          "reply": "The answer is **damaged_item**.",
+          "input_tokens": 44,
+          "new_tokens": 10,
+          "generation_seconds": 0.4222991999704391,
+          "tokens_per_second": 23.679893309530303,
+          "peak_allocated_gib": 0.37386131286621094,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 1,
+          "reply": "```json\n{\n\"order_id\": 58321,\n\"product\": \"Laptop\"\n}\n```",
+          "input_tokens": 51,
+          "new_tokens": 30,
+          "generation_seconds": 1.2261777999810874,
+          "tokens_per_second": 24.466272346851103,
+          "peak_allocated_gib": 0.37406444549560547,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 2,
+          "reply": "```json\n{\n\"order_id\": 58321,\n\"product\": \"Laptop\"\n}\n```",
+          "input_tokens": 51,
+          "new_tokens": 30,
+          "generation_seconds": 1.1506811000872403,
+          "tokens_per_second": 26.07151538139065,
+          "peak_allocated_gib": 0.37406444549560547,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 3,
+          "reply": "```json\n{\n\"order_id\": 58321,\n\"product\": \"Laptop\"\n}\n```",
+          "input_tokens": 51,
+          "new_tokens": 30,
+          "generation_seconds": 1.2185529000125825,
+          "tokens_per_second": 24.619366134773653,
+          "peak_allocated_gib": 0.37406444549560547,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 1,
+          "reply": "The customer can return headphones within 30 days of delivery.",
+          "input_tokens": 53,
+          "new_tokens": 15,
+          "generation_seconds": 0.6505836000433192,
+          "tokens_per_second": 23.05622213502035,
+          "peak_allocated_gib": 0.37412214279174805,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 2,
+          "reply": "The customer can return headphones within 30 days of delivery.",
+          "input_tokens": 53,
+          "new_tokens": 15,
+          "generation_seconds": 0.6282221999717876,
+          "tokens_per_second": 23.876902154482323,
+          "peak_allocated_gib": 0.37412214279174805,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 3,
+          "reply": "The customer can return headphones within 30 days of delivery.",
+          "input_tokens": 53,
+          "new_tokens": 15,
+          "generation_seconds": 0.5544920000247657,
+          "tokens_per_second": 27.05178794162953,
+          "peak_allocated_gib": 0.37412214279174805,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 1,
+          "reply": "Subject: Re: Your Package - [Package Number]\n\nDear [Customer Name],\n\nWe apologize for the delay in your package.\n\nWe've checked the status of your package and it is currently in transit.\n\nWe'd be happy to check the status again in the next few days and come back to",
+          "input_tokens": 52,
+          "new_tokens": 64,
+          "generation_seconds": 2.4512080000713468,
+          "tokens_per_second": 26.109575359633766,
+          "peak_allocated_gib": 0.37450456619262695,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 2,
+          "reply": "Subject: Re: Your Package - [Package Number]\n\nDear [Customer Name],\n\nWe apologize for the delay in your package.\n\nWe've checked the status of your package and it is currently in transit.\n\nWe'd be happy to check the status again in the next few days and come back to",
+          "input_tokens": 52,
+          "new_tokens": 64,
+          "generation_seconds": 2.555424000020139,
+          "tokens_per_second": 25.044767521748103,
+          "peak_allocated_gib": 0.37450456619262695,
+          "peak_reserved_gib": 0.4921875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 3,
+          "reply": "Subject: Re: Your Package - [Package Number]\n\nDear [Customer Name],\n\nWe apologize for the delay in your package.\n\nWe've checked the status of your package and it is currently in transit.\n\nWe'd be happy to check the status again in the next few days and come back to",
+          "input_tokens": 52,
+          "new_tokens": 64,
+          "generation_seconds": 2.40089390007779,
+          "tokens_per_second": 26.656738141542352,
+          "peak_allocated_gib": 0.37450456619262695,
+          "peak_reserved_gib": 0.4921875
+        }
+      ]
+    },
+    {
+      "model": "granite",
+      "model_id": "ibm-granite/granite-4.0-350m",
+      "model_revision": null,
+      "compute_dtype": "torch.bfloat16",
+      "load_seconds": 18.820365700055845,
+      "summary": {
+        "measured_replies": 12,
+        "median_generation_seconds": 0.7971374000189826,
+        "median_tokens_per_second": 22.119659828240273,
+        "peak_allocated_gib": 0.37706565856933594,
+        "peak_reserved_gib": 0.544921875
+      },
+      "trials": [
+        {
+          "prompt_id": "one_label",
+          "trial": 1,
+          "reply": "refund_request",
+          "input_tokens": 62,
+          "new_tokens": 4,
+          "generation_seconds": 0.19981989997904748,
+          "tokens_per_second": 20.018026234721507,
+          "peak_allocated_gib": 0.37653636932373047,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 2,
+          "reply": "refund_request",
+          "input_tokens": 62,
+          "new_tokens": 4,
+          "generation_seconds": 0.19055960001423955,
+          "tokens_per_second": 20.990808123553474,
+          "peak_allocated_gib": 0.37653636932373047,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "one_label",
+          "trial": 3,
+          "reply": "refund_request",
+          "input_tokens": 62,
+          "new_tokens": 4,
+          "generation_seconds": 0.158506799954921,
+          "tokens_per_second": 25.235510407992535,
+          "peak_allocated_gib": 0.37653636932373047,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 1,
+          "reply": "{\n\"order_id\": \"58321\",\n\"product\": \"laptop\"\n}",
+          "input_tokens": 68,
+          "new_tokens": 18,
+          "generation_seconds": 0.7593360000755638,
+          "tokens_per_second": 23.704921139270056,
+          "peak_allocated_gib": 0.37682533264160156,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 2,
+          "reply": "{\n\"order_id\": \"58321\",\n\"product\": \"laptop\"\n}",
+          "input_tokens": 68,
+          "new_tokens": 18,
+          "generation_seconds": 0.8195200000191107,
+          "tokens_per_second": 21.96407653209226,
+          "peak_allocated_gib": 0.37682533264160156,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "order_details",
+          "trial": 3,
+          "reply": "{\n\"order_id\": \"58321\",\n\"product\": \"laptop\"\n}",
+          "input_tokens": 68,
+          "new_tokens": 18,
+          "generation_seconds": 0.867006899905391,
+          "tokens_per_second": 20.76108045041416,
+          "peak_allocated_gib": 0.37682533264160156,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 1,
+          "reply": "Yes, they can return the unopened electronics within 30 days of delivery.",
+          "input_tokens": 73,
+          "new_tokens": 17,
+          "generation_seconds": 0.8138715999666601,
+          "tokens_per_second": 20.887815720190257,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 2,
+          "reply": "Yes, they can return the unopened electronics within 30 days of delivery.",
+          "input_tokens": 73,
+          "new_tokens": 17,
+          "generation_seconds": 0.780403200071305,
+          "tokens_per_second": 21.783611341479276,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "return_policy",
+          "trial": 3,
+          "reply": "Yes, they can return the unopened electronics within 30 days of delivery.",
+          "input_tokens": 73,
+          "new_tokens": 17,
+          "generation_seconds": 0.7631791000021622,
+          "tokens_per_second": 22.275243124388282,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.54296875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 1,
+          "reply": "I'm an AI assistant and I'm unable to track packages or access real-time tracking information. I'm here to help you with any questions you may have. I'm unable to provide assistance with tracking packages or any other real-time tracking. I'm here to help you with any questions you may have.",
+          "input_tokens": 73,
+          "new_tokens": 62,
+          "generation_seconds": 2.4837242000503466,
+          "tokens_per_second": 24.962513953337986,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.544921875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 2,
+          "reply": "I'm an AI assistant and I'm unable to track packages or access real-time tracking information. I'm here to help you with any questions you may have. I'm unable to provide assistance with tracking packages or any other real-time tracking. I'm here to help you with any questions you may have.",
+          "input_tokens": 73,
+          "new_tokens": 62,
+          "generation_seconds": 2.472596399951726,
+          "tokens_per_second": 25.07485653591118,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.544921875
+        },
+        {
+          "prompt_id": "support_reply",
+          "trial": 3,
+          "reply": "I'm an AI assistant and I'm unable to track packages or access real-time tracking information. I'm here to help you with any questions you may have. I'm unable to provide assistance with tracking packages or any other real-time tracking. I'm here to help you with any questions you may have.",
+          "input_tokens": 73,
+          "new_tokens": 62,
+          "generation_seconds": 2.517075900104828,
+          "tokens_per_second": 24.63175623644003,
+          "peak_allocated_gib": 0.37706565856933594,
+          "peak_reserved_gib": 0.544921875
+        }
+      ]
+    }
+  ],
+  "errors": {}
+}
