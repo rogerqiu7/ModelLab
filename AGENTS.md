@@ -1,7 +1,7 @@
 # ModelLab project guidance
 
 - Treat the README and roadmap as working plans. Update decisions as benchmark results and hardware checks come in.
-- Benchmark Qwen2.5-0.5B-Instruct, Qwen2.5-1.5B-Instruct, Qwen3-4B-Instruct-2507, SmolLM2-360M-Instruct, Gemma 3 270M IT, and Granite 4.0 350M before choosing a post-training candidate. Qwen2.5-0.5B-Instruct is both the smoke model and one benchmark candidate. Select the post-training model from measured benchmark results and laptop training feasibility, then compare its SFT/DPO checkpoints with its own untouched baseline.
+- Qwen2.5-0.5B-Instruct is the smoke model. Qwen3-4B-Instruct-2507 (`qwen3`) is the selected student based on the eight-model development benchmark. Verify laptop training feasibility before the full runs and compare Qwen3's SFT and DPO checkpoints with its untouched E0 baseline.
 - Pass `use_kernels=False` when the model loader supports it. Keep optional optimized kernels and Triton out of the project setup.
 - Use the latest GPT-Terra model for LLM-as-a-Judge. Resolve the exact model ID when integrating the judge and record it in the run metadata.
 - Read the relevant `study_materials/` examples before writing code. Check which parts fit the current task, then use the simplest implementation that meets the experiment's needs. Favor small, readable steps that make the model behavior and experimental choices easy to explain.

@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Loca
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** The local and hosted smoke checks, profiling, and evaluation runner are in place. The first development benchmark covered four local models and two hosted references. Two larger Qwen checkpoints are now candidates for the same 75 development cases. The 150 final cases remain frozen. [Evaluation commands](commands.md#phase-16--larger-local-baselines)
+**Project status:** Six local models and two hosted references completed the 75-case development benchmark. Qwen3-4B-Instruct-2507 is the selected student for distillation and fine-tuning. The next step is to verify laptop training feasibility. The 150 final cases remain frozen. [Development benchmark results](results.md)
 
 ## 1. Research objectives
 
@@ -45,14 +45,14 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 3. **Stage 1.3 — Define the fictional retailer tasks.** Document Sahara's policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
 4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 Sahara and 25 general development cases, and freeze 100 Sahara and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
 5. **Stage 1.5 — Evaluate candidate replies.** Build shared prompts and score local and hosted replies against the same answer keys. Save per-case results and support optional GPT-6.1 Terra review for open-ended answers. [Evaluation commands](commands.md#phase-15--evaluation-runner)
-6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Compare the two larger Qwen checkpoints before selecting a candidate for fine-tuning. Build each Sahara business request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. Use local student results for candidate selection and keep Luna results evaluation-only.
+6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. The local development results led to the selection of Qwen3-4B-Instruct-2507. Luna results are for evaluation only.
 7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
 
 **Completion gate:** Local checks and both paid API smoke tests pass or documented blockers are resolved. All eight models have inspectable development results, and the final test sets are frozen.
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
-1. Select one student from the local-model development benchmark, confirm training feasibility, and establish E0 in both precision conditions.
+1. Use Qwen3-4B-Instruct-2507 as the student. Verify laptop training feasibility with memory and runtime pilots, and establish the untouched E0 baseline for each feasible precision condition.
 2. Generate and validate DeepSeek teacher responses for SFT training/validation; build matched conventional SFT data and DPO preference pairs. Verify provenance, splits, teacher costs, and contamination controls.
 3. Run training pilots to verify masking, adapter configuration, runtime, and memory.
 4. Train E1 (distilled SFT + LoRA), E2 (distilled SFT + QLoRA), and E5 (conventional SFT + QLoRA).
@@ -161,9 +161,9 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 ### 3.3 Selecting the post-training model
 
-Select one of the six local candidates using development-set business quality, general capability, inference efficiency, memory, and training feasibility. Check the larger checkpoints' general ability and 4-bit inference on the laptop before testing whether the best candidate fits a training pilot. Record the evidence and trade-offs.
+**Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`). It led the local models on the general development set with 15/25 and on automatic Sahara checks with 27/38. It matched both hosted references on ticket labels at 13/13. Its 4-bit Sahara inference run peaked at 2.61 GiB of allocated GPU memory. Verify training memory and runtime with a laptop pilot before the full run. [Development benchmark results](results.md#scores)
 
-The selected original checkpoint becomes E0. Run all primary SFT, distillation, and DPO experiments on this checkpoint only. Keep the final held-out test sets separate from model and hyperparameter selection.
+The untouched Qwen3 checkpoint is E0. Use it as the common starting point for the primary SFT, distillation, and DPO experiments. Compare each adapted checkpoint with E0 on the same cases, prompts, scoring rules, and inference precision. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
 
 ### 3.4 Model inspection and inference profiling
 
@@ -288,7 +288,7 @@ SFT teaches demonstrated answers. Response-based distillation supplies teacher-g
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Original selected instruction-tuned checkpoint | No ModelLab training |
+| E0 | Untouched Qwen3-4B-Instruct-2507 | Baseline before ModelLab training |
 | E1 | Distilled SFT + LoRA | Learn teacher responses using a higher-precision base |
 | E2 | Distilled SFT + QLoRA | Learn teacher responses using a 4-bit frozen base |
 | E3 | E1 followed by DPO + LoRA | Preference optimization starting from E1 |
