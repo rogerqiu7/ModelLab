@@ -1,0 +1,115 @@
+{
+  "run_id": "20261225T140605-smollm-sahara_dev-857f2129",
+  "started_at": "2026-12-25T14:06:05.609119+00:00",
+  "model": {
+    "model_id": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "precision": "4bit",
+    "compute_dtype": "torch.bfloat16",
+    "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "model_revision": null
+  },
+  "dataset": "sahara_dev",
+  "dataset_version": "1.0",
+  "dataset_sha256": "adf6ab85053cd319ecf1e901c29c403fb1bdb3431339bcfd212750344959a428",
+  "prompt_version": "1.0",
+  "max_new_tokens": 128,
+  "examples_per_task": null,
+  "planned_cases": 50,
+  "recorded_cases": 50,
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0"
+  },
+  "errors": [],
+  "metrics": {
+    "ticket_classification": {
+      "cases": 13,
+      "failed_requests": 0,
+      "scored": 13,
+      "accuracy": 0,
+      "pending_review": 0,
+      "confusion_matrix": {
+        "missing_package": {
+          "<invalid>": 1
+        },
+        "late_delivery": {
+          "<invalid>": 1
+        },
+        "damaged_item": {
+          "<invalid>": 2
+        },
+        "incorrect_item": {
+          "<invalid>": 1
+        },
+        "duplicate_charge": {
+          "<invalid>": 1
+        },
+        "return_request": {
+          "<invalid>": 1
+        },
+        "refund_status": {
+          "<invalid>": 1
+        },
+        "cancellation": {
+          "<invalid>": 2
+        },
+        "account_issue": {
+          "<invalid>": 1
+        },
+        "product_inquiry": {
+          "<invalid>": 1
+        },
+        "needs_review": {
+          "<invalid>": 1
+        }
+      },
+      "macro_precision": 0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0
+    },
+    "information_extraction": {
+      "cases": 13,
+      "failed_requests": 0,
+      "scored": 13,
+      "accuracy": 0,
+      "pending_review": 0,
+      "valid_json_rate": 0.38461538461538464,
+      "valid_schema_rate": 0,
+      "field_accuracy": {
+        "order_id": 0.3076923076923077,
+        "product": 0.07692307692307693,
+        "issue": 0
+      }
+    },
+    "policy_qa": {
+      "cases": 12,
+      "failed_requests": 0,
+      "scored": 12,
+      "accuracy": 0,
+      "pending_review": 0,
+      "judge_scored": 12,
+      "judge_means": {
+        "correctness": 1.8333333333333333,
+        "helpfulness": 1.6666666666666667,
+        "policy_adherence": 1.5,
+        "tone": 4.166666666666667,
+        "conciseness": 3
+      }
+    },
+    "support_reply": {
+      "cases": 12,
+      "failed_requests": 0,
+      "scored": 0,
+      "accuracy": null,
+      "pending_review": 0,
+      "judge_scored": 12,
+      "judge_means": {
+        "correctness": 1.3333333333333333,
+        "helpfulness": 1.25,
+        "policy_adherence": 1.6666666666666667,
+        "tone": 3.4166666666666665,
+        "conciseness": 2.5833333333333335
+      }
+    }
+  }
+}

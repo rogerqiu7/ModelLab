@@ -33,7 +33,7 @@ python -m pip install -r requirements.txt
 | `python -m checks.check_gpu` | Verify CUDA runs a tensor operation; expect CUDA availability, GPU details, and `[2, 4, 6]`. |
 | `python -m checks.check_quantization` | Verify bitsandbytes NF4 on CUDA; expect `NF4 CUDA forward pass: OK` and shape `(1, 32)`. |
 | `python -m checks.check_local_model --model smoke` | Check Qwen2.5-0.5B smoke-model metadata and chat formatting. Expect 24 layers, hidden size 896, and a working chat template. No model weights are downloaded. |
-| `python -m checks.check_local_model --model all` | Check metadata and chat formatting for the four benchmark aliases (`qwen`, `smollm`, `gemma`, `granite`). Qwen is checked once. Each failure is reported. |
+| `python -m checks.check_local_model --model all` | Check metadata and chat formatting for the six benchmark aliases (`qwen`, `qwen2`, `qwen3`, `smollm`, `gemma`, `granite`). Each checkpoint is checked once. Each failure is reported. |
 
 `--model all` requires network access. Gemma 3 270M IT is gated: accept its
 Hugging Face terms/request access, then sign in with `hf auth login`. Without
@@ -49,8 +49,8 @@ and quantization checks on the desktop before a training pilot there.
 
 ### Inspect a model
 
-The smoke model is `Qwen/Qwen2.5-0.5B-Instruct`, which is also one of the four
-benchmark candidates. The default run downloads its
+The smoke model is `Qwen/Qwen2.5-0.5B-Instruct`, which is also a benchmark
+candidate. The default run downloads its
 weights and loads supported layers in 4-bit; CUDA is required.
 
 ```powershell
@@ -68,14 +68,15 @@ Run the same prompt against each benchmark model:
 
 ```powershell
 python -m checks.inspect_local_model --model qwen --prompt "What is the capital of France? Answer with only the city."
+python -m checks.inspect_local_model --model qwen2 --prompt "What is the capital of France? Answer with only the city."
+python -m checks.inspect_local_model --model qwen3 --prompt "What is the capital of France? Answer with only the city."
 python -m checks.inspect_local_model --model smollm --prompt "What is the capital of France? Answer with only the city."
 python -m checks.inspect_local_model --model gemma --prompt "What is the capital of France? Answer with only the city."
 python -m checks.inspect_local_model --model granite --prompt "What is the capital of France? Answer with only the city."
 ```
 
-`--model` also accepts `qwen`, `gemma`, and `granite`. These inspection runs
-are not benchmark results. A checkpoint that does not fit the GPU will fail
-to load.
+These inspection runs show individual replies. A checkpoint that exceeds
+available GPU memory will fail to load.
 
 ### Run the hosted API smoke checks
 
@@ -120,8 +121,8 @@ to `results/inference/` as JSON.
 python -m benchmarks.profile_inference --model all
 ```
 
-Expect **48 measured replies** across Qwen, SmolLM2, Gemma, and Granite when
-all four complete. The command loads one 4-bit checkpoint at a time and runs
+Expect **72 measured replies** across the six local models when all complete.
+The command loads one 4-bit checkpoint at a time and runs
 one warm-up reply before measuring. It reports any model failures and saves
 the results from the checkpoints that completed.
 
@@ -170,3 +171,56 @@ Expect four `cases OK` lines for 50 Sahara development cases, 25 general
 development cases, 100 Sahara final cases, and 50 general final cases. The
 last line is `Evaluation data version 1.0: OK`. The check uses local files
 to verify counts, file fingerprints, scenario splits, and answer formats.
+
+## Phase 1.5 — Evaluation runner
+
+Run one example per Sahara task through Qwen to check the complete path from
+prompt building to saved scores. Use the existing virtual environment.
+
+```powershell
+python -m evaluation.run --model qwen --dataset sahara_dev --examples-per-task 1
+```
+
+Expect four rows in `cases.jsonl` under a new `results/evaluation/` run folder.
+Each row records the model prompt, reference answer, reply, and checks. The
+run's `summary.json` gives per-task results. Accuracy is a fraction from 0 to 1.
+The local runner captures generation time and elapsed time including prompt
+preparation and decoding. The first warm-up is outside both measurements.
+
+Classification compares labels and reports macro precision, recall, F1, and a
+confusion matrix. Extraction reports JSON validity, schema validity, and
+accuracy for each field. The policy decision is scored directly. The policy
+explanation and support reply have a pending review status by default. For
+human review, read the saved reply and its checklist in `expected`.
+
+Use the same command with `--dataset general_dev` to check one example per
+general category. Leave out `--examples-per-task` for the full selected
+dataset. Reserve `sahara_final` and `general_final` for the locked evaluation.
+
+To explicitly enable paid API requests, use `--allow-api`. Hosted candidate
+requests use the existing Luna or DeepSeek key. The optional `--judge` flag
+uses GPT-6.1 Terra with the OpenAI key and reuses identical cached reviews.
+
+```powershell
+python -m evaluation.run --model luna --dataset sahara_dev --examples-per-task 1 --allow-api
+python -m evaluation.run --model qwen --dataset sahara_dev --examples-per-task 1 --judge --allow-api
+```
+
+## Phase 1.6 — Larger local baselines
+
+With the virtual environment active, evaluate `qwen2` (Qwen2.5 1.5B) and
+`qwen3` (Qwen3 4B Instruct 2507) on the same development cases as the first
+six models. The first run for each downloads the original checkpoint weights
+and loads them in 4-bit mode.
+
+```powershell
+python -m evaluation.run --model qwen2 --dataset general_dev
+python -m evaluation.run --model qwen3 --dataset general_dev
+python -m evaluation.run --model qwen2 --dataset sahara_dev --judge --allow-api
+python -m evaluation.run --model qwen3 --dataset sahara_dev --judge --allow-api
+```
+
+Expect one results folder per command with 25 general or 50 Sahara replies.
+The Sahara runs generate replies locally and use Terra for up to 24 paid
+reviews per model. Compare the automatic scores, Terra ratings, and recorded
+inference times with the earlier development runs.

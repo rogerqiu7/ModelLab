@@ -8,11 +8,11 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Loca
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Stage 1.1 local and hosted smoke checks passed, and Stage 1.2 profiling completed for all four local models on both machines. Stage 1.3 defines the Sahara support tasks. Stage 1.4 provides 75 development cases and 150 frozen final cases. The evaluation runner and scoring come next. See [commands.md](commands.md#phase-14--evaluation-data) to check the data.
+**Project status:** The local and hosted smoke checks, profiling, and evaluation runner are in place. The first development benchmark covered four local models and two hosted references. Two larger Qwen checkpoints are now candidates for the same 75 development cases. The 150 final cases remain frozen. [Evaluation commands](commands.md#phase-16--larger-local-baselines)
 
 ## 1. Research objectives
 
-**Primary research question:** Can a sub-billion-parameter open-weight model specialized through knowledge distillation and post-training achieve competitive e-commerce customer support performance compared with GPT-6 Luna while reducing inference cost and latency?
+**Primary research question:** Can a compact open-weight model selected for laptop training and specialized through knowledge distillation and post-training achieve competitive e-commerce customer support performance compared with GPT-6 Luna while reducing inference cost and latency?
 
 The business motivations are:
 
@@ -22,7 +22,7 @@ The business motivations are:
 
 | Research question | Investigation |
 |---|---|
-| How do compact instruction-tuned models compare? | Benchmark Qwen, SmolLM2, Gemma, and Granite against GPT-6 Luna and DeepSeek V4 Pro. |
+| How do compact instruction-tuned models compare? | Benchmark three Qwen checkpoints, SmolLM2, Gemma, and Granite against GPT-6 Luna and DeepSeek V4 Pro. |
 | Does knowledge distillation improve specialized performance? | Compare the original student with teacher-response SFT and a matched conventional SFT control. |
 | What does preference optimization add? | Continue each distilled SFT branch with DPO and compare with its parent. |
 | Which adaptation choices matter? | Ablate LoRA target modules and DPO beta. |
@@ -44,11 +44,11 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 2. **Stage 1.2 — Inference profiling.** Reuse the local model loader, chat formatting, and generation profiler to time repeated replies and record GPU memory. Share the Luna and DeepSeek request code with the smoke checks, including timeouts, errors, and token usage.
 3. **Stage 1.3 — Define the fictional retailer tasks.** Document Sahara's policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
 4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 Sahara and 25 general development cases, and freeze 100 Sahara and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
-5. Implement deterministic metrics, a task evaluator, and independent judge or human scoring integration.
-6. Benchmark the four original student candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, the applicable policy excerpts, and the case facts. Record quality, inference performance, and API usage and estimated cost. Use local student results for candidate selection and keep Luna results evaluation-only.
+5. **Stage 1.5 — Evaluate candidate replies.** Build shared prompts and score local and hosted replies against the same answer keys. Save per-case results and support optional GPT-6.1 Terra review for open-ended answers. [Evaluation commands](commands.md#phase-15--evaluation-runner)
+6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Compare the two larger Qwen checkpoints before selecting a candidate for fine-tuning. Build each Sahara business request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. Use local student results for candidate selection and keep Luna results evaluation-only.
 7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
 
-**Completion gate:** Existing local checks and both paid API smoke tests pass or documented blockers are resolved; all six models have inspectable development-benchmark results; the final test sets are frozen.
+**Completion gate:** Local checks and both paid API smoke tests pass or documented blockers are resolved. All eight models have inspectable development results, and the final test sets are frozen.
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
@@ -74,7 +74,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 4 — Cloud inference and economic evaluation
 
-1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all four original candidates, the core post-training checkpoints, and both API references. Compare the selected student on the laptop with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
+1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all six local candidates, the core post-training checkpoints, and both API references. Compare the selected student on the laptop with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
 2. Package the selected student as an inference-only artifact. Merge or load adapters as supported by the serving runtime and check export and any deployment quantization on development cases. Build a small FastAPI service that loads the model at startup and reports timing and usage. Use a CPU-compatible runtime where feasible.
 3. Build the Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency and throughput needs. Use ECS on EC2 with GPU acceleration only if justified. Record the task size, region, precision, and serving configuration.
 4. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
@@ -134,6 +134,8 @@ Full-model training, large-scale RLHF/GRPO, pretraining from scratch, Lambda, Ku
 | Model | Developer | Approximate parameters | Model ID |
 |---|---|---:|---|
 | Qwen2.5-0.5B-Instruct | Alibaba Qwen | 0.49B | [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) |
+| Qwen2.5-1.5B-Instruct (`qwen2`) | Alibaba Qwen | 1.54B | [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) |
+| Qwen3-4B-Instruct-2507 (`qwen3`) | Alibaba Qwen | 4.0B | [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) |
 | SmolLM2-360M-Instruct | Hugging Face | 0.36B | [HuggingFaceTB/SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) |
 | Gemma 3 270M IT | Google DeepMind | 0.27B | [google/gemma-3-270m-it](https://huggingface.co/google/gemma-3-270m-it) |
 | Granite 4.0 350M | IBM | 0.35B | [ibm-granite/granite-4.0-350m](https://huggingface.co/ibm-granite/granite-4.0-350m) |
@@ -159,9 +161,9 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 ### 3.3 Selecting the post-training model
 
-Select one of the four local candidates using development-set business quality, general capability, inference efficiency, memory, and training feasibility. Record evidence and trade-offs rather than relying on an unexplained composite score.
+Select one of the six local candidates using development-set business quality, general capability, inference efficiency, memory, and training feasibility. Check the larger checkpoints' general ability and 4-bit inference on the laptop before testing whether the best candidate fits a training pilot. Record the evidence and trade-offs.
 
-The selected original checkpoint becomes E0. Run all primary SFT, distillation, and DPO experiments on this checkpoint only. Do not fine-tune all four models. Keep the final held-out test sets separate from model and hyperparameter selection.
+The selected original checkpoint becomes E0. Run all primary SFT, distillation, and DPO experiments on this checkpoint only. Keep the final held-out test sets separate from model and hyperparameter selection.
 
 ### 3.4 Model inspection and inference profiling
 
@@ -260,7 +262,7 @@ Report task-specific metrics. Define any aggregate's normalization and weighting
 
 ### LLM-as-a-Judge
 
-Use an independently selected judge with a fixed model version, prompt, rubric, and scale. Neither the teacher nor the commercial baseline should judge its own outputs. The judge provider/model is not yet selected; use a separate permitted provider or human rubric scoring if an independent model judge is unavailable. Do not use judge scores as student training signals.
+The evaluation runner uses GPT-6.1 Terra (`gpt-6.1-terra`) for optional review of policy explanations and support replies. It sends the case and checklist without identifying the candidate model and records the returned judge model and rubric version. When using human review, use the saved reply, policy, and checklist from the case record. Judge scores are for evaluation only. [OpenAI model reference](https://developers.openai.com/api/docs/models/gpt-6.1-terra)
 
 | Rubric dimension | What it measures |
 |---|---|
@@ -378,7 +380,7 @@ Generate a static results bundle from completed runs so every chart can be repro
 
 | Output | Purpose |
 |---|---|
-| Six-model benchmark | Compare four local candidates with Luna and DeepSeek; hardware-only metrics are N/A for APIs |
+| Eight-model benchmark | Compare six local candidates with Luna and DeepSeek. GPU memory measurements apply to local runs. |
 | Post-training results | E0–E5 business and general-capability metrics |
 | Training curves | SFT/DPO training and validation diagnostics |
 | Before/after chart | Distillation improvement and regressions |
@@ -464,7 +466,7 @@ Self-hosting may improve control over inference data flows, but privacy requires
 
 | Evidence | Skill demonstrated |
 |---|---|
-| Four local models plus two API baselines | Model benchmarking, inference and quantization |
+| Six local models plus two API baselines | Model benchmarking, inference and quantization |
 | Reusable evaluation pipeline and metrics | ML evaluation, model comparison and regression detection |
 | Teacher-response and control datasets | Knowledge distillation, dataset engineering and data quality |
 | Six checkpoint conditions | SFT, LoRA, QLoRA, DPO, adapter management |

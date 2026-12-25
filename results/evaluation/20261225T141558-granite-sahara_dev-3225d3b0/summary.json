@@ -1,0 +1,116 @@
+{
+  "run_id": "20261225T141558-granite-sahara_dev-3225d3b0",
+  "started_at": "2026-12-25T14:15:58.266484+00:00",
+  "model": {
+    "model_id": "ibm-granite/granite-4.0-350m",
+    "precision": "4bit",
+    "compute_dtype": "torch.bfloat16",
+    "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "model_revision": null
+  },
+  "dataset": "sahara_dev",
+  "dataset_version": "1.0",
+  "dataset_sha256": "adf6ab85053cd319ecf1e901c29c403fb1bdb3431339bcfd212750344959a428",
+  "prompt_version": "1.0",
+  "max_new_tokens": 128,
+  "examples_per_task": null,
+  "planned_cases": 50,
+  "recorded_cases": 50,
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0"
+  },
+  "errors": [],
+  "metrics": {
+    "ticket_classification": {
+      "cases": 13,
+      "failed_requests": 0,
+      "scored": 13,
+      "accuracy": 0,
+      "pending_review": 0,
+      "confusion_matrix": {
+        "missing_package": {
+          "<invalid>": 1
+        },
+        "late_delivery": {
+          "<invalid>": 1
+        },
+        "damaged_item": {
+          "<invalid>": 2
+        },
+        "incorrect_item": {
+          "<invalid>": 1
+        },
+        "duplicate_charge": {
+          "<invalid>": 1
+        },
+        "return_request": {
+          "<invalid>": 1
+        },
+        "refund_status": {
+          "needs_review": 1
+        },
+        "cancellation": {
+          "<invalid>": 1,
+          "needs_review": 1
+        },
+        "account_issue": {
+          "<invalid>": 1
+        },
+        "product_inquiry": {
+          "needs_review": 1
+        },
+        "needs_review": {
+          "<invalid>": 1
+        }
+      },
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0
+    },
+    "information_extraction": {
+      "cases": 13,
+      "failed_requests": 0,
+      "scored": 13,
+      "accuracy": 0,
+      "pending_review": 0,
+      "valid_json_rate": 1,
+      "valid_schema_rate": 0.5384615384615384,
+      "field_accuracy": {
+        "order_id": 0.6923076923076923,
+        "product": 0.6923076923076923,
+        "issue": 0.15384615384615385
+      }
+    },
+    "policy_qa": {
+      "cases": 12,
+      "failed_requests": 0,
+      "scored": 12,
+      "accuracy": 0,
+      "pending_review": 0,
+      "judge_scored": 12,
+      "judge_means": {
+        "correctness": 1.1666666666666667,
+        "helpfulness": 1.0833333333333333,
+        "policy_adherence": 1.1666666666666667,
+        "tone": 4.416666666666667,
+        "conciseness": 3.9166666666666665
+      }
+    },
+    "support_reply": {
+      "cases": 12,
+      "failed_requests": 0,
+      "scored": 0,
+      "accuracy": null,
+      "pending_review": 0,
+      "judge_scored": 12,
+      "judge_means": {
+        "correctness": 1.3333333333333333,
+        "helpfulness": 1.0833333333333333,
+        "policy_adherence": 1.75,
+        "tone": 3.1666666666666665,
+        "conciseness": 2.9166666666666665
+      }
+    }
+  }
+}

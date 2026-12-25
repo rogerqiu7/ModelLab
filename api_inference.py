@@ -30,13 +30,17 @@ class APIInferenceError(RuntimeError):
 
 
 def generate_api_reply(model_name, prompt, max_new_tokens):
-    config = API_MODELS[model_name]
+    return generate_hosted_reply(API_MODELS[model_name], prompt, max_new_tokens)
+
+
+def generate_hosted_reply(config, prompt, max_new_tokens):
+    """Reuse the same request and error handling for candidates and the judge."""
     provider = config["provider"]
     model_id = config["model_id"]
     key_name = config["key_name"]
 
     # Use each provider's fields for the same short, direct-answer request.
-    if model_name == "luna":
+    if provider == "OpenAI":
         settings = {"max_completion_tokens": max_new_tokens, "reasoning_effort": "none"}
     else:
         settings = {

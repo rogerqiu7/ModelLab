@@ -16,6 +16,8 @@ from transformers import (
 MODEL_IDS = {
     "smoke": "Qwen/Qwen2.5-0.5B-Instruct",
     "qwen": "Qwen/Qwen2.5-0.5B-Instruct",
+    "qwen2": "Qwen/Qwen2.5-1.5B-Instruct",
+    "qwen3": "Qwen/Qwen3-4B-Instruct-2507",
     "smollm": "HuggingFaceTB/SmolLM2-360M-Instruct",
     "gemma": "google/gemma-3-270m-it",
     "granite": "ibm-granite/granite-4.0-350m",
