@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Loca
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Six local models and two hosted references completed the 75-case development benchmark. Qwen3-4B-Instruct-2507 is the selected student. Its 20-update QLoRA pilot passed on the RTX 5050 laptop, including adapter reload. The 150 final cases remain frozen. [Development benchmark results](results.md) · [Laptop pilot](commands.md#phase-21--laptop-adapter-training-pilot)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. Its laptop QLoRA pilot passed, and the reviewed Sahara training and validation files are ready for the next training pilot. The 150 final cases remain frozen. [Development benchmark results](results.md) · [Laptop pilot](commands.md#phase-21--laptop-adapter-training-pilot) · [Training data](commands.md#phase-22--sahara-training-data)
 
 ## 1. Research objectives
 
@@ -23,7 +23,7 @@ The business motivations are:
 | Research question | Investigation |
 |---|---|
 | How do compact instruction-tuned models compare? | Benchmark three Qwen checkpoints, SmolLM2, Gemma, and Granite against GPT-6 Luna and DeepSeek V4 Pro. |
-| Does knowledge distillation improve specialized performance? | Compare the original student with teacher-response SFT and a matched conventional SFT control. |
+| Does fine-tuning on reviewed teacher answers improve specialized performance? | Compare the original student with the teacher-response SFT checkpoints. |
 | What does preference optimization add? | Continue each distilled SFT branch with DPO and compare with its parent. |
 | Which adaptation choices matter? | Ablate LoRA target modules and DPO beta. |
 | Does specialization cause regressions? | Evaluate checkpoints on general capabilities and new or modified retailer policies. |
@@ -53,19 +53,19 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
 1. Use Qwen3-4B-Instruct-2507 as the student. The 4-bit pilot completed 20 updates at a median 6.03 seconds per update, with 4.85 GiB peak allocated and 5.17 GiB peak reserved GPU memory. BF16 completed one update in 143.23 seconds with 8.23 GiB allocated, above the laptop's 7.96 GiB of dedicated VRAM. Both adapters reloaded with identical weights. Prioritize 4-bit QLoRA on the laptop and revisit a full BF16 training run when a suitable configuration is available. The Stage 1 scorecard provides 4-bit E0. Record the exact revision for E0 when running the matched checkpoint comparison. [QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)
-2. Generate and validate DeepSeek teacher responses for SFT training/validation; build matched conventional SFT data and DPO preference pairs. Verify provenance, splits, teacher costs, and contamination controls.
+2. Prepare 300 Sahara training cases and 64 validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts. Of those drafts, 276 were accepted as written, eight had Markdown fences removed, 15 were edited, and 65 were replaced with the reference answer. Export 160 training and 40 validation DPO pairs from their respective case splits. [Data manifest](data/training/stage2/manifest.json) · [Teacher manifest](data/training/stage2/teacher_manifest.json)
 3. Run training pilots to verify masking, adapter configuration, runtime, and memory.
-4. Train E1 (distilled SFT + LoRA), E2 (distilled SFT + QLoRA), and E5 (conventional SFT + QLoRA).
+4. Train E2 (distilled SFT + QLoRA) first. Train E1 (distilled SFT + LoRA) when a suitable higher-precision configuration is available.
 5. Save/reload adapters, plot losses, and evaluate them through the shared pipeline on development/validation data.
 6. Analyze task improvement, teacher imitation versus verified correctness, JSON validity, mistakes, and general-capability regressions.
 
-**Completion gate:** E0, E1, E2, and E5 have comparable development/validation results and resource measurements; adapters reload successfully; the distillation control comparison is reproducible.
+**Completion gate:** E2 has comparable development results against E0, validation results, and resource measurements. Its adapter reloads successfully. Report the same checks for E1 if it runs.
 
 ### Stage 3 — Preference optimization and controlled experiments
 
 1. Validate DPO preferences and frozen reference behavior.
 2. Continue E1 and E2 with DPO to produce E3 and E4.
-3. Compare all six checkpoint conditions (E0–E5) using development/validation data.
+3. Compare the available checkpoint conditions (E0–E4) using development/validation data.
 4. Run target-module and beta ablations; repeat a key experiment if feasible.
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
 6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student on the laptop and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
@@ -208,8 +208,6 @@ Define an explicit category taxonomy, output schemas, fictional retailer policy 
 |---|---:|---|
 | Distilled SFT training | 300 Sahara pairs | Learn from verified DeepSeek responses |
 | Distilled SFT validation | 64 examples | Monitor loss and select settings |
-| Conventional SFT control | 300 Sahara pairs | Independently authored or rule-based targets for the same training prompts |
-| Conventional SFT validation | 64 examples | Matched validation prompts with independently verified targets |
 | DPO training | 160 chosen/rejected pairs | Optimize preferences |
 | DPO validation | 40 pairs | Monitor preference optimization |
 | Development benchmark | 50 [Sahara](data/evaluation/sahara_dev.jsonl) and 25 [general](data/evaluation/general_dev.jsonl) cases | Select model and settings before final evaluation |
@@ -231,7 +229,7 @@ Some Sahara final cases include `policy_overrides`. For those cases, use the sup
 
 This is response-based (black-box) knowledge distillation: the student learns from teacher outputs, not teacher weights or probability distributions. No teacher hosting or access to its logits is required.
 
-Create a matched conventional SFT control using independently authored or deterministic answers for the same prompts. Use the same student, train/validation scenarios, example count, adapter settings, and comparable training budget. Document differences in completion length and label construction.
+Keep the project-authored reference answers with their cases for draft review, corrections, and preference-pair construction.
 
 ### Data integrity rules
 
@@ -293,9 +291,8 @@ SFT teaches demonstrated answers. Response-based distillation supplies teacher-g
 | E2 | Distilled SFT + QLoRA | Learn teacher responses using a 4-bit frozen base |
 | E3 | E1 followed by DPO + LoRA | Preference optimization starting from E1 |
 | E4 | E2 followed by DPO + QLoRA | Preference optimization starting from E2 |
-| E5 | Conventional SFT + QLoRA | Matched control without teacher-generated targets |
 
-E1 and E2 are reused as starting points for DPO. There are five primary training jobs, plus the original E0 baseline. E5 helps distinguish the contribution of teacher-response distillation from ordinary domain adaptation.
+E1 and E2 are reused as starting points for DPO. The matrix has up to four training jobs, plus the original E0 baseline.
 
 Each DPO branch must reference its own frozen SFT checkpoint. With PEFT, use a correctly configured frozen adapter/reference or precomputed reference log probabilities where supported. Simply disabling the SFT adapter reverts to the original model and changes the experiment. Verify the reference behavior.
 
@@ -333,7 +330,7 @@ Use consistent supervised completion masking, optimizer, scheduler, seed, data o
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
-The core plan totals approximately 305 optimizer updates (3 x 75 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
+If both precision branches run, the core plan totals approximately 230 optimizer updates (2 x 75 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
 
 Run a 20-update SFT pilot and a short DPO memory/speed pilot. Estimate full runtime from measured speed and memory. Adjust settings when necessary and document matched changes across comparable branches.
 
@@ -344,8 +341,6 @@ Save adapters and run metadata separately. Verify reloading reproduces intended 
 | Comparison | Question |
 |---|---|
 | E0 vs. E1 and E2 | Does teacher-response adaptation improve performance? |
-| E0 vs. E5 | Does conventional domain SFT help? |
-| E2 vs. E5 | What is the additional benefit of teacher-generated targets under matched QLoRA conditions? |
 | E1 vs. E2 | What quality and resource differences occur between LoRA and QLoRA? |
 | E1 vs. E3; E2 vs. E4 | How does DPO affect the SFT parent? |
 | E3 vs. E4 | How do the final native-precision pipelines compare? |
@@ -381,7 +376,7 @@ Generate a static results bundle from completed runs so every chart can be repro
 | Output | Purpose |
 |---|---|
 | Eight-model benchmark | Compare six local candidates with Luna and DeepSeek. GPU memory measurements apply to local runs. |
-| Post-training results | E0–E5 business and general-capability metrics |
+| Post-training results | E0–E4 business and general-capability metrics |
 | Training curves | SFT/DPO training and validation diagnostics |
 | Before/after chart | Distillation improvement and regressions |
 | Performance-efficiency charts | Quality vs. GPU memory, runtime, and latency |
@@ -468,8 +463,8 @@ Self-hosting may improve control over inference data flows, but privacy requires
 |---|---|
 | Six local models plus two API baselines | Model benchmarking, inference and quantization |
 | Reusable evaluation pipeline and metrics | ML evaluation, model comparison and regression detection |
-| Teacher-response and control datasets | Knowledge distillation, dataset engineering and data quality |
-| Six checkpoint conditions | SFT, LoRA, QLoRA, DPO, adapter management |
+| Reviewed teacher-response data and preference pairs | Knowledge distillation, dataset engineering and data quality |
+| Post-training checkpoints | SFT, LoRA, QLoRA, DPO, adapter management |
 | Controlled ablations and uncertainty analysis | Applied research design and empirical analysis |
 | Model inspection and diagnostics | Practical transformer internals |
 | ECS deployment and load tests | Cloud model serving, inference engineering and systems performance |

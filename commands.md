@@ -276,3 +276,59 @@ allocations above that capacity and took more than two minutes for one
 update. The 4-bit examples ranged from 158 to 313 tokens. Measure the real
 dataset's sequence lengths before estimating full-run memory and time.
 [QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)
+
+## Phase 2.2 — Sahara training data
+
+Build the project-authored questions and rule-based answer key locally:
+
+```powershell
+python -m training.build_cases
+python -m checks.check_evaluation_data
+```
+
+Expect 300 training cases and 64 validation cases, balanced across the four
+tasks. The generator keeps each case family in one split, checks for exact
+overlap with the reserved cases, and keeps the reference answers with the
+cases for draft review. It writes 160 training and 40 validation preference pairs under
+`data/training/stage2/`. The evaluation data check verifies the frozen files.
+
+After approving DeepSeek charges, collect four sample answers, then collect
+the rest. Both commands reuse completed requests from the same run, and the
+second command sends only the remaining requests.
+
+```powershell
+python -m training.teacher collect --allow-api --limit 4 --workers 4
+python -m training.teacher collect --allow-api
+```
+
+Expect raw replies and token usage in `results/distillation/sahara-v2/drafts.jsonl`.
+Each call sends the case, its task instructions, and applicable policy. It
+keeps the independent answer key local. Collection stops for account or rate
+limit errors, or when a whole batch fails. It saves individual request
+errors and successful replies for a later resume.
+
+```powershell
+python -m training.teacher review
+python -m training.teacher export
+```
+
+The review command prints policy and support drafts that differ from the
+independent answer and any drafts that fail the automatic checks. Review
+each against the case, policy, and reference before export. Save the review
+decisions in `data/training/stage2/teacher_reviews.jsonl`, one object per
+queued case with `id`, `draft`, `action` (`accept` or `correct`), and
+`completion` for corrections. Export verifies all 364 drafts and required
+reviews, then saves the two distilled files and a manifest with counts,
+teacher model, fingerprints, and cost estimate.
+
+### Saved Stage 2.2 results
+
+The longest full training example was 346 Qwen3 tokens, and all examples
+fit the pilot's 384-token limit. The median training answer length was
+26 tokens including the end marker.
+
+Of 364 final drafts, 276 were accepted as written, eight had Markdown fences
+removed, 15 were edited, and 65 were replaced by the independent reference.
+The estimated spend at published peak rates was about $0.13 for reported
+usage, including the earlier four-case sample. One failed connection reported
+no usage. [Teacher manifest](data/training/stage2/teacher_manifest.json) · [Review decisions](data/training/stage2/teacher_reviews.jsonl)

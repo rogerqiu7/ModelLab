@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "prompt_version": "1.0",
+  "files": {
+    "cases_train.jsonl": {
+      "count": 300,
+      "sha256": "712bff4bd1bfbac81f4e3171201cbe8b84e71a4d409105d820995cbb8de50739"
+    },
+    "dpo_train.jsonl": {
+      "count": 160,
+      "sha256": "0acb5d2c075060c79174bc10f58ba575e474c45b8294a215112fd00771263840"
+    },
+    "cases_validation.jsonl": {
+      "count": 64,
+      "sha256": "22f7070df0908e774d7829b41547ac4dcd7583f2ff18f08bbf90e515cd342b02"
+    },
+    "dpo_validation.jsonl": {
+      "count": 40,
+      "sha256": "5b9306cc3a73970cd07fbe95be53287d5d125acfcb885f2e6051290ea7ab3529"
+    }
+  }
+}

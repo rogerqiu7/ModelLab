@@ -1,0 +1,46 @@
+{
+  "teacher_prompt_version": "1.1",
+  "dataset_manifest_sha256": "fa636a0a51881b145021e449fd5d3bf4590dba2cec5d8938967399140a38e93a",
+  "drafts_sha256": "68bb8ce412d2d71320ca7464a0414313ac98c2fca52ebad698f9b44a0120c669",
+  "review_sha256": "2c1936a7c268c261d5799343a11a4ddc5c386d779a9bbfb0ea99e8c95657d6b1",
+  "model_ids": [
+    "deepseek-v4-pro"
+  ],
+  "terms_url": "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html",
+  "terms_section": "4.2",
+  "terms_checked_utc": "2026-12-25",
+  "attempts": 375,
+  "request_errors": 1,
+  "usage": {
+    "input_tokens": 101429,
+    "output_tokens": 13878,
+    "cache_hit_input_tokens": 48896,
+    "attempts_without_usage": 1,
+    "peak_rate_estimate_usd": 0.126452,
+    "pricing_url": "https://api-docs.deepseek.com/quick_start/pricing/"
+  },
+  "earlier_sample_usage": {
+    "input_tokens": 1007,
+    "output_tokens": 120,
+    "cache_hit_input_tokens": 384,
+    "attempts_without_usage": 0,
+    "peak_rate_estimate_usd": 0.001314,
+    "pricing_url": "https://api-docs.deepseek.com/quick_start/pricing/"
+  },
+  "dispositions": {
+    "accepted": 276,
+    "corrected": 15,
+    "removed_markdown_fence": 8,
+    "replaced_with_reference": 65
+  },
+  "files": {
+    "distilled_train.jsonl": {
+      "count": 300,
+      "sha256": "9f4e8ec3e1de4a3a256640c5e88312ad130e0eb2bed56caa72087d071ab28cd8"
+    },
+    "distilled_validation.jsonl": {
+      "count": 64,
+      "sha256": "ce9422fa3284ceb8689899da0e304cf758bd3f38e05ae0f72bf9536638b464f0"
+    }
+  }
+}
