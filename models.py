@@ -25,18 +25,18 @@ MODEL_IDS = {
 BENCHMARK_MODELS = tuple(name for name in MODEL_IDS if name != "smoke")
 
 
-def load_metadata(model_name):
+def load_metadata(model_name, *, revision=None):
     """Load the config and chat formatter without downloading weights."""
     model_id = MODEL_IDS[model_name]
-    config = AutoConfig.from_pretrained(model_id)
+    config = AutoConfig.from_pretrained(model_id, revision=revision)
 
     # Multimodal checkpoints can have a processor-owned chat template.
     # It still applies when the conversation contains only text.
     if getattr(config, "vision_config", None) is not None:
-        processor = AutoProcessor.from_pretrained(model_id)
+        processor = AutoProcessor.from_pretrained(model_id, revision=revision)
         return config, processor, processor.tokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
     return config, tokenizer, tokenizer
 
 
@@ -61,14 +61,14 @@ def chat_inputs(formatter, model_type, prompt, *, tokenize=True):
     )
 
 
-def load_model(model_name, precision):
+def load_model(model_name, precision, *, revision=None):
     """Load the full checkpoint on GPU 0 in the requested precision."""
     if not torch.cuda.is_available():
         raise RuntimeError(
             "CUDA is unavailable. Run python -m checks.check_gpu first."
         )
 
-    config, formatter, tokenizer = load_metadata(model_name)
+    config, formatter, tokenizer = load_metadata(model_name, revision=revision)
     model_class = AutoModelForCausalLM
     if getattr(config, "vision_config", None) is not None:
         model_class = AutoModelForImageTextToText
@@ -88,6 +88,7 @@ def load_model(model_name, precision):
         )
 
     model = model_class.from_pretrained(
-        MODEL_IDS[model_name], config=config, dtype=dtype, **options
+        MODEL_IDS[model_name], config=config, dtype=dtype,
+        revision=revision, **options
     )
     return model.eval(), formatter, tokenizer, dtype

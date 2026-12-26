@@ -1,0 +1,90 @@
+{
+  "run_id": "20261225T215508-qwen3-16bit-c219c83e",
+  "started_at": "2026-12-25T21:55:08.885882+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "status": "ok",
+  "settings": {
+    "precision": "16bit",
+    "steps": 1,
+    "accumulation": 8,
+    "max_length": 384
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "optimizer": "AdamW",
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "dataset": "data/training/sahara_pilot.jsonl",
+  "dataset_sha256": "08003732f8198adb2ef95ff80d83141e4686120df1f7d81274ee1f7fb09308c3",
+  "prompt_version": "1.0",
+  "python": "3.12.13",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [
+    {
+      "step": 1,
+      "seconds": 143.23466519999783,
+      "loss": 3.453683167687359
+    }
+  ],
+  "stage": "complete",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "compute_dtype": "torch.bfloat16",
+  "base_load_seconds": 7.998137199901976,
+  "base_load_memory": {
+    "peak_allocated_gib": 7.498430252075195,
+    "peak_reserved_gib": 7.5
+  },
+  "examples": [
+    {
+      "id": "pilot-001",
+      "sequence_tokens": 158,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "pilot-002",
+      "sequence_tokens": 313,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "pilot-003",
+      "sequence_tokens": 261,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "pilot-004",
+      "sequence_tokens": 294,
+      "answer_tokens_including_eos": 37
+    }
+  ],
+  "trainable_parameters": 16515072,
+  "total_parameters": 4038983168,
+  "training_memory": {
+    "peak_allocated_gib": 8.230748653411865,
+    "peak_reserved_gib": 8.63671875
+  },
+  "training_seconds": 143.23466519999783,
+  "median_update_seconds": 143.23466519999783,
+  "adapter_weights_changed": true,
+  "reload": {
+    "adapter_weights_match": true,
+    "reply": "Eligible. The earbuds are unopened, and the condition matches the policy's requirement for return within 30 days of delivery.",
+    "peak_allocated_gib": 7.638296127319336,
+    "peak_reserved_gib": 7.662109375
+  },
+  "finished_at": "2026-12-25T21:58:01.957051+00:00"
+}

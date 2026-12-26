@@ -224,3 +224,55 @@ Expect one results folder per command with 25 general or 50 Sahara replies.
 The Sahara runs generate replies locally and use Terra for up to 24 paid
 reviews per model. Compare the automatic scores, Terra ratings, and recorded
 inference times with the earlier development runs.
+
+## Phase 2.1 — Laptop adapter training pilot
+
+From the repository root, activate the verified laptop environment and install
+the pilot's PEFT dependency.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m checks.check_training_pilot
+```
+
+The default pilot trains Qwen3 in 4-bit NF4 with BF16 compute for 20 optimizer
+updates. It cycles through four independently authored Sahara cases, processing
+one case at a time and accumulating eight examples per update. The command
+rejects sequences above the 384-token limit so the answer stays intact.
+For a quick check of the same save/reload path, run one update:
+
+```powershell
+python -m checks.check_training_pilot --steps 1
+```
+
+Expect a loss and duration for each update, then `Adapter reload verified`
+and a sample reply. Under `results/training/<run-id>/`, `summary.json` records
+the resolved model revision, settings, sequence lengths, update timings, and
+peak GPU memory. The gitignored `adapter/` folder holds
+`adapter_model.safetensors` and `adapter_config.json`. The pilot uses local
+inference and training. Hugging Face downloads may be needed on a fresh machine.
+
+Try higher-precision LoRA separately, after the 4-bit run exits:
+
+```powershell
+python -m checks.check_training_pilot --precision 16bit --steps 1
+```
+
+This checks whether a BF16 base can load and complete an update on the same
+GPU. If a run fails, its summary records the stage and error. The reload
+reply checks that the artifact runs. The 75 development cases are for
+later checkpoint quality comparisons.
+
+### Saved laptop results
+
+| Setup | Updates | Time per update | Peak allocated | Peak reserved | Adapter reload |
+|---|---:|---:|---:|---:|---|
+| 4-bit QLoRA | 20 | 6.03 s median | 4.85 GiB | 5.17 GiB | Matched saved weights |
+| BF16 LoRA | 1 | 143.23 s | 8.23 GiB | 8.64 GiB | Matched saved weights |
+
+The laptop has 7.96 GiB of dedicated GPU memory. The BF16 probe reached
+allocations above that capacity and took more than two minutes for one
+update. The 4-bit examples ranged from 158 to 313 tokens. Measure the real
+dataset's sequence lengths before estimating full-run memory and time.
+[QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)

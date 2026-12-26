@@ -1,0 +1,185 @@
+{
+  "run_id": "20261225T215230-qwen3-4bit-d37482e9",
+  "started_at": "2026-12-25T21:52:30.135267+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "status": "ok",
+  "settings": {
+    "precision": "4bit",
+    "steps": 20,
+    "accumulation": 8,
+    "max_length": 384
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "optimizer": "AdamW",
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "dataset": "data/training/sahara_pilot.jsonl",
+  "dataset_sha256": "08003732f8198adb2ef95ff80d83141e4686120df1f7d81274ee1f7fb09308c3",
+  "prompt_version": "1.0",
+  "python": "3.12.13",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [
+    {
+      "step": 1,
+      "seconds": 6.621025400003418,
+      "loss": 3.6991995076105013
+    },
+    {
+      "step": 2,
+      "seconds": 6.015499099972658,
+      "loss": 2.3110420703703767
+    },
+    {
+      "step": 3,
+      "seconds": 6.193961400073022,
+      "loss": 1.1373677958209782
+    },
+    {
+      "step": 4,
+      "seconds": 5.897344800061546,
+      "loss": 0.43884945464975544
+    },
+    {
+      "step": 5,
+      "seconds": 5.953409500070848,
+      "loss": 0.19744202181878734
+    },
+    {
+      "step": 6,
+      "seconds": 5.983866199967451,
+      "loss": 0.09665187153365196
+    },
+    {
+      "step": 7,
+      "seconds": 6.0643678000196815,
+      "loss": 0.06134887929465549
+    },
+    {
+      "step": 8,
+      "seconds": 6.111491900053807,
+      "loss": 0.048430588247697415
+    },
+    {
+      "step": 9,
+      "seconds": 6.221571999951266,
+      "loss": 0.03386769959206504
+    },
+    {
+      "step": 10,
+      "seconds": 6.238821199978702,
+      "loss": 0.022984443620089223
+    },
+    {
+      "step": 11,
+      "seconds": 6.031568300095387,
+      "loss": 0.016054364993351555
+    },
+    {
+      "step": 12,
+      "seconds": 5.942613399936818,
+      "loss": 0.01207208185496711
+    },
+    {
+      "step": 13,
+      "seconds": 6.158149299910292,
+      "loss": 0.008791275593921455
+    },
+    {
+      "step": 14,
+      "seconds": 5.94622700009495,
+      "loss": 0.006946992709345068
+    },
+    {
+      "step": 15,
+      "seconds": 5.936538600013591,
+      "loss": 0.005048121630125024
+    },
+    {
+      "step": 16,
+      "seconds": 6.068399899988435,
+      "loss": 0.0034337272095399385
+    },
+    {
+      "step": 17,
+      "seconds": 5.966829700046219,
+      "loss": 0.0024118396459016367
+    },
+    {
+      "step": 18,
+      "seconds": 6.043470300035551,
+      "loss": 0.0015301318137517228
+    },
+    {
+      "step": 19,
+      "seconds": 5.972697100020014,
+      "loss": 0.000983703460178731
+    },
+    {
+      "step": 20,
+      "seconds": 6.085156399989501,
+      "loss": 0.0007433860769197054
+    }
+  ],
+  "stage": "complete",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "compute_dtype": "torch.bfloat16",
+  "base_load_seconds": 11.320627800072543,
+  "base_load_memory": {
+    "peak_allocated_gib": 2.530750274658203,
+    "peak_reserved_gib": 2.533203125
+  },
+  "examples": [
+    {
+      "id": "pilot-001",
+      "sequence_tokens": 158,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "pilot-002",
+      "sequence_tokens": 313,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "pilot-003",
+      "sequence_tokens": 261,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "pilot-004",
+      "sequence_tokens": 294,
+      "answer_tokens_including_eos": 37
+    }
+  ],
+  "trainable_parameters": 16515072,
+  "total_parameters": 4038983168,
+  "training_memory": {
+    "peak_allocated_gib": 4.848656177520752,
+    "peak_reserved_gib": 5.169921875
+  },
+  "training_seconds": 121.45300930028316,
+  "median_update_seconds": 6.031568300095387,
+  "adapter_weights_changed": true,
+  "reload": {
+    "adapter_weights_match": true,
+    "reply": "need_info \u2014 When were the earbuds delivered?",
+    "peak_allocated_gib": 2.6465554237365723,
+    "peak_reserved_gib": 2.7265625
+  },
+  "finished_at": "2026-12-25T21:54:56.590434+00:00"
+}

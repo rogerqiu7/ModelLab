@@ -1,0 +1,45 @@
+{
+  "run_id": "20261225T215146-qwen3-4bit-b605a99c",
+  "started_at": "2026-12-25T21:51:46.655882+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "status": "failed",
+  "settings": {
+    "precision": "4bit",
+    "steps": 1,
+    "accumulation": 8,
+    "max_length": 384
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "optimizer": "AdamW",
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "dataset": "data/training/sahara_pilot.jsonl",
+  "dataset_sha256": "08003732f8198adb2ef95ff80d83141e4686120df1f7d81274ee1f7fb09308c3",
+  "prompt_version": "1.0",
+  "python": "3.12.13",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [],
+  "stage": "base_load",
+  "error": "RuntimeError: Could not resolve the Qwen3 revision for the adapter reload.",
+  "failure_memory": {
+    "peak_allocated_gib": 2.530750274658203,
+    "peak_reserved_gib": 2.533203125
+  },
+  "finished_at": "2026-12-25T21:51:57.495496+00:00"
+}

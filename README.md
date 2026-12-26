@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Loca
 
 **Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
 
-**Project status:** Six local models and two hosted references completed the 75-case development benchmark. Qwen3-4B-Instruct-2507 is the selected student for distillation and fine-tuning. The next step is to verify laptop training feasibility. The 150 final cases remain frozen. [Development benchmark results](results.md)
+**Project status:** Six local models and two hosted references completed the 75-case development benchmark. Qwen3-4B-Instruct-2507 is the selected student. Its 20-update QLoRA pilot passed on the RTX 5050 laptop, including adapter reload. The 150 final cases remain frozen. [Development benchmark results](results.md) · [Laptop pilot](commands.md#phase-21--laptop-adapter-training-pilot)
 
 ## 1. Research objectives
 
@@ -52,7 +52,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
-1. Use Qwen3-4B-Instruct-2507 as the student. Verify laptop training feasibility with memory and runtime pilots, and establish the untouched E0 baseline for each feasible precision condition.
+1. Use Qwen3-4B-Instruct-2507 as the student. The 4-bit pilot completed 20 updates at a median 6.03 seconds per update, with 4.85 GiB peak allocated and 5.17 GiB peak reserved GPU memory. BF16 completed one update in 143.23 seconds with 8.23 GiB allocated, above the laptop's 7.96 GiB of dedicated VRAM. Both adapters reloaded with identical weights. Prioritize 4-bit QLoRA on the laptop and revisit a full BF16 training run when a suitable configuration is available. The Stage 1 scorecard provides 4-bit E0. Record the exact revision for E0 when running the matched checkpoint comparison. [QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)
 2. Generate and validate DeepSeek teacher responses for SFT training/validation; build matched conventional SFT data and DPO preference pairs. Verify provenance, splits, teacher costs, and contamination controls.
 3. Run training pilots to verify masking, adapter configuration, runtime, and memory.
 4. Train E1 (distilled SFT + LoRA), E2 (distilled SFT + QLoRA), and E5 (conventional SFT + QLoRA).
@@ -161,7 +161,7 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 ### 3.3 Selecting the post-training model
 
-**Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`). It led the local models on the general development set with 15/25 and on automatic Sahara checks with 27/38. It matched both hosted references on ticket labels at 13/13. Its 4-bit Sahara inference run peaked at 2.61 GiB of allocated GPU memory. Verify training memory and runtime with a laptop pilot before the full run. [Development benchmark results](results.md#scores)
+**Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`). It led the local models on the general development set with 15/25 and on automatic Sahara checks with 27/38. It matched both hosted references on ticket labels at 13/13. Its 4-bit Sahara inference run peaked at 2.61 GiB of allocated GPU memory. The 4-bit training pilot peaked at 4.85 GiB on four cases ranging from 158 to 313 tokens. [Development benchmark results](results.md#scores)
 
 The untouched Qwen3 checkpoint is E0. Use it as the common starting point for the primary SFT, distillation, and DPO experiments. Compare each adapted checkpoint with E0 on the same cases, prompts, scoring rules, and inference precision. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
 
