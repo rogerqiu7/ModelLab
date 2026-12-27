@@ -2,12 +2,25 @@
 
 ## Setup and smoke checks
 
-### Verified laptop environment
+<a name="verified-laptop-environment"></a>
+
+### Verified local environment
+
+The local runs reported here were performed on the **Alienware 16 Aurora laptop (AC16250)**. The same computer was used to call the hosted APIs.
+
+| Component | Specification |
+| --- | --- |
+| Operating system | Windows 11 Home 26H2, 64-bit |
+| CPU | Intel Core 7 240H, 10 cores (6 performance and 4 efficiency), 16 threads |
+| Discrete GPU | NVIDIA GeForce RTX 5050 Laptop GPU, 8 GB GDDR7 |
+| Integrated graphics | Intel Graphics |
+| System memory | 16 GB DDR5 |
+| Storage | 512 GB SK hynix PVC10 NVMe SSD |
 
 | Check | Recorded result |
 | --- | --- |
 | Software | Python 3.12.13, PyTorch `2.11.0+cu128`, CUDA 12.8, and bitsandbytes `0.51.0` |
-| GPU | NVIDIA GeForce RTX 5050 Laptop GPU, compute capability `(12, 0)`, BF16 supported |
+| GPU compatibility | Compute capability `(12, 0)`, BF16 supported |
 | CUDA | Tensor operation returned `[2, 4, 6]` |
 | GPU memory | 6.89 GiB free of 7.96 GiB total at the time of the check |
 | NF4 | CUDA forward pass returned `OK` with output shape `(1, 32)`, packed weights in `torch.uint8`, and BF16 compute |
@@ -16,25 +29,25 @@ The NF4 check passed with Triton absent. The warning concerned FLOP counting for
 
 ### Hosted API smoke checks
 
-Both providers returned a reply in the recorded smoke checks. Each measurement is one end-to-end request, including network and provider latency. The desktop column records earlier checks. The RTX 5050 laptop is the client for future runs.
+Both providers returned a reply in the recorded smoke checks. Each measurement is one end-to-end request, including network and provider latency.
 
-| Model | RTX 5050 laptop | RTX 4060 desktop (historical) |
+| Model | End-to-end reply time |
+| --- | ---: |
+| Luna | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) |
+| DeepSeek | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) |
+
+## Saved inference profiles
+
+Each profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. Both runs used Python 3.12.13. Generation timing started after prompt preparation and ended when the reply completed.
+
+| Model | Range of median reply times | Peak allocated VRAM |
 | --- | ---: | ---: |
-| Luna | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) | [2.48 s](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) |
-| DeepSeek | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) | [1.65 s](results/api_smoke/20261222T235455-deepseek-a69aa19d.json) |
+| Qwen 0.5B | 0.680–1.002 s | 0.45 GiB |
+| SmolLM2 | 0.823–1.108 s | 0.43 GiB |
+| Gemma | 0.766–0.995 s | 0.37 GiB |
+| Granite | 0.628–0.860 s | 0.38 GiB |
 
-## Saved inference profiles by device
-
-Each saved profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python 3.12.13 and the historical desktop run used Python 3.14.7. The recorded PyTorch, CUDA, Transformers, and bitsandbytes versions match. Generation timing starts after prompt preparation and ends when the reply completes. Future profiles use the RTX 5050 laptop.
-
-| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time (historical) | Peak allocated VRAM on both |
-| --- | ---: | ---: | ---: |
-| Qwen 0.5B | 0.680–1.002 s | 1.108 s | 0.45 GiB |
-| SmolLM2 | 0.823–1.108 s | 0.890 s | 0.43 GiB |
-| Gemma | 0.766–0.995 s | 0.901 s | 0.37 GiB |
-| Granite | 0.628–0.860 s | 0.797 s | 0.38 GiB |
-
-Desktop timings fell within the laptop's observed range for three models. Qwen took longer on the desktop. Qwen and Granite generated different token counts across devices, and the logs lack resolved model revisions. The observed timings reflect those software and output differences alongside the hardware. [Laptop run 1](results/inference/20261222T155703-all-56732582.json) · [Laptop run 2](results/inference/20261222T160459-all-e3553f7a.json) · [Desktop run](results/inference/20261222T235200-all-562ed89a.json) · [Profiling commands](commands.md#phase-12--inference-profiling)
+The profiling logs lack resolved model revisions. [First run](results/inference/20261222T155703-all-56732582.json) · [Second run](results/inference/20261222T160459-all-e3553f7a.json) · [Profiling commands](commands.md#phase-12--inference-profiling)
 
 ## Development benchmark
 
@@ -47,7 +60,7 @@ Desktop timings fell within the laptop's observed range for three models. Qwen t
 | Models | Six local instruction-tuned checkpoints and two hosted references, GPT-6 Luna and DeepSeek V4 Pro |
 | General development | 25 questions per model, with five each for factual knowledge, arithmetic, reasoning, instruction following, and structured output |
 | Sahara development | 50 cases per model, with 13 ticket classification, 13 extraction, 12 policy Q&A, and 12 support replies |
-| Local inference | RTX 5050 Laptop GPU, 4-bit weights, BF16 compute, one model loaded at a time |
+| Local inference | RTX 5050, 4-bit weights, BF16 compute, one model loaded at a time |
 | Comparable settings | Same prompts, facts, policy excerpts, answer keys, scoring rules, and 128-token output cap |
 | Grading | The evaluator checks 25 general answers and 38 Sahara answers per model. GPT-6.1 Terra rubric v1.0 reviews the 12 policy explanations and 12 support replies per model. |
 | Run coverage | 16 completed runs, 600 saved candidate replies, 192 completed Terra reviews, and zero request errors in the selected runs |
@@ -128,14 +141,14 @@ Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual sl
 
 ## Stage 2 training data and pilots
 
-### Stage 2.1 — Laptop adapter training pilot
+### Stage 2.1 — Adapter training pilot
 
 | Setup | Updates | Time per update | Peak allocated VRAM | Peak reserved VRAM | Adapter reload |
 | --- | ---: | ---: | ---: | ---: | --- |
 | [4-bit QLoRA](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) | 20 | 6.03 s median | 4.85 GiB | 5.17 GiB | Matched saved weights |
 | [BF16 LoRA](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json) | 1 | 143.23 s | 8.23 GiB | 8.64 GiB | Matched saved weights |
 
-The BF16 probe exceeded the laptop's 7.96 GiB of dedicated VRAM. QLoRA fit with cases ranging from 158 to 313 tokens, so the training plan uses 4-bit QLoRA. [Pilot commands](commands.md#phase-21--laptop-adapter-training-pilot)
+The BF16 probe exceeded the computer's 7.96 GiB of dedicated VRAM. QLoRA fit with cases ranging from 158 to 313 tokens, so the training plan uses 4-bit QLoRA. [Pilot commands](commands.md#phase-21--laptop-adapter-training-pilot)
 
 ### Stage 2.2 — Sahara training data
 
@@ -173,7 +186,7 @@ The BF16 probe exceeded the laptop's 7.96 GiB of dedicated VRAM. QLoRA fit with 
 
 ### Stage 2.4 — Full E2 QLoRA run
 
-E2 completed on the RTX 5050 laptop and the saved adapter reloaded with matching weights.
+E2 training completed and the saved adapter reloaded with matching weights.
 
 | Measure | Recorded result |
 | --- | --- |
@@ -260,7 +273,7 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 run and its developm
 
 ### Stage 2.5 — E0 versus E2 development comparison
 
-Stage 2.5 ran the same 75 development questions for E0 and E2 on the RTX 5050 laptop. Both used the same 4-bit Qwen3 revision, prompts, generation settings, and scoring rules. Both completed all 24 Terra reviews. Use the frozen final sets after locking the checkpoint and evaluation setup. [Saved comparison](results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.md) · [Comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
+Stage 2.5 ran the same 75 development questions for E0 and E2. Both used the same 4-bit Qwen3 revision, prompts, generation settings, and scoring rules. Both completed all 24 Terra reviews. Use the frozen final sets after locking the checkpoint and evaluation setup. [Saved comparison](results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.md) · [Comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
 
 ### Stage 2.6 — What changed in the replies
 
@@ -384,6 +397,37 @@ The party came and went without the present. Where is it?<|im_end|>
 Compare the five trained versions on the same 75 development questions using
 the same prompts and scoring rules. Use the scorecard, GPU memory, and runtime
 to select the Qwen3 version for the frozen final evaluation. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+
+### Stage 3.1 — DPO pilot with the frozen E2 reference
+
+The pilot completed four updates at beta `0.1` using 16 pairs, four per Sahara
+task. All 200 available pairs passed the data checks. The longest sequence
+was 343 tokens, within the 384-token limit. The pilot cached the original
+E2 scores for its 16 training pairs and all 40 validation pairs. The original
+E2 files matched their recorded checksums, and the updated adapter reloaded
+with matching weights. [Pilot summary](results/training/20261227T221116-qwen3-dpo-pilot-30077354/summary.json) · [Frozen E2 scores](results/training/20261227T221116-qwen3-dpo-pilot-30077354/reference_scores.json) · [Pilot command](commands.md#phase-31--check-the-preference-pairs-and-pilot-dpo)
+
+| Measure | Result |
+| --- | ---: |
+| Training loss, first to fourth update | 0.693 → 0.409 |
+| DPO loss on the same 40 validation pairs | 0.693 → 0.437 |
+| Validation pairs where the preferred reply scored higher | 35/40 → 37/40 |
+| Mean score gap between preferred and rejected validation replies | 20.18 → 26.79 |
+| Time spent on four updates | 23.3 s |
+| Time to score the frozen E2 reference | 24.1 s |
+| Total time, including setup, validation, saving, and reload | 1 min 48 sec |
+| Peak training GPU memory | 5.24 GiB allocated, 5.76 GiB reserved |
+
+The starting DPO loss was about 0.693 because both sides began with the same
+E2 weights. E2 already scored the preferred reply higher on 35 of 40
+validation pairs. After the pilot, that count rose to 37 and the average gap
+widened. The four training updates used different pairs, so the before-and-after
+comparison on the same 40 validation pairs is easier to interpret. These
+measurements use two supplied replies per prompt. Stage 3.4 will evaluate the
+replies the trained checkpoints generate on their own.
+
+Stage 3.2 starts again from the original E2 adapter and uses all 160 training
+pairs to produce E4.
 
 ### Before-and-after development comparison
 

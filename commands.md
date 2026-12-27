@@ -332,3 +332,30 @@ for `E0 vs. E2 complete` and the scorecard path. In
 side-by-side scores and `comparison.json` for the model revision, judge, and
 run references. The four subfolders each contain `cases.jsonl` and
 `summary.json` with the prompts, replies, scores, and timings.
+
+## Phase 3.1 — Check the preference pairs and pilot DPO
+
+From the repository root on the RTX 5050 laptop, activate the verified
+environment if needed. The command uses the Stage 2 pair files and the
+completed E2 training run, including its saved adapter.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m training.dpo --pilot --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f
+```
+
+The pilot checks all 160 training and 40 validation pairs, caches E2's
+scores for the 16 selected training pairs and all 40 validation pairs,
+and makes four updates at beta `0.1`. It validates before and after
+training. The first update's loss should be near `0.693` because training
+starts from the same E2 adapter used to score the reference. Everything runs
+locally. The pinned Qwen3 weights may download if they are missing.
+
+Look for `Update 4/4`, `Adapter reload verified`, and `DPO pilot complete`.
+Open the printed `summary.json` under
+`results/training/<run-id>-qwen3-dpo-pilot-<suffix>/`. Check for
+`status: ok`, `reference.source_unchanged: true`,
+`adapter_weights_changed: true`, and `reload.adapter_weights_match: true`.
+The summary also records validation scores, update times, and peak GPU
+memory. The same folder contains `reference_scores.json` and the saved
+pilot `adapter/`. Stage 3.2 will start from the original E2 run.

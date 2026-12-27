@@ -4,15 +4,15 @@
 
 ModelLab is a local-first research and engineering project investigating whether very small open-weight language models can be specialized for realistic business tasks and become competitive alternatives to proprietary LLM APIs in quality, latency, and cost.
 
-The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. All local development, training, inference, and evaluation run on a Windows laptop with an RTX 5050 Laptop GPU. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
+The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 training and the development comparison with E0 are complete. The next step is to validate the DPO pairs and frozen E2 reference for the Stage 3 pilot. [E2 training results](results.md#stage-24--full-e2-qlora-run) · [Development findings](results.md#stage-26--what-changed-in-the-replies)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 training, the development comparison with E0, and the Stage 3.1 DPO pilot are complete. Next, train E4 from the original E2 adapter on all 160 preference pairs. [Development findings](results.md#stage-26--what-changed-in-the-replies) · [DPO pilot results](results.md#stage-31--dpo-pilot-with-the-frozen-e2-reference)
 
 ## 1. Research objectives
 
-**Primary research question:** Can a compact open-weight model selected for laptop training and specialized through knowledge distillation and post-training achieve competitive e-commerce customer support performance compared with GPT-6 Luna while reducing inference cost and latency?
+**Primary research question:** Can a compact open-weight model trained locally through knowledge distillation and post-training achieve competitive e-commerce customer support performance compared with GPT-6 Luna while reducing inference cost and latency?
 
 The business motivations are:
 
@@ -52,7 +52,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
-1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for all training experiments. Use the Stage 1 scorecard for 4-bit E0 and record the exact model revision for the matched checkpoint comparison. [Laptop feasibility results](results.md#stage-21--laptop-adapter-training-pilot)
+1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for all training experiments. Use the Stage 1 scorecard for 4-bit E0 and record the exact model revision for the matched checkpoint comparison. [Adapter training pilot results](results.md#stage-21--adapter-training-pilot)
 2. Prepare the Sahara training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--sahara-training-data)
 3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
 4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
@@ -63,23 +63,23 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 3 — Preference optimization and controlled experiments
 
-1. Validate DPO preferences and frozen reference behavior.
+1. Validate DPO preferences and frozen reference behavior in a four-update pilot. [DPO pilot command](commands.md#phase-31--check-the-preference-pairs-and-pilot-dpo)
 2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference.
 3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5.
 4. Compare all five trained checkpoints with E0 on the same development cases, prompts, and scoring rules. Use validation results to check training progress. [Stage 3 selection scorecard](results.md#before-and-after-development-comparison)
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
-6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student on the laptop and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
+6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student locally and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
 
 **Completion gate:** The checkpoint matrix, controlled comparisons, ablation results, and chosen production candidate are documented and reproducible.
 
 ### Stage 4 — Cloud inference and economic evaluation
 
-1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all six local candidates, the core post-training checkpoints, and both API references. Compare the selected student on the laptop with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
+1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all six local candidates, the core post-training checkpoints, and both API references. Run the selected student locally and compare it with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
 2. Package the selected student as an inference-only artifact. Merge or load adapters as supported by the serving runtime and check export and any deployment quantization on development cases. Build a small FastAPI service that loads the model at startup and reports timing and usage. Use a CPU-compatible runtime where feasible.
 3. Build the Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency and throughput needs. Use ECS on EC2 with GPU acceleration only if justified. Record the task size, region, precision, and serving configuration.
 4. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
 5. **After AWS deployment, compare the serving setups.** Use development cases to finalize the deployed student's concise instructions and Luna's concise, cache-friendly task templates. Give both the same applicable current policy excerpts, order facts, and output requirements. Lock both prompt and serving configurations before the final endpoint runs.
-6. Re-evaluate the exported ECS student and Luna on the same held-out business cases. Compare the ECS student's scores with its laptop scores to check for changes after export, deployment quantization, or changes to the instructions.
+6. Re-evaluate the exported ECS student and Luna on the same held-out business cases. Compare the deployed student's scores with its local scores to check for changes after export, deployment quantization, or changes to the instructions.
 7. Load-test the ECS endpoint and the Luna API from the same test client, using the same case mix, concurrency levels, and output requirements. Measure end-to-end reply time (p50 and p95), time to first token where supported, throughput, failures, and sustainable capacity.
 8. Record Luna's reported uncached input, cached input, cache-write usage where applicable, and billable output. Record AWS resource use and pricing assumptions. Estimate monthly costs at several traffic levels and compare cost per request and cost per correct response. Track teacher generation and training costs separately from ongoing serving costs.
 9. Analyze break-even traffic, quality/latency constraints, utilization, scaling, and data flow. Report when Luna wins, when self-hosting wins, and when neither meets the predefined quality criteria.
@@ -114,11 +114,20 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 | Cloud inference | Docker, ECR, ECS, FastAPI, CloudWatch |
 | Experiment tracking | Local files first; Weights & Biases optional |
 
-| Development machine | CPU | GPU | System RAM |
-|---|---|---|---|
-| Laptop | Intel Core 7 240H | GeForce RTX 5050 Laptop (8 GB GDDR7) | 16 GB DDR5 |
+### Local development computer
 
-Use the RTX 5050 laptop for all local runs and as the client for hosted API and ECS tests. Record its software environment with each run. [Verified laptop environment](results.md#verified-laptop-environment)
+All local development, data preparation, training, inference, and evaluation run on the **Alienware 16 Aurora laptop (AC16250)**. It also serves as the client for hosted API and ECS tests.
+
+| Component | Specification |
+|---|---|
+| Operating system | Windows 11 Home 26H2, 64-bit |
+| CPU | Intel Core 7 240H, 10 cores (6 performance and 4 efficiency), 16 threads |
+| Discrete GPU | NVIDIA GeForce RTX 5050 Laptop GPU, 8 GB GDDR7 |
+| Integrated graphics | Intel Graphics |
+| System memory | 16 GB DDR5 |
+| Storage | 512 GB SK hynix PVC10 NVMe SSD |
+
+Record the software environment with each run. [Verified local environment](results.md#verified-local-environment)
 
 Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Run compatibility and memory pilots first. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models or training settings.
 
@@ -185,7 +194,7 @@ Scenarios include returns, refunds, missing deliveries, damaged items, incorrect
 | Task | Example input | Expected behavior | Primary metrics |
 |---|---|---|---|
 | Ticket classification | Package marked delivered but never received | Assign the missing-package category | Accuracy, macro precision/recall/F1 |
-| Information extraction | Order 58321 for a laptop was charged twice | Extract order ID, product, and issue using required JSON fields | Schema validity, exact field accuracy |
+| Information extraction | Order 58321 was charged twice | Extract order ID, product, and issue using required JSON fields | Schema validity, exact field accuracy |
 | Policy-grounded QA | An unopened item was delivered 14 days ago, and the policy allows returns within 30 days of delivery | Answer eligibility correctly using the supplied policy | Decision accuracy, policy adherence |
 | Response generation | Customer complains about a late delivery | Acknowledge issue and provide appropriate next steps | Judge rubric, human spot check |
 
@@ -324,13 +333,13 @@ Use consistent supervised completion masking, optimizer, scheduler, seed, data o
 | Gradient accumulation | 4 |
 | Effective batch size | 4 pairs |
 | Approximate optimizer updates | 40 |
-| Maximum sequence length | 256 tokens per prompt-completion sequence initially |
+| Maximum sequence length | 384 tokens per prompt-completion sequence |
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
 The five planned runs total about 270 optimizer updates (2 x 75 SFT + 3 x 40 DPO), including about 115 for the standard E2 and E4 runs. Pilots, reference preprocessing, and evaluations are separate. DPO processes two answers per pair, so an update can take a different amount of time than an SFT update.
 
-Use the completed 20-update SFT pilot to estimate full training time. Run a short DPO pilot to measure its speed and memory use. Document changes and use the same settings within each comparison except for the setting being tested.
+Use the completed 20-update SFT pilot to estimate full training time. Run a short DPO pilot to measure its speed and memory use. Use the 384-token limit from SFT to preserve the full instructions, policy, case facts, and replies. Document changes and use the same settings within each comparison except for the setting being tested.
 
 Save adapters and run metadata separately. Verify reloading reproduces intended behavior. Track training/validation loss, preference margins and accuracy where applicable, runtime, optimizer updates, peak VRAM, and total/trainable parameters.
 
