@@ -4,11 +4,11 @@
 
 ModelLab is a local-first research and engineering project investigating whether very small open-weight language models can be specialized for realistic business tasks and become competitive alternatives to proprietary LLM APIs in quality, latency, and cost.
 
-The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Local development and inference run on two Windows machines, an RTX 5050 laptop and an RTX 4060 desktop. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
+The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. All local development, training, inference, and evaluation run on a Windows laptop with an RTX 5050 Laptop GPU. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. Its laptop training pilot is complete and the next step is the full E2 run. [Training results](results.md#stage-2-training-data-and-pilots) · [Sahara pilot command](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. The full E2 run is complete. The next step is to compare E2 with E0 on the same development cases. [E2 training results](results.md#stage-24--full-e2-qlora-run)
 
 ## 1. Research objectives
 
@@ -117,9 +117,8 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 | Development machine | CPU | GPU | System RAM |
 |---|---|---|---|
 | Laptop | Intel Core 7 240H | GeForce RTX 5050 Laptop (8 GB GDDR7) | 16 GB DDR5 |
-| Desktop | Intel Core i7-13700F | GeForce RTX 4060 (8 GB GDDR6) | 16 GB DDR5 |
 
-Use either machine for development and inference checks. The laptop remains the reference for student training feasibility. For an experiment comparing model speeds or training configurations, use the same machine for all compared runs. Report cross-machine measurements by device and software environment. [Saved profiling comparison](results.md#saved-inference-profiles-by-device)
+Use the RTX 5050 laptop for all local runs and as the client for hosted API and ECS tests. Record its software environment with each run. [Verified laptop environment](results.md#verified-laptop-environment)
 
 Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Run compatibility and memory pilots first. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models or training settings.
 
@@ -163,7 +162,7 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 **Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`) led the local models in the development benchmark. [Development benchmark results](results.md#scores)
 
-The untouched Qwen3 checkpoint is E0. Both SFT runs start from E0, and the DPO runs continue from the standard SFT checkpoint, E2. Compare each adapted checkpoint with E0 on the same cases, prompts, scoring rules, and 4-bit inference setup. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
+E0 is the original Qwen3 before Sahara fine-tuning. In evaluation, it receives the same prompts as the trained checkpoints, including the supplied case facts and applicable Sahara policy excerpts. Both SFT runs start from E0, and the DPO runs continue from the standard SFT checkpoint, E2. Compare every checkpoint on the same cases, scoring rules, and 4-bit inference setup. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
 
 ### 3.4 Model inspection and inference profiling
 
@@ -196,7 +195,7 @@ Test the ability to apply new or modified policies supplied at inference time, n
 
 ### Building a Sahara request
 
-Keep one versioned prompt template per task. The template gives the model the task instructions and required reply format. For each case, the application selects the current policy excerpts by their policy IDs and adds the customer message and any available order facts. The evaluator keeps the expected answer or scoring checklist for use after generation.
+Keep one versioned prompt template per task. The template gives the model the task instructions and required reply format, including allowed ticket labels when applicable. For each case, the application selects the current policy excerpts by their policy IDs and adds the customer message and any available order facts. Supply this context to E0 and every trained checkpoint in the development and final evaluations. The evaluator keeps the expected answer or scoring checklist for use after generation.
 
 For example, a return eligibility request includes the policy on unopened electronics and the order's delivery date and item condition. Give Luna and the student the same facts and applicable policy text, including updated rules when a case calls for them. In the deployment comparison, the specialized student can use shorter task instructions while Luna uses a concise template developed for its API. Both setups keep the same evidence and reply requirements.
 
@@ -286,7 +285,7 @@ SFT teaches demonstrated answers. Response-based distillation supplies teacher-g
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Untouched Qwen3-4B-Instruct-2507 loaded in 4-bit | Baseline before ModelLab training |
+| E0 | Original Qwen3-4B-Instruct-2507 in 4-bit, with the shared prompt context | Baseline before Sahara fine-tuning |
 | E2 | QLoRA SFT on all supported linear layers | Measure improvement from fine-tuning |
 | E2 variant | QLoRA SFT on query and value layers only | Measure the effect of using fewer adapter layers |
 | E4 | E2 followed by DPO, beta 0.1 | Measure the effect of preference training |

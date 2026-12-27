@@ -1,6 +1,6 @@
 # ModelLab commands
 
-Run these commands in PowerShell from the repository root. Set up a local `.venv` on each machine and activate it once per session. [Recorded results](results.md)
+Run these commands in PowerShell from the repository root on the RTX 5050 laptop. Set up a local `.venv` and activate it once per session. [Recorded results](results.md)
 
 ## Phase 1.1 — Setup and smoke test
 
@@ -36,8 +36,7 @@ python -m pip install -r requirements.txt
 | `python -m checks.check_local_model --model all` | Check metadata and chat formatting for the six benchmark aliases (`qwen`, `qwen2`, `qwen3`, `smollm`, `gemma`, `granite`). Each checkpoint is checked once. Each failure is reported. |
 
 `--model all` requires network access. For Gemma, request access on Hugging
-Face and sign in with `hf auth login`. Run the GPU and quantization checks on
-the desktop before a training pilot there.
+Face and sign in with `hf auth login`.
 
 ### Inspect a model
 
@@ -147,6 +146,8 @@ Expect four rows in `cases.jsonl` under a new `results/evaluation/` run folder.
 Each row records the prompt, reference answer, reply, and checks.
 `summary.json` gives per-task scores. Policy explanations and support replies
 can be reviewed using their saved `expected` checklist or the optional judge.
+The evaluator adds the task instructions, supplied case facts, and applicable
+policy excerpts to Sahara prompts for all checkpoints.
 
 Use the same command with `--dataset general_dev` to check one example per
 general category. Leave out `--examples-per-task` for the full selected
@@ -205,7 +206,8 @@ and a sample reply. Under `results/training/<run-id>/`, `summary.json` records
 the resolved model revision, settings, sequence lengths, update timings, and
 peak GPU memory. The gitignored `adapter/` folder holds
 `adapter_model.safetensors` and `adapter_config.json`. The pilot uses local
-inference and training. Hugging Face downloads may be needed on a fresh machine.
+inference and training. Hugging Face downloads may be needed if the weights
+are missing from the laptop's cache.
 
 Try higher-precision LoRA separately, after the 4-bit run exits:
 
@@ -303,5 +305,6 @@ Look for `Update 75/75`, `Adapter reload verified`, and `E2 complete`. The
 records the model revision, training order, timing, memory, and validation
 loss. The adapter files are under the same run folder in `adapter/`.
 
-The command runs locally. On a fresh machine it may download Qwen3 from
-Hugging Face. Benchmarking the trained replies is a separate step.
+The command runs locally and downloads Qwen3 from Hugging Face if the
+weights are missing from the laptop's cache. Benchmarking the trained replies
+is a separate step.

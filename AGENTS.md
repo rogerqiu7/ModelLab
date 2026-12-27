@@ -1,7 +1,9 @@
 # ModelLab project guidance
 
 - Treat the README and roadmap as working plans. Update decisions as benchmark results and hardware checks come in.
-- Qwen2.5-0.5B-Instruct is the smoke model. Qwen3-4B-Instruct-2507 (`qwen3`) is the selected student based on the eight-model development benchmark. Verify laptop training feasibility before the full runs and compare Qwen3's SFT and DPO checkpoints with its untouched E0 baseline.
+- Use the RTX 5050 laptop for all local development, smoke checks, data preparation, training, inference, and evaluation. Use it as the client for hosted API and ECS tests.
+- Qwen2.5-0.5B-Instruct is the smoke model. Qwen3-4B-Instruct-2507 (`qwen3`) is the selected student based on the eight-model development benchmark. Verify laptop training feasibility before full runs.
+- Compare SFT and DPO checkpoints with E0, the original Qwen3 before Sahara fine-tuning, using the same prompts for every checkpoint. Include the task instructions, supplied case facts, and applicable current policies in every Sahara evaluation.
 - Pass `use_kernels=False` when the model loader supports it. Keep optional optimized kernels and Triton out of the project setup.
 - Use the latest GPT-Terra model for LLM-as-a-Judge. Resolve the exact model ID when integrating the judge and record it in the run metadata.
 - Read the relevant `study_materials/` examples before writing code. Check which parts fit the current task, then use the simplest implementation that meets the experiment's needs. Favor small, readable steps that make the model behavior and experimental choices easy to explain.

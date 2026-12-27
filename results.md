@@ -16,18 +16,18 @@ The NF4 check passed with Triton absent. The warning concerned FLOP counting for
 
 ### Hosted API smoke checks
 
-Both providers returned a reply from both machines. Each measurement is one end-to-end request, including network and provider latency.
+Both providers returned a reply in the recorded smoke checks. Each measurement is one end-to-end request, including network and provider latency. The desktop column records earlier checks. The RTX 5050 laptop is the client for future runs.
 
-| Model | RTX 5050 laptop | RTX 4060 desktop |
+| Model | RTX 5050 laptop | RTX 4060 desktop (historical) |
 | --- | ---: | ---: |
 | Luna | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) | [2.48 s](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) |
 | DeepSeek | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) | [1.65 s](results/api_smoke/20261222T235455-deepseek-a69aa19d.json) |
 
 ## Saved inference profiles by device
 
-Each saved profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python 3.12.13 and the desktop run used Python 3.14.7. The recorded PyTorch, CUDA, Transformers, and bitsandbytes versions match. Generation timing starts after prompt preparation and ends when the reply completes.
+Each saved profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python 3.12.13 and the historical desktop run used Python 3.14.7. The recorded PyTorch, CUDA, Transformers, and bitsandbytes versions match. Generation timing starts after prompt preparation and ends when the reply completes. Future profiles use the RTX 5050 laptop.
 
-| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time | Peak allocated VRAM on both |
+| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time (historical) | Peak allocated VRAM on both |
 | --- | ---: | ---: | ---: |
 | Qwen 0.5B | 0.680–1.002 s | 1.108 s | 0.45 GiB |
 | SmolLM2 | 0.823–1.108 s | 0.890 s | 0.43 GiB |
@@ -262,7 +262,7 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is comp
 
 | Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3 4B before training (E0, 4-bit) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
 | [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | ? | ? | ? | ? | ? | ? |
 | E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
@@ -272,7 +272,88 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is comp
 
 Question marks indicate pending scores. Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter. Within each settings comparison, hold the other training settings constant. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
 
-Run the same 75 development cases with the same 4-bit inference setup, prompts, generation settings, and scoring rules for every Qwen3 checkpoint. Use the frozen final sets after locking the checkpoint and evaluation setup.
+Run the same 75 development cases on the RTX 5050 laptop with the same 4-bit inference setup, prompts, generation settings, and scoring rules for every Qwen3 checkpoint. On Sahara cases, E0 and every trained checkpoint get the same task instructions, supplied case facts, and applicable policy excerpts. Use the frozen final sets after locking the checkpoint and evaluation setup.
+
+#### Example prompts shared by E0 and E2
+
+These are three saved Sahara development prompts with Qwen3's chat markers shown. The `user` marker starts the request, and the `assistant` marker tells the model where to begin its reply. E0 and E2 receive the same input for each case. The possible replies below are examples for the reader. The evaluator keeps reference answers and scoring checklists separate from the model input. [Saved E0 case records](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl)
+
+**Policy decision — Can I return this power strip? (`sahara-dev-policy-01`)**
+
+```text
+<|im_start|>user
+You are helping with Sahara customer support.
+
+Apply the supplied policy to the case. Start with eligible, ineligible, or need_info. Follow the decision with one sentence explaining it or asking for the missing fact.
+
+Sahara policy:
+RET-01: Unopened electronics can be returned through the end of the 30th calendar day after delivery. Count from the delivery date. If the delivery date or whether the item was opened is unknown, ask for that detail before deciding. Send damaged or incorrect items through `ITEM-01`.
+
+Case facts:
+{"days_since_delivery": 11}
+
+Customer message:
+Can I return this unopened power strip?<|im_end|>
+<|im_start|>assistant
+```
+
+**Possible reply**
+
+> eligible — The power strip is unopened and was delivered 11 days ago, within the 30-day return window.
+
+**Information extraction — A damaged hand mixer (`sahara-dev-extract-01`)**
+
+```text
+<|im_start|>user
+You are helping with Sahara customer support.
+
+Return only a JSON object with order_id, product, and issue. Use strings or null for missing or ambiguous fields. Preserve the exact order ID as text including leading zeros, and use the product name as written. For an incorrect item, use the product ordered. Use the label for the primary issue and use null if no label fits. A tracking or other reference is an order ID only if identified as such.
+
+Allowed labels:
+missing_package: Tracking shows delivered and the customer cannot find the package.
+late_delivery: The package has not arrived and is late or still in transit past the expected date.
+damaged_item: The intended item arrived broken or damaged.
+incorrect_item: The customer received a different item from the one they ordered.
+duplicate_charge: The customer reports more than one charge for the same purchase.
+return_request: The customer wants to start a return or request a new refund.
+refund_status: The customer asks about the progress of an existing refund or refund request.
+cancellation: The customer asks to cancel an order.
+account_issue: The customer reports trouble signing in or managing their account.
+product_inquiry: The customer asks about product features, compatibility, or availability.
+
+Customer message:
+My hand mixer from order 009178 arrived with a snapped handle.<|im_end|>
+<|im_start|>assistant
+```
+
+**Possible reply**
+
+```json
+{"order_id":"009178","product":"hand mixer","issue":"damaged_item"}
+```
+
+**Customer support reply — Where is the present? (`sahara-dev-support-01`)**
+
+```text
+<|im_start|>user
+You are helping with Sahara customer support.
+
+Write a short, customer-facing reply in English. Acknowledge the issue, use the supplied facts, and offer a next step allowed by the policy. Ask for missing details when needed. Give estimates or commitments only if supported.
+
+Sahara policy:
+DEL-01: When tracking shows a late package is still in transit, acknowledge the delay, explain the available tracking status, and offer to check for an update. Give a delivery estimate only if the supplied tracking information includes one, and describe it as an estimate.
+
+Case facts:
+{"tracking_status": "in transit", "estimated_delivery": null}
+
+Customer message:
+The party came and went without the present. Where is it?<|im_end|>
+<|im_start|>assistant
+```
+
+**Possible reply**
+
+> I’m sorry the present missed the party. Tracking still shows it in transit, and I can check for an update.
 
 ## Run files
 
