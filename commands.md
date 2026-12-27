@@ -308,3 +308,27 @@ loss. The adapter files are under the same run folder in `adapter/`.
 The command runs locally and downloads Qwen3 from Hugging Face if the
 weights are missing from the laptop's cache. Benchmarking the trained replies
 is a separate step.
+
+## Phase 2.5 — Compare E0 and E2 on development questions
+
+On the RTX 5050 laptop, activate the existing environment if needed. Use a
+completed E2 training folder and the OpenAI key in `.env` for Terra. The
+command below uses the recorded E2 run.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m evaluation.compare_e2 --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f --allow-api
+```
+
+The command loads E0 and E2 in 4-bit from the same exact Qwen3 revision.
+Each answers the same 25 general and 50 Sahara development questions. Both
+get the same case facts, policies, and task instructions. Generation runs
+locally. `--allow-api` opts in to up to 48 paid GPT-6.1 Terra reviews of
+policy explanations and support replies. Identical cached reviews are reused.
+
+The terminal prints the checkpoint and dataset as each run starts. Look
+for `E0 vs. E2 complete` and the scorecard path. In
+`results/evaluation/<run-id>-e0-e2-<suffix>/`, open `comparison.md` for the
+side-by-side scores and `comparison.json` for the model revision, judge, and
+run references. The four subfolders each contain `cases.jsonl` and
+`summary.json` with the prompts, replies, scores, and timings.

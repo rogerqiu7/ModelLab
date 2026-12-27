@@ -1,0 +1,46 @@
+{
+  "e2_training_run": "results\\training\\20261227T173947-qwen3-4bit-e2-5987e03f",
+  "e2_adapter_sha256": "0df865d656e236720a12bc4ec0409aacb4259f00574b20040c16db84e2ab7ea2",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0"
+  },
+  "runs": {
+    "E0": {
+      "general_dev": "20261227T181126-e0-general_dev-9fa15f5b",
+      "sahara_dev": "20261227T181202-e0-sahara_dev-03dbba50"
+    },
+    "E2": {
+      "general_dev": "20261227T181438-e2-general_dev-7a607fe2",
+      "sahara_dev": "20261227T181526-e2-sahara_dev-1e62784d"
+    }
+  },
+  "scores": {
+    "E0": {
+      "general": 15,
+      "ticket_classification": 13,
+      "information_extraction": 9,
+      "policy_qa": 5,
+      "policy_review": 3.0833333333333335,
+      "support_review": 3.5833333333333335
+    },
+    "E2": {
+      "general": 17,
+      "ticket_classification": 13,
+      "information_extraction": 13,
+      "policy_qa": 11,
+      "policy_review": 4.75,
+      "support_review": 4.5
+    }
+  },
+  "e2_minus_e0": {
+    "general": 2,
+    "ticket_classification": 0,
+    "information_extraction": 4,
+    "policy_qa": 6,
+    "policy_review": 1.6666666666666665,
+    "support_review": 0.9166666666666665
+  }
+}

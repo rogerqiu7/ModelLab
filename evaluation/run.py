@@ -23,17 +23,25 @@ RETAILER = ROOT / "data" / "retailer"
 RESULTS = ROOT / "results" / "evaluation"
 
 
-def prepare_local(model_name, max_new_tokens):
+def prepare_local(model_name, max_new_tokens, *, revision=None, adapter=None):
     import torch
 
     from inference import generate, profile_generation
     from models import chat_inputs, load_model
 
-    model, formatter, tokenizer, dtype = load_model(model_name, "4bit")
+    model, formatter, tokenizer, dtype = load_model(model_name, "4bit", revision=revision)
+    if adapter is not None:
+        from peft import PeftModel
+
+        # Keep the same base model and tokenizer. The saved adapter only
+        # changes how the base model responds to the shared prompt.
+        model = PeftModel.from_pretrained(model, adapter).eval()
     model_id = MODEL_IDS[model_name]
     metadata = {"model_id": model_id, "precision": "4bit", "compute_dtype": str(dtype),
                 "device": torch.cuda.get_device_name(model.device),
-                "model_revision": getattr(model.config, "_commit_hash", None)}
+                "model_revision": revision or getattr(model.config, "_commit_hash", None)}
+    if adapter is not None:
+        metadata["adapter"] = str(adapter)
     warmed = False
 
     def reply(prompt):
@@ -80,49 +88,68 @@ def main():
     if (args.model in API_MODELS or args.judge) and not args.allow_api:
         parser.error("hosted inference and judging require --allow-api")
 
-    name = f"{args.dataset}.jsonl"
+    try:
+        summary, _, _ = run_evaluation(
+            args.model, args.dataset, max_new_tokens=args.max_new_tokens,
+            examples_per_task=args.examples_per_task, judge=args.judge,
+        )
+    except ValueError as error:
+        parser.error(str(error))
+    if summary["errors"]:
+        raise SystemExit("Evaluation encountered errors. See summary.json for details.")
+
+
+def run_evaluation(model_name, dataset, *, max_new_tokens=128, examples_per_task=None,
+                   judge=False, revision=None, adapter=None, output=RESULTS, checkpoint=None):
+    """Run a single evaluation and return its saved report and case records."""
+    manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+    name = f"{dataset}.jsonl"
     content = (DATA / name).read_text(encoding="utf-8")
     entry = manifest["datasets"][name]
     digest = sha256(content.encode("utf-8")).hexdigest()
     if digest != entry["sha256"]:
-        parser.error(f"{name} differs from the evaluation manifest")
+        raise ValueError(f"{name} differs from the evaluation manifest")
 
     # Keep policy text and the reply rules tied to the same dataset version.
     for name, expected in manifest["retailer_files"].items():
         text = (RETAILER / name).read_text(encoding="utf-8")
         if sha256(text.encode("utf-8")).hexdigest() != expected:
-            parser.error(f"{name} differs from the evaluation manifest")
-    cases = list(select_cases(content, args.examples_per_task))
+            raise ValueError(f"{name} differs from the evaluation manifest")
+    cases = list(select_cases(content, examples_per_task))
     labels = json.loads((RETAILER / "ticket_labels.json").read_text(encoding="utf-8"))["labels"]
     policies = load_policies(RETAILER / "policies.md")
-    if args.model in API_MODELS:
-        generate_reply = partial(generate_api_reply, args.model, max_new_tokens=args.max_new_tokens)
-        config = API_MODELS[args.model]
+    if model_name in API_MODELS:
+        generate_reply = partial(generate_api_reply, model_name, max_new_tokens=max_new_tokens)
+        config = API_MODELS[model_name]
         model = {"model_id": config["model_id"], "provider": config["provider"]}
     else:
-        generate_reply, model = prepare_local(args.model, args.max_new_tokens)
+        generate_reply, model = prepare_local(
+            model_name, max_new_tokens, revision=revision, adapter=adapter
+        )
 
     stamp = datetime.now(timezone.utc)
-    run_id = f"{stamp:%Y%m%dT%H%M%S}-{args.model}-{args.dataset}-{uuid4().hex[:8]}"
-    folder = RESULTS / run_id
+    label = checkpoint or model_name
+    run_id = f"{stamp:%Y%m%dT%H%M%S}-{label.lower()}-{dataset}-{uuid4().hex[:8]}"
+    folder = output / run_id
     folder.mkdir(parents=True)
-    rows, failures = evaluate(cases, generate_reply, labels, policies, args.judge, folder)
+    rows, failures = evaluate(cases, generate_reply, labels, policies, judge, folder)
     metrics = summarize(rows)
     summary = {"run_id": run_id, "started_at": stamp.isoformat(), "model": model,
-               "dataset": args.dataset, "dataset_version": manifest["version"],
+               "dataset": dataset, "dataset_version": manifest["version"],
                "dataset_sha256": digest, "prompt_version": PROMPT_VERSION,
-               "max_new_tokens": args.max_new_tokens, "examples_per_task": args.examples_per_task,
+               "max_new_tokens": max_new_tokens, "examples_per_task": examples_per_task,
                "planned_cases": len(cases), "recorded_cases": len(rows),
-               "judge": {"model_id": JUDGE_MODEL, "rubric_version": RUBRIC_VERSION} if args.judge else None,
+               "judge": {"model_id": JUDGE_MODEL, "rubric_version": RUBRIC_VERSION} if judge else None,
                "errors": failures, "metrics": metrics}
+    if checkpoint:
+        summary["checkpoint"] = checkpoint
     (folder / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8")
     for group, result in metrics.items():
         print(f"{group}: {result['cases']} cases, accuracy {result['accuracy']}, "
               f"{result['pending_review']} pending review")
     print(f"Saved {len(rows)} case records to {folder}")
-    if failures:
-        raise SystemExit("Evaluation encountered errors. See summary.json for details.")
+    return summary, rows, folder
 
 
 def evaluate(cases, generate_reply, labels, policies, use_judge, folder):

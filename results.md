@@ -187,7 +187,7 @@ E2 completed on the RTX 5050 laptop and the saved adapter reloaded with matching
 | Answer loss on the same 64 validation cases | 2.8799 before training, 0.7406 after |
 | Saved adapter | 63.06 MiB, with identical weights verified on reload |
 
-Lower validation loss means E2 predicted the reviewed answers more closely on cases held back from training. Individual training updates used different batches, so their losses varied. Stage 2.5 will score the replies E2 generates on the development benchmark. [E2 summary](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) · [Training command](commands.md#phase-24--full-e2-qlora-training)
+Lower validation loss means E2 predicted the reviewed answers more closely on cases held back from training. Individual training updates used different batches, so their losses varied. Stage 2.5 scored the replies E2 generated on the development benchmark. [E2 summary](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) · [Training command](commands.md#phase-24--full-e2-qlora-training)
 
 ### Qwen3 architecture + QLoRA
 
@@ -246,7 +246,7 @@ The planned query/value-only experiment attaches adapters to `q_proj` and
 
 ## Selected student and next experiment
 
-Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is complete. Stage 2.5 will compare E2 with E0 on the same development questions. [E2 training results](#stage-24--full-e2-qlora-run)
+Qwen3-4B-Instruct-2507 is the selected student. The full E2 run and its development comparison with E0 are complete. [E2 training results](#stage-24--full-e2-qlora-run)
 
 ### Stage 2 training run sizes
 
@@ -264,7 +264,7 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is comp
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | ? | ? | ? | ? | ? | ? |
+| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
 | E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
 | E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
 | E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
@@ -272,7 +272,9 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is comp
 
 Question marks indicate pending scores. Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter. Within each settings comparison, hold the other training settings constant. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
 
-Run the same 75 development cases on the RTX 5050 laptop with the same 4-bit inference setup, prompts, generation settings, and scoring rules for every Qwen3 checkpoint. On Sahara cases, E0 and every trained checkpoint get the same task instructions, supplied case facts, and applicable policy excerpts. Use the frozen final sets after locking the checkpoint and evaluation setup.
+Stage 2.5 ran the same 75 development questions for E0 and E2 on the RTX 5050 laptop. Both used the same 4-bit Qwen3 revision, prompts, generation settings, and scoring rules. Both completed all 24 Terra reviews. Use the frozen final sets after locking the checkpoint and evaluation setup. [Saved comparison](results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.md) · [Comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
+
+E2 improved from **27/38 to 37/38** on Sahara's automatic checks. It fixed all four extraction misses and kept all 13 ticket labels correct. It fixed seven policy decisions and missed one E0 had answered correctly. It asked when the unopened power strip arrived even though the case said 11 days ago. On general questions, three replies changed from failing to passing and one went the other way because it used curly quotes in a JSON array. [E2 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d/cases.jsonl) · [E2 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2/cases.jsonl)
 
 #### Example prompts shared by E0 and E2
 
