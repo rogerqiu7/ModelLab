@@ -1,8 +1,46 @@
-# ModelLab development benchmark results
+# ModelLab results
 
-**Qwen3 4B was the strongest local model on this benchmark.** It led the local models on general questions, Sahara ticket labels, and extraction. It matched both hosted models on ticket classification. Luna and DeepSeek still scored higher on general questions, policy decisions, and customer support replies.
+## Setup and smoke checks
 
-## What we tested
+### Verified laptop environment
+
+| Check | Recorded result |
+| --- | --- |
+| Software | Python 3.12.13, PyTorch `2.11.0+cu128`, CUDA 12.8, and bitsandbytes `0.51.0` |
+| GPU | NVIDIA GeForce RTX 5050 Laptop GPU, compute capability `(12, 0)`, BF16 supported |
+| CUDA | Tensor operation returned `[2, 4, 6]` |
+| GPU memory | 6.89 GiB free of 7.96 GiB total at the time of the check |
+| NF4 | CUDA forward pass returned `OK` with output shape `(1, 32)`, packed weights in `torch.uint8`, and BF16 compute |
+
+The NF4 check passed with Triton absent. The warning concerned FLOP counting for Triton kernels. Free GPU memory varies by run. [Setup and check commands](commands.md#phase-11--setup-and-smoke-test)
+
+### Hosted API smoke checks
+
+Both providers returned a reply from both machines. Each measurement is one end-to-end request, including network and provider latency.
+
+| Model | RTX 5050 laptop | RTX 4060 desktop |
+| --- | ---: | ---: |
+| Luna | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) | [2.48 s](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) |
+| DeepSeek | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) | [1.65 s](results/api_smoke/20261222T235455-deepseek-a69aa19d.json) |
+
+## Saved inference profiles by device
+
+Each saved profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python 3.12.13 and the desktop run used Python 3.14.7. The recorded PyTorch, CUDA, Transformers, and bitsandbytes versions match. Generation timing starts after prompt preparation and ends when the reply completes.
+
+| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time | Peak allocated VRAM on both |
+| --- | ---: | ---: | ---: |
+| Qwen 0.5B | 0.680–1.002 s | 1.108 s | 0.45 GiB |
+| SmolLM2 | 0.823–1.108 s | 0.890 s | 0.43 GiB |
+| Gemma | 0.766–0.995 s | 0.901 s | 0.37 GiB |
+| Granite | 0.628–0.860 s | 0.797 s | 0.38 GiB |
+
+Desktop timings fell within the laptop's observed range for three models. Qwen took longer on the desktop. Qwen and Granite generated different token counts across devices, and the logs lack resolved model revisions. The observed timings reflect those software and output differences alongside the hardware. [Laptop run 1](results/inference/20261222T155703-all-56732582.json) · [Laptop run 2](results/inference/20261222T160459-all-e3553f7a.json) · [Desktop run](results/inference/20261222T235200-all-562ed89a.json) · [Profiling commands](commands.md#phase-12--inference-profiling)
+
+## Development benchmark
+
+**Qwen3 4B was the strongest local model on this benchmark.** It led the local models on general questions and automatic Sahara checks with 15/25 and 27/38, respectively. It matched both hosted models on ticket classification. Luna and DeepSeek scored higher on general questions, policy decisions, and customer support replies.
+
+### What we tested
 
 | Item | Setup |
 | --- | --- |
@@ -17,7 +55,7 @@
 
 The tables use the judged Sahara run and the full general run for each model. Each run has a `summary.json` scorecard and a `cases.jsonl` file with prompts, replies, answer keys, timings, and any Terra comments. [Dataset manifest](data/evaluation/manifest.json) · [Evaluation commands](commands.md#phase-15--evaluation-runner)
 
-## Local model lineup
+### Local model lineup
 
 Rank follows the measured general development score. Weight downloads are the published checkpoint files on disk. GPU memory figures appear in the timing table.
 
@@ -30,7 +68,7 @@ Rank follows the measured general development score. Weight downloads are the pu
 | 5 | `smollm` · SmolLM2-360M-Instruct | ~360M | 724 MB | 2024 | 3 · [Weights](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/main/model.safetensors) |
 | 6 | `gemma` · Gemma 3 270M IT | ~270M | 536 MB | 2025 | 1 · [Weights](https://huggingface.co/google/gemma-3-270m-it/tree/main) |
 
-## Scores
+### Scores
 
 Ticket labels require an exact match. Extraction requires a raw JSON object with the correct fields and values. Policy decisions require the correct opening label. Terra grades the quality of the policy explanation and the support reply from 1 to 5.
 
@@ -45,7 +83,7 @@ Ticket labels require an exact match. Extraction requires a raw JSON object with
 | Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
 | DeepSeek | 20 | 13 | 2 | 8 | 4.00 | 4.75 |
 
-### General scores by category
+#### General scores by category
 
 | Model | Factual /5 | Arithmetic /5 | Reasoning /5 | Instruction following /5 | Structured output /5 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -60,7 +98,7 @@ Ticket labels require an exact match. Extraction requires a raw JSON object with
 
 In the earlier Sahara runs without Terra, Luna scored 13/13 on extraction and DeepSeek scored 3/13. The judged runs generated fresh replies and scored 12/13 and 2/13. Both rounds show the same 10-case advantage for Luna under the raw JSON rule. [Earlier Luna run](results/evaluation/20261224T171737-luna-sahara_dev-7dc0295d/summary.json) · [Earlier DeepSeek run](results/evaluation/20261224T172005-deepseek-sahara_dev-fface2d2/summary.json)
 
-## What the saved replies show
+### What the saved replies show
 
 | Finding | Evidence |
 | --- | --- |
@@ -71,7 +109,7 @@ In the earlier Sahara runs without Terra, Luna scored 13/13 on extraction and De
 | The original four struggled on both format and substance | Each got 0/38 on the automatic Sahara checks. Granite still produced valid JSON on 13/13 extraction cases and followed the schema on 7/13. Its mixer reply used the correct issue label plus extra description in the field. On a separate policy case, it incorrectly approved a return after 47 days. [Granite replies](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/cases.jsonl) |
 | Luna and DeepSeek each had strengths | Both averaged 4.75/5 for support correctness. Luna's support replies were more concise per Terra, 4.92 versus 4.33. DeepSeek scored slightly higher on policy correctness, 4.00 versus 3.92. In the judged run, DeepSeek wrapped 10 extraction replies in Markdown, and both models mistook a tracking number for an order ID on one case. [Luna replies](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/cases.jsonl) · [DeepSeek replies](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/cases.jsonl) |
 
-## Inference timing and memory
+### Inference timing and memory
 
 Median full-reply time comes from `inference.elapsed_seconds`. Local measurements include prompt preparation and decoding after warm-up and model loading. Hosted measurements include the API round trip. Terra review time is recorded independently. Peak memory is the maximum PyTorch allocated value observed on the Sahara run.
 
@@ -86,21 +124,137 @@ Median full-reply time comes from `inference.elapsed_seconds`. Local measurement
 | Luna | 1.02 s | 0.91 s | — |
 | DeepSeek | 1.56 s | 1.24 s | — |
 
-Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. These are observed development timings, with different reply lengths and separate local and API runs. The AWS deployment comparison will measure both endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Deployment plan](README.md#stage-4--cloud-inference-and-economic-evaluation)
+Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. The AWS deployment comparison will measure both endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Deployment plan](README.md#stage-4--cloud-inference-and-economic-evaluation)
+
+## Stage 2 training data and pilots
+
+### Stage 2.1 — Laptop adapter training pilot
+
+| Setup | Updates | Time per update | Peak allocated VRAM | Peak reserved VRAM | Adapter reload |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [4-bit QLoRA](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) | 20 | 6.03 s median | 4.85 GiB | 5.17 GiB | Matched saved weights |
+| [BF16 LoRA](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json) | 1 | 143.23 s | 8.23 GiB | 8.64 GiB | Matched saved weights |
+
+The BF16 probe exceeded the laptop's 7.96 GiB of dedicated VRAM. QLoRA fit with cases ranging from 158 to 313 tokens, so the training plan uses 4-bit QLoRA. [Pilot commands](commands.md#phase-21--laptop-adapter-training-pilot)
+
+### Stage 2.2 — Sahara training data
+
+| DeepSeek draft review outcome | Answers |
+| --- | ---: |
+| Kept as written | 276 |
+| Markdown fences removed | 8 |
+| Edited | 15 |
+| Replaced with a reference answer | 65 |
+| **Total** | **364** |
+
+| Dataset or usage measure | Result |
+| --- | --- |
+| Reviewed examples | 300 training and 64 validation |
+| Preference pairs | 160 training and 40 validation |
+| Longest training example | 346 Qwen3 tokens. All examples fit the 384-token limit. |
+| Median training answer length | 26 tokens including the end marker |
+| Estimated DeepSeek cost | About $0.13 at published peak rates, including the earlier four-case sample. One failed connection returned no usage. |
+
+[Dataset manifest](data/training/stage2/manifest.json) · [Teacher manifest](data/training/stage2/teacher_manifest.json) · [Review decisions](data/training/stage2/teacher_reviews.jsonl)
+
+### Stage 2.3 — QLoRA pilot with reviewed Sahara cases
+
+| Measure | Recorded result |
+| --- | --- |
+| Training | 160 distinct examples, 20 updates |
+| Time per update | 7.95 s median |
+| Training time | 169 s (2 min 49 s) |
+| Total runtime | 245 s (4 min 5 s) |
+| Peak training VRAM | 4.92 GiB allocated, 5.18 GiB reserved |
+| Answer loss on 64 validation cases | 2.88 before training, 0.83 after |
+| Adapter reload | Matched saved weights |
+
+[Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Pilot commands](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
+
+### Qwen3 architecture + QLoRA
+
+This shows the selected Qwen3-4B-Instruct-2507 model and the adapter layout
+verified in the Stage 2.3 pilot. The standard E2 run uses the same layout.
+
+```text
+Customer prompt
+  │
+  ▼
+Tokenizer → token IDs
+  │
+  ▼
+Qwen3-4B-Instruct-2507
+  │
+  ├── Token embedding [Qwen3 · frozen]
+  │   Turns token IDs into vectors the model can work with.
+  │
+  ├── Transformer blocks 0–35 [Qwen3 · 36 blocks]
+  │   Each block contains:
+  │
+  │   ├── Input normalization [Qwen3 · frozen]
+  │   │
+  │   ├── Self-attention [Qwen3]
+  │   │   Uses context from earlier tokens.
+  │   │
+  │   │   ├── q_proj — query   ★
+  │   │   ├── k_proj — key     ★
+  │   │   ├── v_proj — value   ★
+  │   │   ├── o_proj — output  ★
+  │   │   └── Query and key normalization [Qwen3 · frozen]
+  │   │
+  │   ├── Post-attention normalization [Qwen3 · frozen]
+  │   │
+  │   └── Feed-forward network [Qwen3]
+  │       Transforms each token's representation.
+  │
+  │       ├── gate_proj — controls which features pass through  ★
+  │       ├── up_proj   — expands the representation            ★
+  │       └── down_proj — brings it back to the block's width   ★
+  │
+  ├── Final normalization [Qwen3 · frozen]
+  │
+  └── Language model head [Qwen3 · frozen]
+      Produces a score for each possible next token.
+
+★ In the standard QLoRA setup, each marked projection contains:
+  • Its original Qwen3 weights, stored in 4-bit NF4 and frozen.
+  • Two small adapter matrices, A and B, that training updates.
+```
+
+The pilot used BF16 for computation in the 4-bit layers. At rank 8, it trained
+**16,515,072 parameters**, or about **0.41%** of the model's parameters.
+The planned query/value-only experiment attaches adapters to `q_proj` and
+`v_proj` in each block. [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Experiment plan](README.md#9-controlled-experiments-and-ablations)
 
 ## Selected student and next experiment
 
-Qwen3-4B-Instruct-2507 is the selected student. Run a short laptop fine-tuning pilot to check memory and runtime. The untouched checkpoint is E0 for the before-and-after comparison. Use matched evaluation settings to test for Sahara gains and general regressions, and compare the tuned checkpoint with Luna on the frozen Sahara test after locking the setup.
+Qwen3-4B-Instruct-2507 is the selected student. The QLoRA pilot on the reviewed Sahara data passed. The next step is the full E2 run on all 300 training cases. [Sahara pilot commands](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
+
+### Planned Stage 2 training runs
+
+| | Stage 2.3 pilot | Stage 2.4 full run |
+| --- | --- | --- |
+| Different training questions | 160 (40 per task) | 300 (75 per task) |
+| Passes through the questions | 1 | 2 |
+| Total questions seen, counting repeats | 160 | 600 |
+| Questions per adapter update | 8 | 8 |
+| Adapter updates | 20 | About 75 |
 
 ### Before-and-after development comparison
 
 | Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3 4B before training (E0) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| Qwen3 4B before training (E0, 4-bit) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| Qwen3 4B after distillation and fine-tuning | ? | ? | ? | ? | ? | ? |
+| E2 — QLoRA fine-tuning, all linear layers | ? | ? | ? | ? | ? | ? |
+| E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
+| E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
+| E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
+| E4 variant — E2 followed by DPO, beta 0.5 | ? | ? | ? | ? | ? | ? |
 
-Qwen3 trains on separate Sahara questions and answers. After training, rerun the same 75 development cases with the same prompts, settings, and scoring to fill the last row. This includes the general question about which organ pumps blood. Use the frozen final sets for the final comparison after locking the checkpoint and evaluation setup.
+Question marks indicate pending scores. Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter. Within each settings comparison, hold the other training settings constant. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+
+Run the same 75 development cases with the same 4-bit inference setup, prompts, generation settings, and scoring rules for every Qwen3 checkpoint. Use the frozen final sets after locking the checkpoint and evaluation setup.
 
 ## Run files
 

@@ -1,0 +1,997 @@
+{
+  "run_id": "20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8",
+  "started_at": "2026-12-26T19:38:36.839745+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "status": "ok",
+  "settings": {
+    "dataset": "sahara",
+    "precision": "4bit",
+    "steps": 20,
+    "accumulation": 8,
+    "max_length": 384
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "optimizer": "AdamW",
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "python": "3.12.13",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [
+    {
+      "step": 1,
+      "seconds": 16.280963100027293,
+      "loss": 1.3403364409794278
+    },
+    {
+      "step": 2,
+      "seconds": 7.952986799995415,
+      "loss": 1.0522926512542448
+    },
+    {
+      "step": 3,
+      "seconds": 7.6360207999823615,
+      "loss": 2.04889373108729
+    },
+    {
+      "step": 4,
+      "seconds": 7.800379700027406,
+      "loss": 1.3550853084409198
+    },
+    {
+      "step": 5,
+      "seconds": 8.674170900019817,
+      "loss": 0.7531629982321597
+    },
+    {
+      "step": 6,
+      "seconds": 8.354000000050291,
+      "loss": 0.765667310686581
+    },
+    {
+      "step": 7,
+      "seconds": 8.099935500067659,
+      "loss": 0.7784703347507502
+    },
+    {
+      "step": 8,
+      "seconds": 8.155723599949852,
+      "loss": 1.0154326619231142
+    },
+    {
+      "step": 9,
+      "seconds": 8.320593800046481,
+      "loss": 0.6676677202956398
+    },
+    {
+      "step": 10,
+      "seconds": 8.532765300013125,
+      "loss": 0.5883127248671371
+    },
+    {
+      "step": 11,
+      "seconds": 8.159522000001743,
+      "loss": 0.4007893272337242
+    },
+    {
+      "step": 12,
+      "seconds": 8.63165230001323,
+      "loss": 0.5013831671967637
+    },
+    {
+      "step": 13,
+      "seconds": 8.605996800004505,
+      "loss": 0.33361780056293355
+    },
+    {
+      "step": 14,
+      "seconds": 7.5411715999944136,
+      "loss": 0.9273087853362085
+    },
+    {
+      "step": 15,
+      "seconds": 7.5495822000084445,
+      "loss": 0.3911959649703931
+    },
+    {
+      "step": 16,
+      "seconds": 7.683170399977826,
+      "loss": 0.33735633288415556
+    },
+    {
+      "step": 17,
+      "seconds": 7.915482999989763,
+      "loss": 0.1897401892929338
+    },
+    {
+      "step": 18,
+      "seconds": 7.5760481000179425,
+      "loss": 0.6616259993334097
+    },
+    {
+      "step": 19,
+      "seconds": 7.677280300064012,
+      "loss": 0.3731122125791444
+    },
+    {
+      "step": 20,
+      "seconds": 7.7748467000201344,
+      "loss": 0.6958237484413985
+    }
+  ],
+  "stage": "complete",
+  "datasets": {
+    "prompt_version": "1.0",
+    "train": {
+      "path": "data/training/stage2/distilled_train.jsonl",
+      "sha256": "9f4e8ec3e1de4a3a256640c5e88312ad130e0eb2bed56caa72087d071ab28cd8",
+      "available_examples": 300,
+      "selected_examples": 160,
+      "selected_by_task": {
+        "ticket_classification": 40,
+        "information_extraction": 40,
+        "policy_qa": 40,
+        "support_reply": 40
+      }
+    },
+    "validation": {
+      "path": "data/training/stage2/distilled_validation.jsonl",
+      "sha256": "ce9422fa3284ceb8689899da0e304cf758bd3f38e05ae0f72bf9536638b464f0",
+      "available_examples": 64
+    }
+  },
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "compute_dtype": "torch.bfloat16",
+  "base_load_seconds": 18.52509829995688,
+  "base_load_memory": {
+    "peak_allocated_gib": 2.530750274658203,
+    "peak_reserved_gib": 2.533203125
+  },
+  "examples": [
+    {
+      "id": "sft-damage_details_missing-2-support_reply",
+      "sequence_tokens": 210,
+      "answer_tokens_including_eos": 64
+    },
+    {
+      "id": "sft-missing_after_search-3-ticket_classification",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-3-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-3-policy_qa",
+      "sequence_tokens": 199,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-charges_unknown-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-refund_aging-2-support_reply",
+      "sequence_tokens": 289,
+      "answer_tokens_including_eos": 94
+    },
+    {
+      "id": "sft-two_posted-1-information_extraction",
+      "sequence_tokens": 303,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-opened_return-3-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-support_reply",
+      "sequence_tokens": 273,
+      "answer_tokens_including_eos": 90
+    },
+    {
+      "id": "sft-opened_return-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_with_estimate-5-information_extraction",
+      "sequence_tokens": 332,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-damage_details_missing-3-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 24
+    },
+    {
+      "id": "sft-damage_details_missing-1-ticket_classification",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-policy_qa",
+      "sequence_tokens": 197,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_missing_date-2-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-damage_details_missing-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-return_last_day-3-information_extraction",
+      "sequence_tokens": 327,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-charges_unknown-2-policy_qa",
+      "sequence_tokens": 163,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-cancel_unshipped-2-support_reply",
+      "sequence_tokens": 201,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-late_with_estimate-5-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-3-support_reply",
+      "sequence_tokens": 279,
+      "answer_tokens_including_eos": 101
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-support_reply",
+      "sequence_tokens": 210,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-charges_unknown-1-support_reply",
+      "sequence_tokens": 235,
+      "answer_tokens_including_eos": 96
+    },
+    {
+      "id": "sft-damage_details_missing-4-support_reply",
+      "sequence_tokens": 255,
+      "answer_tokens_including_eos": 109
+    },
+    {
+      "id": "sft-damage_details_missing-3-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-return_last_day-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-3-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-wrong_item_known-5-policy_qa",
+      "sequence_tokens": 165,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_after_search-1-policy_qa",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_missing_date-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-damage_details_missing-1-policy_qa",
+      "sequence_tokens": 157,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-opened_return-3-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-4-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-damage_details_missing-5-support_reply",
+      "sequence_tokens": 224,
+      "answer_tokens_including_eos": 76
+    },
+    {
+      "id": "sft-return_missing_date-1-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-refund_aging-4-policy_qa",
+      "sequence_tokens": 221,
+      "answer_tokens_including_eos": 31
+    },
+    {
+      "id": "sft-cancel_unshipped-4-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_first_check-1-policy_qa",
+      "sequence_tokens": 174,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-4-policy_qa",
+      "sequence_tokens": 166,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-late_with_estimate-2-policy_qa",
+      "sequence_tokens": 171,
+      "answer_tokens_including_eos": 11
+    },
+    {
+      "id": "sft-opened_return-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-missing_first_check-3-ticket_classification",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-1-policy_qa",
+      "sequence_tokens": 213,
+      "answer_tokens_including_eos": 31
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-4-support_reply",
+      "sequence_tokens": 245,
+      "answer_tokens_including_eos": 81
+    },
+    {
+      "id": "sft-return_missing_date-5-ticket_classification",
+      "sequence_tokens": 255,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-support_reply",
+      "sequence_tokens": 237,
+      "answer_tokens_including_eos": 85
+    },
+    {
+      "id": "sft-late_with_estimate-2-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-support_reply",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-refund_aging-5-information_extraction",
+      "sequence_tokens": 337,
+      "answer_tokens_including_eos": 33
+    },
+    {
+      "id": "sft-two_posted-5-support_reply",
+      "sequence_tokens": 217,
+      "answer_tokens_including_eos": 63
+    },
+    {
+      "id": "sft-missing_after_search-2-support_reply",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 71
+    },
+    {
+      "id": "sft-missing_after_search-3-policy_qa",
+      "sequence_tokens": 185,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-late_without_estimate-3-policy_qa",
+      "sequence_tokens": 177,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-return_missing_date-5-policy_qa",
+      "sequence_tokens": 185,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-return_missing_date-2-information_extraction",
+      "sequence_tokens": 335,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-2-policy_qa",
+      "sequence_tokens": 186,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-opened_return-5-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-charges_unknown-5-support_reply",
+      "sequence_tokens": 226,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-cancel_unshipped-5-policy_qa",
+      "sequence_tokens": 184,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-late_without_estimate-2-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-damage_details_missing-4-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 37
+    },
+    {
+      "id": "sft-late_with_estimate-5-support_reply",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 82
+    },
+    {
+      "id": "sft-cancel_unshipped-1-support_reply",
+      "sequence_tokens": 192,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-refund_aging-4-information_extraction",
+      "sequence_tokens": 338,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-refund_aging-3-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-5-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-two_posted-4-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-ticket_classification",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-3-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-late_with_estimate-3-support_reply",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 88
+    },
+    {
+      "id": "sft-missing_first_check-1-support_reply",
+      "sequence_tokens": 205,
+      "answer_tokens_including_eos": 38
+    },
+    {
+      "id": "sft-two_posted-2-policy_qa",
+      "sequence_tokens": 169,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-opened_return-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-damage_details_missing-5-information_extraction",
+      "sequence_tokens": 330,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-return_last_day-5-policy_qa",
+      "sequence_tokens": 209,
+      "answer_tokens_including_eos": 33
+    },
+    {
+      "id": "sft-two_posted-3-support_reply",
+      "sequence_tokens": 192,
+      "answer_tokens_including_eos": 40
+    },
+    {
+      "id": "sft-charges_unknown-4-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_last_day-5-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-4-policy_qa",
+      "sequence_tokens": 177,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-return_missing_date-3-policy_qa",
+      "sequence_tokens": 182,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-cancel_unshipped-4-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-2-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-2-information_extraction",
+      "sequence_tokens": 341,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-policy_qa",
+      "sequence_tokens": 176,
+      "answer_tokens_including_eos": 24
+    },
+    {
+      "id": "sft-return_missing_date-2-support_reply",
+      "sequence_tokens": 243,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-opened_return-4-policy_qa",
+      "sequence_tokens": 201,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-charges_unknown-1-information_extraction",
+      "sequence_tokens": 306,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-late_without_estimate-3-support_reply",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 89
+    },
+    {
+      "id": "sft-return_last_day-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-1-information_extraction",
+      "sequence_tokens": 304,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-cancel_unshipped-5-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-2-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_after_search-2-policy_qa",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-two_posted-3-ticket_classification",
+      "sequence_tokens": 248,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-4-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-policy_qa",
+      "sequence_tokens": 161,
+      "answer_tokens_including_eos": 9
+    },
+    {
+      "id": "sft-wrong_item_known-1-support_reply",
+      "sequence_tokens": 270,
+      "answer_tokens_including_eos": 121
+    },
+    {
+      "id": "sft-late_without_estimate-5-support_reply",
+      "sequence_tokens": 263,
+      "answer_tokens_including_eos": 99
+    },
+    {
+      "id": "sft-two_posted-4-support_reply",
+      "sequence_tokens": 213,
+      "answer_tokens_including_eos": 61
+    },
+    {
+      "id": "sft-wrong_item_known-5-support_reply",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 101
+    },
+    {
+      "id": "sft-opened_return-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-5-policy_qa",
+      "sequence_tokens": 168,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-wrong_item_known-2-policy_qa",
+      "sequence_tokens": 163,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-return_last_day-5-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 97
+    },
+    {
+      "id": "sft-charges_unknown-4-support_reply",
+      "sequence_tokens": 172,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-opened_return-5-policy_qa",
+      "sequence_tokens": 208,
+      "answer_tokens_including_eos": 34
+    },
+    {
+      "id": "sft-opened_return-1-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-4-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_first_check-4-information_extraction",
+      "sequence_tokens": 338,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_first_check-1-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-4-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-wrong_item_known-5-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-1-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 85
+    },
+    {
+      "id": "sft-late_without_estimate-3-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-3-information_extraction",
+      "sequence_tokens": 341,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-late_without_estimate-5-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-wrong_item_known-3-policy_qa",
+      "sequence_tokens": 162,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-missing_first_check-3-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-5-support_reply",
+      "sequence_tokens": 209,
+      "answer_tokens_including_eos": 36
+    },
+    {
+      "id": "sft-late_without_estimate-1-policy_qa",
+      "sequence_tokens": 172,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-missing_first_check-5-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-damage_details_missing-2-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-information_extraction",
+      "sequence_tokens": 339,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-policy_qa",
+      "sequence_tokens": 190,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-missing_after_search-1-information_extraction",
+      "sequence_tokens": 318,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-missing_after_search-5-information_extraction",
+      "sequence_tokens": 346,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-opened_return-2-support_reply",
+      "sequence_tokens": 276,
+      "answer_tokens_including_eos": 96
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-support_reply",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 19
+    },
+    {
+      "id": "sft-refund_aging-2-ticket_classification",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-4-support_reply",
+      "sequence_tokens": 268,
+      "answer_tokens_including_eos": 93
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-5-support_reply",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-missing_after_search-5-ticket_classification",
+      "sequence_tokens": 267,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-2-ticket_classification",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-2-support_reply",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 120
+    },
+    {
+      "id": "sft-late_with_estimate-3-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-cancel_unshipped-3-information_extraction",
+      "sequence_tokens": 325,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-cancel_unshipped-2-policy_qa",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-return_last_day-1-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-4-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-1-support_reply",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 72
+    },
+    {
+      "id": "sft-late_with_estimate-5-policy_qa",
+      "sequence_tokens": 191,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-support_reply",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 18
+    },
+    {
+      "id": "sft-opened_return-5-ticket_classification",
+      "sequence_tokens": 243,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-return_last_day-1-support_reply",
+      "sequence_tokens": 237,
+      "answer_tokens_including_eos": 63
+    },
+    {
+      "id": "sft-return_missing_date-3-support_reply",
+      "sequence_tokens": 181,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-damage_details_missing-1-information_extraction",
+      "sequence_tokens": 307,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-missing_first_check-2-policy_qa",
+      "sequence_tokens": 180,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-refund_aging-5-ticket_classification",
+      "sequence_tokens": 257,
+      "answer_tokens_including_eos": 3
+    }
+  ],
+  "trainable_parameters": 16515072,
+  "total_parameters": 4038983168,
+  "validation": {
+    "before": {
+      "loss": 2.879895440075902,
+      "seconds": 16.716246800031513,
+      "examples": 64,
+      "answer_tokens_including_eos": 1796
+    },
+    "after": {
+      "loss": 0.8320593175900115,
+      "seconds": 16.185452100005932,
+      "examples": 64,
+      "answer_tokens_including_eos": 1796
+    }
+  },
+  "training_memory": {
+    "peak_allocated_gib": 4.9160051345825195,
+    "peak_reserved_gib": 5.181640625
+  },
+  "training_seconds": 168.9222929002717,
+  "median_update_seconds": 7.952986799995415,
+  "adapter_weights_changed": true,
+  "reload": {
+    "adapter_weights_match": true,
+    "reply": "I can open an item issue review for your damaged fan. Please provide your order ID so I can look into this.",
+    "peak_allocated_gib": 2.6485977172851562,
+    "peak_reserved_gib": 2.73828125
+  },
+  "finished_at": "2026-12-26T19:42:41.694682+00:00"
+}

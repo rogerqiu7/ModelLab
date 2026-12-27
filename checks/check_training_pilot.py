@@ -21,6 +21,7 @@ from peft import prepare_model_for_kbit_training
 from evaluation.prompts import PROMPT_VERSION, build_prompt, load_policies
 from inference import generate
 from models import MODEL_IDS, chat_inputs, load_model
+from training.sft_data import load_pilot_splits
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,29 +36,41 @@ LORA_SETTINGS = {
 }
 
 
-def prepare_examples(text, formatter, tokenizer, model_type, max_length):
+def load_smoke_rows(summary):
     retailer = ROOT / "data" / "retailer"
     labels = json.loads((retailer / "ticket_labels.json").read_text(encoding="utf-8"))["labels"]
     policies = load_policies(retailer / "policies.md")
+    text = CASES.read_text(encoding="utf-8")
+    summary.update(
+        dataset=CASES.relative_to(ROOT).as_posix(),
+        dataset_sha256=sha256(text.encode("utf-8")).hexdigest(), prompt_version=PROMPT_VERSION,
+    )
+    items = [json.loads(line) for line in text.splitlines()]
+    return [{"id": case["id"], "prompt": build_prompt(case, labels, policies),
+             "completion": case["answer"]} for case in items]
+
+
+def prepare_examples(rows, formatter, tokenizer, model_type, max_length):
     examples = []
-    for line in text.splitlines():
-        case = json.loads(line)
-        prompt = build_prompt(case, labels, policies)
+    for row in rows:
+        prompt = row["prompt"]
         # Use the exact prefix the evaluator gives Qwen. Train on the tokens
         # it should write next, including the end-of-turn token.
         prefix = chat_inputs(formatter, model_type, prompt)["input_ids"]
-        answer = tokenizer.encode(case["answer"], add_special_tokens=False)
+        answer = tokenizer.encode(row["completion"], add_special_tokens=False)
+        if not answer:
+            raise ValueError(f"{row['id']} has an empty answer.")
         completion = torch.tensor([answer + [tokenizer.eos_token_id]], dtype=torch.long)
         input_ids = torch.cat((prefix, completion), dim=-1)
         if input_ids.size(-1) > max_length:
             raise ValueError(
-                f"{case['id']} has {input_ids.size(-1)} tokens, above --max-length "
+                f"{row['id']} has {input_ids.size(-1)} tokens, above --max-length "
                 f"{max_length}; raise the limit to keep the whole answer."
             )
         # Transformers ignores labels set to -100. The prompt still provides
         # context to the model, and only the answer contributes to loss.
         targets = torch.cat((torch.full_like(prefix, -100), completion), dim=-1)
-        examples.append((case["id"], prompt, input_ids, targets, completion.numel()))
+        examples.append((row["id"], prompt, input_ids, targets, completion.numel()))
     return examples
 
 
@@ -74,7 +87,28 @@ def memory_peaks():
     }
 
 
-def train(args, text, folder, summary):
+@torch.no_grad()
+def measure_validation(model, examples, dtype):
+    # Use the same answer-only target both times. Validation never updates
+    # weights. Average over answer tokens so each token has equal weight.
+    model.eval()
+    torch.cuda.synchronize()
+    start = perf_counter()
+    total_loss = 0.0
+    total_tokens = 0
+    for case_id, _, ids, targets, count in examples:
+        with torch.autocast("cuda", dtype=dtype):
+            loss = model(input_ids=ids.to(model.device), labels=targets.to(model.device)).loss.item()
+        if not isfinite(loss):
+            raise RuntimeError(f"Non-finite validation loss for {case_id}.")
+        total_loss += loss * count
+        total_tokens += count
+    torch.cuda.synchronize()
+    return {"loss": total_loss / total_tokens, "seconds": perf_counter() - start,
+            "examples": len(examples), "answer_tokens_including_eos": total_tokens}
+
+
+def train(args, train_rows, validation_rows, folder, summary):
     torch.manual_seed(SEED)
     summary["stage"] = "base_load"
     print(f"Loading {MODEL_IDS[MODEL]} in {args.precision}...")
@@ -93,7 +127,10 @@ def train(args, text, folder, summary):
 
     summary["stage"] = "training_setup"
     torch.cuda.reset_peak_memory_stats()
-    examples = prepare_examples(text, formatter, tokenizer, model.config.model_type, args.max_length)
+    examples = prepare_examples(train_rows, formatter, tokenizer, model.config.model_type, args.max_length)
+    validation = prepare_examples(
+        validation_rows, formatter, tokenizer, model.config.model_type, args.max_length
+    )
     summary["examples"] = [
         {"id": case_id, "sequence_tokens": ids.numel(), "answer_tokens_including_eos": count}
         for case_id, _, ids, _, count in examples
@@ -118,9 +155,18 @@ def train(args, text, folder, summary):
         [param for _, param in trainable], lr=LEARNING_RATE, foreach=False, fused=False,
     )
 
+    if validation:
+        summary["stage"] = "validation_before"
+        summary["validation"] = {"before": measure_validation(model, validation, dtype)}
+        print(f"Validation before training | loss {summary['validation']['before']['loss']:.4f}")
+        torch.cuda.empty_cache()
+        torch.cuda.reset_peak_memory_stats()
+
     summary["stage"] = "training"
+    model.train()
     # One example on the GPU at a time. Accumulate eight example gradients
-    # before each update, cycling through the four pilot cases.
+    # before each update. The Stage 2.3 selection fills exactly one pass;
+    # only the four-case hardware pilot cycles through its examples.
     steps = summary["updates"]
     for step in range(args.steps):
         start = perf_counter()
@@ -147,6 +193,12 @@ def train(args, text, folder, summary):
     summary["training_seconds"] = sum(step["seconds"] for step in steps)
     # The first update includes the optimizer's initial allocations.
     summary["median_update_seconds"] = median(step["seconds"] for step in (steps[1:] or steps))
+    if validation:
+        summary["stage"] = "validation_after"
+        optimizer.zero_grad(set_to_none=True)
+        summary["validation"]["after"] = measure_validation(model, validation, dtype)
+        print(f"Validation after training | loss {summary['validation']['after']['loss']:.4f}")
+
     summary["stage"] = "adapter_save"
     trained = adapter_state(model)
     if before.keys() != trained.keys() or not any(
@@ -185,6 +237,8 @@ def verify_reload(args, folder, summary, prompt, revision, trained):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dataset", choices=("smoke", "sahara"), default="smoke",
+                        help="run the hardware smoke pilot or the reviewed Sahara pilot")
     parser.add_argument("--precision", choices=("4bit", "16bit"), default="4bit")
     parser.add_argument("--steps", type=int, default=20, help="optimizer updates (default: 20)")
     parser.add_argument("--accumulation", type=int, default=8, help="examples per update (default: 8)")
@@ -196,18 +250,18 @@ def main():
         parser.error("the pilot requires a CUDA GPU with BF16 support")
 
     started = datetime.now(timezone.utc)
-    run_id = f"{started:%Y%m%dT%H%M%S}-{MODEL}-{args.precision}-{uuid4().hex[:8]}"
+    run_label = f"{MODEL}-{args.precision}"
+    if args.dataset == "sahara":
+        run_label += "-sahara-pilot"
+    run_id = f"{started:%Y%m%dT%H%M%S}-{run_label}-{uuid4().hex[:8]}"
     folder = ROOT / "results" / "training" / run_id
     folder.mkdir(parents=True)
-    text = CASES.read_text(encoding="utf-8")
     free, total = torch.cuda.mem_get_info()
     torch.cuda.reset_peak_memory_stats()
     summary = {
         "run_id": run_id, "started_at": started.isoformat(), "model_id": MODEL_IDS[MODEL],
         "status": "incomplete", "settings": vars(args), "seed": SEED,
         "learning_rate": LEARNING_RATE, "optimizer": "AdamW", "lora": LORA_SETTINGS,
-        "dataset": CASES.relative_to(ROOT).as_posix(),
-        "dataset_sha256": sha256(text.encode("utf-8")).hexdigest(), "prompt_version": PROMPT_VERSION,
         "python": platform.python_version(), "cuda": torch.version.cuda,
         "packages": {name: version(name) for name in ("torch", "transformers", "bitsandbytes", "peft")},
         "device": torch.cuda.get_device_name(), "starting_free_gib": free / GIB,
@@ -215,7 +269,14 @@ def main():
     }
     print(f"Recording pilot in {folder}", flush=True)
     try:
-        prompt, revision, trained = train(args, text, folder, summary)
+        summary["stage"] = "dataset"
+        if args.dataset == "sahara":
+            train_rows, validation_rows, data = load_pilot_splits(args.steps * args.accumulation, SEED)
+            summary["datasets"] = data
+            print(f"Using {len(train_rows)} training examples once and {len(validation_rows)} validation examples.")
+        else:
+            train_rows, validation_rows = load_smoke_rows(summary), []
+        prompt, revision, trained = train(args, train_rows, validation_rows, folder, summary)
         verify_reload(args, folder, summary, prompt, revision, trained)
         summary.update(status="ok", stage="complete")
     except (KeyboardInterrupt, Exception) as error:

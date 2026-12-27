@@ -6,9 +6,9 @@ ModelLab is a local-first research and engineering project investigating whether
 
 The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. Local development and inference run on two Windows machines, an RTX 5050 laptop and an RTX 4060 desktop. The project uses hosted APIs for external benchmarking and teacher-generated training data, followed by a focused AWS ECS deployment experiment for the selected student model.
 
-**Independent research paper:** *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*
+**Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. Its laptop QLoRA pilot passed, and the reviewed Sahara training and validation files are ready for the next training pilot. The 150 final cases remain frozen. [Development benchmark results](results.md) · [Laptop pilot](commands.md#phase-21--laptop-adapter-training-pilot) · [Training data](commands.md#phase-22--sahara-training-data)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. Its laptop training pilot is complete and the next step is the full E2 run. [Training results](results.md#stage-2-training-data-and-pilots) · [Sahara pilot command](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
 
 ## 1. Research objectives
 
@@ -24,8 +24,8 @@ The business motivations are:
 |---|---|
 | How do compact instruction-tuned models compare? | Benchmark three Qwen checkpoints, SmolLM2, Gemma, and Granite against GPT-6 Luna and DeepSeek V4 Pro. |
 | Does fine-tuning on reviewed teacher answers improve specialized performance? | Compare the original student with the teacher-response SFT checkpoints. |
-| What does preference optimization add? | Continue each distilled SFT branch with DPO and compare with its parent. |
-| Which adaptation choices matter? | Ablate LoRA target modules and DPO beta. |
+| What does preference optimization add? | Continue the standard QLoRA checkpoint with DPO and compare with its starting checkpoint. |
+| Which adaptation choices matter? | Compare QLoRA adapter layers and DPO beta while holding the 4-bit setup fixed. |
 | Does specialization cause regressions? | Evaluate checkpoints on general capabilities and new or modified retailer policies. |
 | When is self-hosting more economical? | Compare AWS ECS compute and supporting costs with Luna API usage across request volumes and concurrency levels. |
 
@@ -52,21 +52,21 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
-1. Use Qwen3-4B-Instruct-2507 as the student. The 4-bit pilot completed 20 updates at a median 6.03 seconds per update, with 4.85 GiB peak allocated and 5.17 GiB peak reserved GPU memory. BF16 completed one update in 143.23 seconds with 8.23 GiB allocated, above the laptop's 7.96 GiB of dedicated VRAM. Both adapters reloaded with identical weights. Prioritize 4-bit QLoRA on the laptop and revisit a full BF16 training run when a suitable configuration is available. The Stage 1 scorecard provides 4-bit E0. Record the exact revision for E0 when running the matched checkpoint comparison. [QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)
-2. Prepare 300 Sahara training cases and 64 validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts. Of those drafts, 276 were accepted as written, eight had Markdown fences removed, 15 were edited, and 65 were replaced with the reference answer. Export 160 training and 40 validation DPO pairs from their respective case splits. [Data manifest](data/training/stage2/manifest.json) · [Teacher manifest](data/training/stage2/teacher_manifest.json)
-3. Run training pilots to verify masking, adapter configuration, runtime, and memory.
-4. Train E2 (distilled SFT + QLoRA) first. Train E1 (distilled SFT + LoRA) when a suitable higher-precision configuration is available.
+1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for all training experiments. Use the Stage 1 scorecard for 4-bit E0 and record the exact model revision for the matched checkpoint comparison. [Laptop feasibility results](results.md#stage-21--laptop-adapter-training-pilot)
+2. Prepare the Sahara training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--sahara-training-data)
+3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
+4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers.
 5. Save/reload adapters, plot losses, and evaluate them through the shared pipeline on development/validation data.
 6. Analyze task improvement, teacher imitation versus verified correctness, JSON validity, mistakes, and general-capability regressions.
 
-**Completion gate:** E2 has comparable development results against E0, validation results, and resource measurements. Its adapter reloads successfully. Report the same checks for E1 if it runs.
+**Completion gate:** E2 has comparable development results against E0, validation results, and resource measurements. Its adapter reloads successfully.
 
 ### Stage 3 — Preference optimization and controlled experiments
 
 1. Validate DPO preferences and frozen reference behavior.
-2. Continue E1 and E2 with DPO to produce E3 and E4.
-3. Compare the available checkpoint conditions (E0–E4) using development/validation data.
-4. Run target-module and beta ablations; repeat a key experiment if feasible.
+2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference.
+3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5.
+4. Compare all five trained checkpoints with E0 on the same development cases. Use validation results to check training progress.
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
 6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student on the laptop and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
 
@@ -92,7 +92,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 1. Review related work on knowledge distillation, small-model adaptation, quantization, preference optimization, and LLM inference economics; position the contribution against existing research.
 2. Generate final quality, training, ablation, latency, cost, and break-even figures from saved results.
 3. Build the GPU-free localhost dashboard and optional separate playground.
-4. Write the independent paper: *Small Models, Big Savings: Evaluating Knowledge Distillation and Post-Training for Cost-Efficient LLMs*.
+4. Write the independent paper: *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*.
 5. Document methodology, model/provider versions, dataset provenance, experimental conditions, uncertainty, reproducibility, and limitations. Publish permitted datasets, adapters/configurations, and results; respect all licenses and provider terms.
 6. Update the README, usage instructions, screenshots, paper link, and measured resume bullets.
 7. Prepare and submit the preprint to arXiv, including any required account/endorsement steps. Do not claim peer review merely because a preprint is posted.
@@ -119,7 +119,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 | Laptop | Intel Core 7 240H | GeForce RTX 5050 Laptop (8 GB GDDR7) | 16 GB DDR5 |
 | Desktop | Intel Core i7-13700F | GeForce RTX 4060 (8 GB GDDR6) | 16 GB DDR5 |
 
-Use either machine for development and inference checks. The laptop remains the reference for student training feasibility. For an experiment comparing model speeds or training configurations, use the same machine for all compared runs. Report cross-machine measurements by device and software environment. See the [saved profiling comparison](commands.md#saved-profiles-by-device).
+Use either machine for development and inference checks. The laptop remains the reference for student training feasibility. For an experiment comparing model speeds or training configurations, use the same machine for all compared runs. Report cross-machine measurements by device and software environment. [Saved profiling comparison](results.md#saved-inference-profiles-by-device)
 
 Use one GPU-resident model at a time, short input/output sequences, and small physical batches. Run compatibility and memory pilots first. Pin compatible dependency versions and model revisions after validation. Do not silently substitute models or training settings.
 
@@ -161,9 +161,9 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 ### 3.3 Selecting the post-training model
 
-**Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`). It led the local models on the general development set with 15/25 and on automatic Sahara checks with 27/38. It matched both hosted references on ticket labels at 13/13. Its 4-bit Sahara inference run peaked at 2.61 GiB of allocated GPU memory. The 4-bit training pilot peaked at 4.85 GiB on four cases ranging from 158 to 313 tokens. [Development benchmark results](results.md#scores)
+**Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`) led the local models in the development benchmark. [Development benchmark results](results.md#scores)
 
-The untouched Qwen3 checkpoint is E0. Use it as the common starting point for the primary SFT, distillation, and DPO experiments. Compare each adapted checkpoint with E0 on the same cases, prompts, scoring rules, and inference precision. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
+The untouched Qwen3 checkpoint is E0. Both SFT runs start from E0, and the DPO runs continue from the standard SFT checkpoint, E2. Compare each adapted checkpoint with E0 on the same cases, prompts, scoring rules, and 4-bit inference setup. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
 
 ### 3.4 Model inspection and inference profiling
 
@@ -225,7 +225,7 @@ Some Sahara final cases include `policy_overrides`. For those cases, use the sup
 3. Collect high-quality responses and convert them to supervised user/assistant training pairs.
 4. Validate formatting, factual correctness, policy adherence, and ambiguity using independent reference rules and human review. Reject or correct invalid examples and record the changes.
 5. Save teacher responses, model version, prompt version, usage, cost, and dataset provenance.
-6. Fine-tune the selected student using the verified response pairs via LoRA and QLoRA.
+6. Fine-tune the selected student on the verified response pairs using 4-bit QLoRA.
 
 This is response-based (black-box) knowledge distillation: the student learns from teacher outputs, not teacher weights or probability distributions. No teacher hosting or access to its logits is required.
 
@@ -282,21 +282,20 @@ Expose errors for inspection: invalid JSON, wrong categories, incorrect extracti
 
 ## 8. Post-training experiments
 
-SFT teaches demonstrated answers. Response-based distillation supplies teacher-generated SFT targets. DPO optimizes preferences between chosen and rejected responses. LoRA trains low-rank adapters on a frozen higher-precision model; QLoRA trains adapters on a frozen quantized model.
+SFT teaches demonstrated answers. Response-based distillation supplies teacher-generated SFT targets. DPO teaches preferences between chosen and rejected responses. All five training runs use QLoRA, which trains adapters on a frozen 4-bit model.
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Untouched Qwen3-4B-Instruct-2507 | Baseline before ModelLab training |
-| E1 | Distilled SFT + LoRA | Learn teacher responses using a higher-precision base |
-| E2 | Distilled SFT + QLoRA | Learn teacher responses using a 4-bit frozen base |
-| E3 | E1 followed by DPO + LoRA | Preference optimization starting from E1 |
-| E4 | E2 followed by DPO + QLoRA | Preference optimization starting from E2 |
+| E0 | Untouched Qwen3-4B-Instruct-2507 loaded in 4-bit | Baseline before ModelLab training |
+| E2 | QLoRA SFT on all supported linear layers | Measure improvement from fine-tuning |
+| E2 variant | QLoRA SFT on query and value layers only | Measure the effect of using fewer adapter layers |
+| E4 | E2 followed by DPO, beta 0.1 | Measure the effect of preference training |
+| E4 variant | E2 followed by DPO, beta 0.05 | Measure the effect of a lower DPO beta |
+| E4 variant | E2 followed by DPO, beta 0.5 | Measure the effect of a higher DPO beta |
 
-E1 and E2 are reused as starting points for DPO. The matrix has up to four training jobs, plus the original E0 baseline.
+Both SFT runs start from untouched Qwen3 with fresh adapters. All three DPO runs start from the same standard E2 adapter and use that checkpoint as their frozen reference. With PEFT, verify the frozen reference behavior before training. Use a frozen E2 adapter or precomputed E2 reference log probabilities where supported.
 
-Each DPO branch must reference its own frozen SFT checkpoint. With PEFT, use a correctly configured frozen adapter/reference or precomputed reference log probabilities where supported. Simply disabling the SFT adapter reverts to the original model and changes the experiment. Verify the reference behavior.
-
-Evaluate E0 in higher precision and 4-bit precision as separate loading conditions. Compare adapted checkpoints against E0 at corresponding inference precision. Where feasible, evaluate E1/E2 and E3/E4 using a common inference precision to distinguish adaptation effects from inference quantization.
+Evaluate E0 and the five trained checkpoints on the same 75 development cases using the same 4-bit inference setup, prompts, generation settings, and scoring rules.
 
 ### Starting SFT configuration
 
@@ -308,11 +307,11 @@ Evaluate E0 in higher precision and 4-bit precision as separate loading conditio
 | Gradient accumulation | 8 |
 | Effective batch size | 8 |
 | Approximate optimizer updates | 75 |
-| Maximum sequence length | 256 tokens initially |
+| Maximum sequence length | 384 tokens |
 | Learning rate | 2e-4 |
 | LoRA rank / alpha / dropout | 8 / 16 / 0.05 |
 | Target modules | All supported language-model linear projections |
-| Base precision | BF16 for LoRA; 4-bit NF4 for QLoRA with compatible compute dtype |
+| Base precision | 4-bit NF4 weights with BF16 compute |
 
 Use consistent supervised completion masking, optimizer, scheduler, seed, data order, and adapter settings. Verify frozen base weights and trainable adapters. Profile sequence lengths before training; increase the limit consistently if retailer context and reference answers would otherwise be truncated.
 
@@ -330,9 +329,9 @@ Use consistent supervised completion masking, optimizer, scheduler, seed, data o
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
-If both precision branches run, the core plan totals approximately 230 optimizer updates (2 x 75 SFT + 2 x 40 DPO), excluding pilots, reference preprocessing, evaluations, ablations, and repeats. DPO processes two completions per pair, so optimizer updates are not equivalent in compute to SFT updates.
+The five planned runs total about 270 optimizer updates (2 x 75 SFT + 3 x 40 DPO), including about 115 for the standard E2 and E4 runs. Pilots, reference preprocessing, and evaluations are separate. DPO processes two answers per pair, so an update can take a different amount of time than an SFT update.
 
-Run a 20-update SFT pilot and a short DPO memory/speed pilot. Estimate full runtime from measured speed and memory. Adjust settings when necessary and document matched changes across comparable branches.
+Use the completed 20-update SFT pilot to estimate full training time. Run a short DPO pilot to measure its speed and memory use. Document changes and use the same settings within each comparison except for the setting being tested.
 
 Save adapters and run metadata separately. Verify reloading reproduces intended behavior. Track training/validation loss, preference margins and accuracy where applicable, runtime, optimizer updates, peak VRAM, and total/trainable parameters.
 
@@ -340,18 +339,16 @@ Save adapters and run metadata separately. Verify reloading reproduces intended 
 
 | Comparison | Question |
 |---|---|
-| E0 vs. E1 and E2 | Does teacher-response adaptation improve performance? |
-| E1 vs. E2 | What quality and resource differences occur between LoRA and QLoRA? |
-| E1 vs. E3; E2 vs. E4 | How does DPO affect the SFT parent? |
-| E3 vs. E4 | How do the final native-precision pipelines compare? |
+| E0 vs. E2 | Does fine-tuning on reviewed teacher answers improve performance? |
+| E2 vs. E4 | How does continuing E2 with DPO change performance? |
 | Q/V vs. all-linear adapters | Do extra adapter target modules justify their computational cost? |
 | DPO beta 0.05 vs. 0.1 vs. 0.5 | How does preference optimization strength affect quality and regressions? |
 | Selected student vs. DeepSeek | How much teacher performance is retained on the business domain? |
 | Selected student vs. Luna | Is the specialized student competitive on quality, latency, and cost? |
 
-Run adapter ablations on one fixed branch and beta ablations on one fixed SFT parent, reusing existing reference runs. These add approximately three training configurations. Hold other experimental factors constant.
+Compare the two SFT runs with adapter layers as the only changed setting. Compare the three DPO runs with beta as the only changed setting. Use the standard E2 adapter as the starting point for each DPO run.
 
-Optional: add a continued-SFT control with comparable training budget to isolate DPO-specific effects. Without it, describe DPO results as observed pipeline changes rather than isolated causal effects. Repeat the most important result with an additional training seed if feasible.
+Report E2 versus E4 as the observed effect of adding the DPO training stage. A second seed can test whether a key result repeats if time allows.
 
 ### Research methodology and limits
 
@@ -376,7 +373,7 @@ Generate a static results bundle from completed runs so every chart can be repro
 | Output | Purpose |
 |---|---|
 | Eight-model benchmark | Compare six local candidates with Luna and DeepSeek. GPU memory measurements apply to local runs. |
-| Post-training results | E0–E4 business and general-capability metrics |
+| Post-training results | E0 and all five trained checkpoints on Sahara and general capabilities |
 | Training curves | SFT/DPO training and validation diagnostics |
 | Before/after chart | Distillation improvement and regressions |
 | Performance-efficiency charts | Quality vs. GPU memory, runtime, and latency |
@@ -464,7 +461,7 @@ Self-hosting may improve control over inference data flows, but privacy requires
 | Six local models plus two API baselines | Model benchmarking, inference and quantization |
 | Reusable evaluation pipeline and metrics | ML evaluation, model comparison and regression detection |
 | Reviewed teacher-response data and preference pairs | Knowledge distillation, dataset engineering and data quality |
-| Post-training checkpoints | SFT, LoRA, QLoRA, DPO, adapter management |
+| Post-training checkpoints | SFT, QLoRA, DPO, adapter management |
 | Controlled ablations and uncertainty analysis | Applied research design and empirical analysis |
 | Model inspection and diagnostics | Practical transformer internals |
 | ECS deployment and load tests | Cloud model serving, inference engineering and systems performance |
@@ -482,7 +479,7 @@ Self-hosting may improve control over inference data flows, but privacy requires
 - Keep work local by default except approved downloads, explicit API calls, and the final focused ECS experiment. Obtain approval before paid API or infrastructure usage; set budgets and clean up resources.
 - Protect API keys and credentials. Never commit secrets or confidential customer, employer, or university data.
 - Respect model licenses and API terms; keep OpenAI comparative outputs separate from training and student-development signals.
-- Update this README, commands.md, and experiment manifests as decisions are made and results verified.
+- Update the roadmap as decisions change, `commands.md` as commands change, and `results.md` as measurements and findings are verified. Keep run metadata in experiment manifests.
 
 ## References
 

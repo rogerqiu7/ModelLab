@@ -1,6 +1,6 @@
 # ModelLab commands
 
-Run these commands in PowerShell from the repository root on either Windows machine. Set up and activate a local `.venv` on each machine.
+Run these commands in PowerShell from the repository root. Set up a local `.venv` on each machine and activate it once per session. [Recorded results](results.md)
 
 ## Phase 1.1 — Setup and smoke test
 
@@ -35,17 +35,9 @@ python -m pip install -r requirements.txt
 | `python -m checks.check_local_model --model smoke` | Check Qwen2.5-0.5B smoke-model metadata and chat formatting. Expect 24 layers, hidden size 896, and a working chat template. No model weights are downloaded. |
 | `python -m checks.check_local_model --model all` | Check metadata and chat formatting for the six benchmark aliases (`qwen`, `qwen2`, `qwen3`, `smollm`, `gemma`, `granite`). Each checkpoint is checked once. Each failure is reported. |
 
-`--model all` requires network access. Gemma 3 270M IT is gated: accept its
-Hugging Face terms/request access, then sign in with `hf auth login`. Without
-granted access, the check reports Gemma as failed while still checking the
-other models.
-
-### Verified laptop environment
-
-The RTX 5050 Laptop GPU passed the CUDA, BF16, and bitsandbytes NF4 checks on
-Python 3.12.13, PyTorch 2.11.0+cu128, CUDA 12.8, and bitsandbytes 0.51.0.
-This is the reference environment for laptop training feasibility. Run the GPU
-and quantization checks on the desktop before a training pilot there.
+`--model all` requires network access. For Gemma, request access on Hugging
+Face and sign in with `hf auth login`. Run the GPU and quantization checks on
+the desktop before a training pilot there.
 
 ### Inspect a model
 
@@ -126,38 +118,8 @@ The command loads one 4-bit checkpoint at a time and runs
 one warm-up reply before measuring. It reports any model failures and saves
 the results from the checkpoints that completed.
 
-The timing starts after prompt preparation and ends when generation completes.
-Model load time is recorded separately and may include a first-run download.
-This profile measures full-reply time. It uses the examples in
-[`benchmarks/performance_prompts.json`](benchmarks/performance_prompts.json)
-without scoring answer quality. Both profiling commands run locally. The
-existing API smoke commands exercise the shared Luna and DeepSeek request code.
-
-### Saved profiles by device
-
-Each full run measured 12 replies per model using the same four prompts, 4-bit
-NF4 weights, BF16 compute, and greedy decoding. The laptop runs used Python
-3.12.13 and the desktop run used Python 3.14.7. The saved PyTorch, CUDA,
-Transformers, and bitsandbytes versions match across the three runs.
-
-| Model | RTX 5050 laptop range of run medians | RTX 4060 desktop median reply time | Peak allocated VRAM on both |
-|---|---:|---:|---:|
-| Qwen | 0.680–1.002 s | 1.108 s | 0.45 GiB |
-| SmolLM2 | 0.823–1.108 s | 0.890 s | 0.43 GiB |
-| Gemma | 0.766–0.995 s | 0.901 s | 0.37 GiB |
-| Granite | 0.628–0.860 s | 0.797 s | 0.38 GiB |
-
-The desktop landed within the laptop's observed range on three models, and
-Qwen took longer on the desktop. Qwen and Granite also generated different
-token counts across devices, and the logs have no resolved model revisions.
-These runs describe the observed setups. A controlled hardware comparison
-would use pinned revisions, matched environments, and repeated runs on each
-machine. [Laptop run 1](results/inference/20261222T155703-all-56732582.json) · [Laptop run 2](results/inference/20261222T160459-all-e3553f7a.json) · [Desktop run](results/inference/20261222T235200-all-562ed89a.json)
-
-Both hosted smoke checks passed from each machine. The earlier laptop calls
-took 2.25 s for Luna and 1.50 s for DeepSeek. The desktop calls took 2.48 s
-and 1.65 s, respectively. These are single end-to-end request times that
-include network and provider latency. [Laptop Luna](results/api_smoke/20261222T151045-luna-639c1395.json) · [Laptop DeepSeek](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) · [Desktop Luna](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) · [Desktop DeepSeek](results/api_smoke/20261222T235455-deepseek-a69aa19d.json)
+The commands run locally using the [fixed profiling prompts](benchmarks/performance_prompts.json).
+The report records model load time and reply generation time separately.
 
 ## Phase 1.4 — Evaluation data
 
@@ -182,16 +144,9 @@ python -m evaluation.run --model qwen --dataset sahara_dev --examples-per-task 1
 ```
 
 Expect four rows in `cases.jsonl` under a new `results/evaluation/` run folder.
-Each row records the model prompt, reference answer, reply, and checks. The
-run's `summary.json` gives per-task results. Accuracy is a fraction from 0 to 1.
-The local runner captures generation time and elapsed time including prompt
-preparation and decoding. The first warm-up is outside both measurements.
-
-Classification compares labels and reports macro precision, recall, F1, and a
-confusion matrix. Extraction reports JSON validity, schema validity, and
-accuracy for each field. The policy decision is scored directly. The policy
-explanation and support reply have a pending review status by default. For
-human review, read the saved reply and its checklist in `expected`.
+Each row records the prompt, reference answer, reply, and checks.
+`summary.json` gives per-task scores. Policy explanations and support replies
+can be reviewed using their saved `expected` checklist or the optional judge.
 
 Use the same command with `--dataset general_dev` to check one example per
 general category. Leave out `--examples-per-task` for the full selected
@@ -221,9 +176,8 @@ python -m evaluation.run --model qwen3 --dataset sahara_dev --judge --allow-api
 ```
 
 Expect one results folder per command with 25 general or 50 Sahara replies.
-The Sahara runs generate replies locally and use Terra for up to 24 paid
-reviews per model. Compare the automatic scores, Terra ratings, and recorded
-inference times with the earlier development runs.
+The Sahara commands generate replies locally and request up to 24 paid
+Terra reviews per model.
 
 ## Phase 2.1 — Laptop adapter training pilot
 
@@ -259,23 +213,8 @@ Try higher-precision LoRA separately, after the 4-bit run exits:
 python -m checks.check_training_pilot --precision 16bit --steps 1
 ```
 
-This checks whether a BF16 base can load and complete an update on the same
-GPU. If a run fails, its summary records the stage and error. The reload
-reply checks that the artifact runs. The 75 development cases are for
-later checkpoint quality comparisons.
-
-### Saved laptop results
-
-| Setup | Updates | Time per update | Peak allocated | Peak reserved | Adapter reload |
-|---|---:|---:|---:|---:|---|
-| 4-bit QLoRA | 20 | 6.03 s median | 4.85 GiB | 5.17 GiB | Matched saved weights |
-| BF16 LoRA | 1 | 143.23 s | 8.23 GiB | 8.64 GiB | Matched saved weights |
-
-The laptop has 7.96 GiB of dedicated GPU memory. The BF16 probe reached
-allocations above that capacity and took more than two minutes for one
-update. The 4-bit examples ranged from 158 to 313 tokens. Measure the real
-dataset's sequence lengths before estimating full-run memory and time.
-[QLoRA pilot](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json) · [BF16 probe](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json)
+This checks whether a BF16 base can load and complete one update on the GPU.
+If a run fails, its summary records the stage and error.
 
 ## Phase 2.2 — Sahara training data
 
@@ -286,11 +225,9 @@ python -m training.build_cases
 python -m checks.check_evaluation_data
 ```
 
-Expect 300 training cases and 64 validation cases, balanced across the four
-tasks. The generator keeps each case family in one split, checks for exact
-overlap with the reserved cases, and keeps the reference answers with the
-cases for draft review. It writes 160 training and 40 validation preference pairs under
-`data/training/stage2/`. The evaluation data check verifies the frozen files.
+The builder writes training and validation cases with reference answers,
+plus DPO preference pairs, to `data/training/stage2/`. The evaluation data
+check verifies the frozen files.
 
 After approving DeepSeek charges, collect four sample answers, then collect
 the rest. Both commands reuse completed requests from the same run, and the
@@ -321,14 +258,24 @@ queued case with `id`, `draft`, `action` (`accept` or `correct`), and
 reviews, then saves the two distilled files and a manifest with counts,
 teacher model, fingerprints, and cost estimate.
 
-### Saved Stage 2.2 results
+## Phase 2.3 — QLoRA pilot with reviewed Sahara cases
 
-The longest full training example was 346 Qwen3 tokens, and all examples
-fit the pilot's 384-token limit. The median training answer length was
-26 tokens including the end marker.
+From the repository root, use the verified laptop environment.
 
-Of 364 final drafts, 276 were accepted as written, eight had Markdown fences
-removed, 15 were edited, and 65 were replaced by the independent reference.
-The estimated spend at published peak rates was about $0.13 for reported
-usage, including the earlier four-case sample. One failed connection reported
-no usage. [Teacher manifest](data/training/stage2/teacher_manifest.json) · [Review decisions](data/training/stage2/teacher_reviews.jsonl)
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m checks.check_training_pilot --dataset sahara
+```
+
+Expect 160 distinct training examples, 40 from each Sahara task, in a
+fixed order selected with seed 42. The script reads them once and updates
+the adapter after every eight examples, for 20 updates. It verifies the
+reviewed data files against their manifests and keeps full prompts and
+answers within the 384-token limit. The 64 validation examples are scored
+before and after training, using answer-token loss in both passes.
+
+Look for `Adapter reload verified` and the `Pilot summary` path. Each
+run creates a separate `results/training/<run-id>/` folder containing
+`summary.json` and the gitignored `adapter/` files. The summary records
+the selected case IDs, validation loss, timings, peak GPU memory, and
+whether the reloaded weights matched. The pilot runs locally.
