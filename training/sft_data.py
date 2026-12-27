@@ -1,4 +1,4 @@
-"""Load the reviewed Sahara files for the Stage 2.3 training pilot."""
+"""Verify and load the reviewed Sahara training and validation files."""
 
 from collections import Counter
 import json
@@ -8,7 +8,7 @@ from checks.check_evaluation_data import require
 from training.build_cases import OUTPUT, TASKS, fingerprint, rows
 
 
-def load_pilot_splits(example_count, seed):
+def load_reviewed_splits():
     manifest_path = OUTPUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     teacher = json.loads((OUTPUT / "teacher_manifest.json").read_text(encoding="utf-8"))
@@ -43,16 +43,21 @@ def load_pilot_splits(example_count, seed):
     train_ids = {row["id"] for row in splits["train"]}
     require(train_ids.isdisjoint(row["id"] for row in splits["validation"]),
             "Training and validation cases overlap.")
-    require(0 < example_count <= len(splits["train"]) and example_count % len(TASKS) == 0,
+    return splits["train"], splits["validation"], metadata
+
+
+def load_pilot_splits(example_count, seed):
+    train, validation, metadata = load_reviewed_splits()
+    require(0 < example_count <= len(train) and example_count % len(TASKS) == 0,
             "The pilot needs a positive multiple of four examples, up to 300.")
     # Sample without replacement within each task, then mix the four tasks
     # so updates are not concentrated on a single task.
     rng = random.Random(seed)
     selected = []
     for task in TASKS:
-        candidates = [row for row in splits["train"] if row["task"] == task]
+        candidates = [row for row in train if row["task"] == task]
         selected.extend(rng.sample(candidates, example_count // len(TASKS)))
     rng.shuffle(selected)
     metadata["train"]["selected_examples"] = len(selected)
     metadata["train"]["selected_by_task"] = dict.fromkeys(TASKS, example_count // len(TASKS))
-    return selected, splits["validation"], metadata
+    return selected, validation, metadata

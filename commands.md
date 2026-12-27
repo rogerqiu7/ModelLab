@@ -279,3 +279,29 @@ run creates a separate `results/training/<run-id>/` folder containing
 `summary.json` and the gitignored `adapter/` files. The summary records
 the selected case IDs, validation loss, timings, peak GPU memory, and
 whether the reloaded weights matched. The pilot runs locally.
+
+## Phase 2.4 — Full E2 QLoRA training
+
+From the repository root, activate the verified laptop environment if it
+isn't already active. Use the reviewed Stage 2.2 data files and the installed
+PEFT dependency.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m training.sft
+```
+
+E2 starts from the original Qwen3 with a fresh 4-bit QLoRA adapter. Expect
+300 training examples, two passes, and 75 updates of eight examples each.
+The terminal prints validation loss on all 64 held-back cases before and
+after training, plus a loss and time for every update.
+
+Look for `Update 75/75`, `Adapter reload verified`, and `E2 complete`. The
+`E2 summary` line gives the path to `summary.json` under
+`results/training/<run-id>/`. Check that it reports `status: ok`,
+`experiment: E2`, and `reload.adapter_weights_match: true`. The file also
+records the model revision, training order, timing, memory, and validation
+loss. The adapter files are under the same run folder in `adapter/`.
+
+The command runs locally. On a fresh machine it may download Qwen3 from
+Hugging Face. Benchmarking the trained replies is a separate step.

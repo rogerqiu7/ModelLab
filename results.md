@@ -171,6 +171,24 @@ The BF16 probe exceeded the laptop's 7.96 GiB of dedicated VRAM. QLoRA fit with 
 
 [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Pilot commands](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
 
+### Stage 2.4 — Full E2 QLoRA run
+
+E2 completed on the RTX 5050 laptop and the saved adapter reloaded with matching weights.
+
+| Measure | Recorded result |
+| --- | --- |
+| Training | 300 distinct examples, two passes, 600 examples processed |
+| Adapter updates | 75, with eight examples per update |
+| Training time | 449.4 s (7 min 29 s) |
+| Total runtime | 506.1 s (8 min 26 s), including validation, saving, and reload |
+| Time per update | 5.88 s median |
+| Peak training VRAM | 4.92 GiB allocated, 5.18 GiB reserved |
+| Mean training loss | 0.8778 over the first 10 updates, 0.2205 over the last 10 |
+| Answer loss on the same 64 validation cases | 2.8799 before training, 0.7406 after |
+| Saved adapter | 63.06 MiB, with identical weights verified on reload |
+
+Lower validation loss means E2 predicted the reviewed answers more closely on cases held back from training. Individual training updates used different batches, so their losses varied. Stage 2.5 will score the replies E2 generates on the development benchmark. [E2 summary](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) · [Training command](commands.md#phase-24--full-e2-qlora-training)
+
 ### Qwen3 architecture + QLoRA
 
 This shows the selected Qwen3-4B-Instruct-2507 model and the adapter layout
@@ -228,9 +246,9 @@ The planned query/value-only experiment attaches adapters to `q_proj` and
 
 ## Selected student and next experiment
 
-Qwen3-4B-Instruct-2507 is the selected student. The QLoRA pilot on the reviewed Sahara data passed. The next step is the full E2 run on all 300 training cases. [Sahara pilot commands](commands.md#phase-23--qlora-pilot-with-reviewed-sahara-cases)
+Qwen3-4B-Instruct-2507 is the selected student. The full E2 training run is complete. Stage 2.5 will compare E2 with E0 on the same development questions. [E2 training results](#stage-24--full-e2-qlora-run)
 
-### Planned Stage 2 training runs
+### Stage 2 training run sizes
 
 | | Stage 2.3 pilot | Stage 2.4 full run |
 | --- | --- | --- |
@@ -238,7 +256,7 @@ Qwen3-4B-Instruct-2507 is the selected student. The QLoRA pilot on the reviewed 
 | Passes through the questions | 1 | 2 |
 | Total questions seen, counting repeats | 160 | 600 |
 | Questions per adapter update | 8 | 8 |
-| Adapter updates | 20 | About 75 |
+| Adapter updates | 20 | 75 |
 
 ### Before-and-after development comparison
 
@@ -246,7 +264,7 @@ Qwen3-4B-Instruct-2507 is the selected student. The QLoRA pilot on the reviewed 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3 4B before training (E0, 4-bit) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| E2 — QLoRA fine-tuning, all linear layers | ? | ? | ? | ? | ? | ? |
+| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | ? | ? | ? | ? | ? | ? |
 | E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
 | E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
 | E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |

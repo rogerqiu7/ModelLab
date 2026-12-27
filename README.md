@@ -55,7 +55,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for all training experiments. Use the Stage 1 scorecard for 4-bit E0 and record the exact model revision for the matched checkpoint comparison. [Laptop feasibility results](results.md#stage-21--laptop-adapter-training-pilot)
 2. Prepare the Sahara training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--sahara-training-data)
 3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
-4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers.
+4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
 5. Save/reload adapters, plot losses, and evaluate them through the shared pipeline on development/validation data.
 6. Analyze task improvement, teacher imitation versus verified correctness, JSON validity, mistakes, and general-capability regressions.
 

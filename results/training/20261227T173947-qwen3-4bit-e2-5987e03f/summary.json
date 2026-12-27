@@ -1,0 +1,2568 @@
+{
+  "run_id": "20261227T173947-qwen3-4bit-e2-5987e03f",
+  "started_at": "2026-12-27T17:39:47.613078+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "status": "ok",
+  "settings": {
+    "epochs": 2,
+    "accumulation": 8,
+    "precision": "4bit",
+    "max_length": 384
+  },
+  "seed": 42,
+  "learning_rate": 0.0002,
+  "optimizer": "AdamW",
+  "lora": {
+    "r": 8,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "target_modules": "all-linear",
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "python": "3.12.13",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [
+    {
+      "step": 1,
+      "seconds": 5.608072099988931,
+      "loss": 1.2150158621366494
+    },
+    {
+      "step": 2,
+      "seconds": 6.0228922000096645,
+      "loss": 0.8604130606758069
+    },
+    {
+      "step": 3,
+      "seconds": 5.732977199993911,
+      "loss": 1.9273316775454958
+    },
+    {
+      "step": 4,
+      "seconds": 5.860310300005949,
+      "loss": 1.2181835752856145
+    },
+    {
+      "step": 5,
+      "seconds": 6.232006500009447,
+      "loss": 0.9559603993505803
+    },
+    {
+      "step": 6,
+      "seconds": 6.144217200009734,
+      "loss": 0.27634573686449215
+    },
+    {
+      "step": 7,
+      "seconds": 6.151406600009068,
+      "loss": 0.5923476854062386
+    },
+    {
+      "step": 8,
+      "seconds": 6.102950000000419,
+      "loss": 0.19558456358277
+    },
+    {
+      "step": 9,
+      "seconds": 5.580774400004884,
+      "loss": 0.5300393286041754
+    },
+    {
+      "step": 10,
+      "seconds": 5.711234200003673,
+      "loss": 1.0068895527601853
+    },
+    {
+      "step": 11,
+      "seconds": 5.4290536000044085,
+      "loss": 0.8503117552027106
+    },
+    {
+      "step": 12,
+      "seconds": 5.878636699999333,
+      "loss": 0.8138496698520612
+    },
+    {
+      "step": 13,
+      "seconds": 5.828087399990181,
+      "loss": 0.42291831719558104
+    },
+    {
+      "step": 14,
+      "seconds": 5.829563799998141,
+      "loss": 0.3482197178527713
+    },
+    {
+      "step": 15,
+      "seconds": 5.333271600000444,
+      "loss": 0.4854611136033782
+    },
+    {
+      "step": 16,
+      "seconds": 5.568580799998017,
+      "loss": 0.7700542025268078
+    },
+    {
+      "step": 17,
+      "seconds": 5.541347099991981,
+      "loss": 0.6198080755129922
+    },
+    {
+      "step": 18,
+      "seconds": 5.55899409999256,
+      "loss": 0.6635442308761412
+    },
+    {
+      "step": 19,
+      "seconds": 5.400161099998513,
+      "loss": 0.630933871740126
+    },
+    {
+      "step": 20,
+      "seconds": 5.952289399996516,
+      "loss": 0.3996020903614408
+    },
+    {
+      "step": 21,
+      "seconds": 5.551703699995414,
+      "loss": 0.37531605719050276
+    },
+    {
+      "step": 22,
+      "seconds": 5.832465100000263,
+      "loss": 0.6331409424892627
+    },
+    {
+      "step": 23,
+      "seconds": 5.889950899989344,
+      "loss": 0.4030287551249785
+    },
+    {
+      "step": 24,
+      "seconds": 6.05535759999475,
+      "loss": 0.5406847555423155
+    },
+    {
+      "step": 25,
+      "seconds": 5.720401999991736,
+      "loss": 0.7186739233493427
+    },
+    {
+      "step": 26,
+      "seconds": 5.357537899995805,
+      "loss": 0.27891416015881987
+    },
+    {
+      "step": 27,
+      "seconds": 5.8336033999948995,
+      "loss": 0.621860074419601
+    },
+    {
+      "step": 28,
+      "seconds": 5.588453400006983,
+      "loss": 0.38499731381489255
+    },
+    {
+      "step": 29,
+      "seconds": 6.205959899991285,
+      "loss": 0.434854524707589
+    },
+    {
+      "step": 30,
+      "seconds": 5.823678200002178,
+      "loss": 0.2561078508533683
+    },
+    {
+      "step": 31,
+      "seconds": 6.117798700011917,
+      "loss": 0.2827314757487329
+    },
+    {
+      "step": 32,
+      "seconds": 6.425750900001731,
+      "loss": 0.29161345948887174
+    },
+    {
+      "step": 33,
+      "seconds": 5.549061099998653,
+      "loss": 0.5203564438852482
+    },
+    {
+      "step": 34,
+      "seconds": 5.619364099999075,
+      "loss": 0.43676587170921266
+    },
+    {
+      "step": 35,
+      "seconds": 5.875821599998744,
+      "loss": 0.31114593680285907
+    },
+    {
+      "step": 36,
+      "seconds": 5.868593499995768,
+      "loss": 0.4512219200405525
+    },
+    {
+      "step": 37,
+      "seconds": 5.747447500005364,
+      "loss": 0.2923084189033034
+    },
+    {
+      "step": 38,
+      "seconds": 5.903884699990158,
+      "loss": 0.396682954003154
+    },
+    {
+      "step": 39,
+      "seconds": 5.801997300004587,
+      "loss": 0.22053315027915232
+    },
+    {
+      "step": 40,
+      "seconds": 5.816987300000619,
+      "loss": 0.5005993449240123
+    },
+    {
+      "step": 41,
+      "seconds": 5.638398500013864,
+      "loss": 0.3298837479669601
+    },
+    {
+      "step": 42,
+      "seconds": 5.683980400004657,
+      "loss": 0.17678761717706948
+    },
+    {
+      "step": 43,
+      "seconds": 5.780770200013649,
+      "loss": 0.22799503675332744
+    },
+    {
+      "step": 44,
+      "seconds": 5.4244081000069855,
+      "loss": 0.5796243883669376
+    },
+    {
+      "step": 45,
+      "seconds": 6.06787319999421,
+      "loss": 0.1200426945797517
+    },
+    {
+      "step": 46,
+      "seconds": 5.915903800007072,
+      "loss": 0.24084294196927658
+    },
+    {
+      "step": 47,
+      "seconds": 5.819722799991723,
+      "loss": 0.1155241404253502
+    },
+    {
+      "step": 48,
+      "seconds": 5.310754500009352,
+      "loss": 0.32685447350650065
+    },
+    {
+      "step": 49,
+      "seconds": 5.826600100001087,
+      "loss": 0.062282828042498295
+    },
+    {
+      "step": 50,
+      "seconds": 6.108543700000155,
+      "loss": 0.16950251927482896
+    },
+    {
+      "step": 51,
+      "seconds": 7.2640339999925345,
+      "loss": 0.019782439895152493
+    },
+    {
+      "step": 52,
+      "seconds": 6.286320300001535,
+      "loss": 0.21456905356217248
+    },
+    {
+      "step": 53,
+      "seconds": 5.613568000000669,
+      "loss": 0.6715428906027228
+    },
+    {
+      "step": 54,
+      "seconds": 5.318686499987962,
+      "loss": 0.43519141187152854
+    },
+    {
+      "step": 55,
+      "seconds": 6.327109600009862,
+      "loss": 0.22190499861289936
+    },
+    {
+      "step": 56,
+      "seconds": 5.843384899999364,
+      "loss": 0.2777109562357509
+    },
+    {
+      "step": 57,
+      "seconds": 6.061290400000871,
+      "loss": 0.10665808960766299
+    },
+    {
+      "step": 58,
+      "seconds": 6.5572606999921845,
+      "loss": 0.1127312877570148
+    },
+    {
+      "step": 59,
+      "seconds": 6.124897999994573,
+      "loss": 0.243790565225936
+    },
+    {
+      "step": 60,
+      "seconds": 7.607085700001335,
+      "loss": 0.19712862950655108
+    },
+    {
+      "step": 61,
+      "seconds": 6.777913900004933,
+      "loss": 0.2807218614507292
+    },
+    {
+      "step": 62,
+      "seconds": 6.990581100006239,
+      "loss": 0.3286212822822563
+    },
+    {
+      "step": 63,
+      "seconds": 6.391497099990374,
+      "loss": 0.27874923319836853
+    },
+    {
+      "step": 64,
+      "seconds": 6.684532799990848,
+      "loss": 0.3900762894991203
+    },
+    {
+      "step": 65,
+      "seconds": 7.403012299997499,
+      "loss": 0.34626192260475364
+    },
+    {
+      "step": 66,
+      "seconds": 6.371149200000218,
+      "loss": 0.36073693943035323
+    },
+    {
+      "step": 67,
+      "seconds": 6.184465600003023,
+      "loss": 0.22283785569743486
+    },
+    {
+      "step": 68,
+      "seconds": 5.976151199996821,
+      "loss": 0.1181123027756712
+    },
+    {
+      "step": 69,
+      "seconds": 6.739014100006898,
+      "loss": 0.1824385741201695
+    },
+    {
+      "step": 70,
+      "seconds": 6.275523699994665,
+      "loss": 0.2466259180951056
+    },
+    {
+      "step": 71,
+      "seconds": 5.852334200011683,
+      "loss": 0.33798562136007604
+    },
+    {
+      "step": 72,
+      "seconds": 5.986862299992936,
+      "loss": 0.1037011345870269
+    },
+    {
+      "step": 73,
+      "seconds": 6.247879599992302,
+      "loss": 0.23652033509370085
+    },
+    {
+      "step": 74,
+      "seconds": 6.240958299997146,
+      "loss": 0.15356784475125096
+    },
+    {
+      "step": 75,
+      "seconds": 6.67983359999198,
+      "loss": 0.24267060844613297
+    }
+  ],
+  "experiment": "E2",
+  "stage": "complete",
+  "datasets": {
+    "prompt_version": "1.0",
+    "train": {
+      "path": "data/training/stage2/distilled_train.jsonl",
+      "sha256": "9f4e8ec3e1de4a3a256640c5e88312ad130e0eb2bed56caa72087d071ab28cd8",
+      "available_examples": 300
+    },
+    "validation": {
+      "path": "data/training/stage2/distilled_validation.jsonl",
+      "sha256": "ce9422fa3284ceb8689899da0e304cf758bd3f38e05ae0f72bf9536638b464f0",
+      "available_examples": 64
+    }
+  },
+  "training_order": [
+    "sft-late_without_estimate-2-policy_qa",
+    "sft-charges_unknown-5-support_reply",
+    "sft-return_missing_date-5-information_extraction",
+    "sft-refund_aging-3-information_extraction",
+    "sft-return_missing_date-4-ticket_classification",
+    "sft-two_posted-3-policy_qa",
+    "sft-damage_details_missing-4-ticket_classification",
+    "sft-late_with_estimate-1-ticket_classification",
+    "sft-return_last_day-5-support_reply",
+    "sft-charges_unknown-2-information_extraction",
+    "sft-return_missing_date-2-ticket_classification",
+    "sft-cancel_no_shipping_status-4-support_reply",
+    "sft-late_without_estimate-1-support_reply",
+    "sft-charges_unknown-1-ticket_classification",
+    "sft-wrong_item_known-2-information_extraction",
+    "sft-cancel_no_shipping_status-5-information_extraction",
+    "sft-cancel_no_shipping_status-3-support_reply",
+    "sft-return_missing_date-5-policy_qa",
+    "sft-missing_first_check-5-policy_qa",
+    "sft-missing_after_search-4-information_extraction",
+    "sft-two_posted-2-information_extraction",
+    "sft-return_last_day-1-information_extraction",
+    "sft-charges_unknown-2-ticket_classification",
+    "sft-two_posted-3-support_reply",
+    "sft-missing_first_check-2-ticket_classification",
+    "sft-late_with_estimate-4-information_extraction",
+    "sft-two_posted-2-policy_qa",
+    "sft-wrong_item_known-2-policy_qa",
+    "sft-refund_aging-2-policy_qa",
+    "sft-return_last_day-2-information_extraction",
+    "sft-cancel_no_shipping_status-1-support_reply",
+    "sft-late_with_estimate-1-support_reply",
+    "sft-damage_details_missing-3-policy_qa",
+    "sft-return_missing_date-4-policy_qa",
+    "sft-charges_unknown-3-support_reply",
+    "sft-damage_details_missing-1-information_extraction",
+    "sft-two_posted-4-ticket_classification",
+    "sft-late_without_estimate-2-support_reply",
+    "sft-late_without_estimate-4-support_reply",
+    "sft-opened_return-3-ticket_classification",
+    "sft-two_posted-4-information_extraction",
+    "sft-two_posted-1-policy_qa",
+    "sft-cancel_unshipped-5-ticket_classification",
+    "sft-return_awaits_inspection-4-information_extraction",
+    "sft-cancel_unshipped-3-ticket_classification",
+    "sft-late_without_estimate-1-ticket_classification",
+    "sft-cancel_unshipped-1-information_extraction",
+    "sft-missing_first_check-5-support_reply",
+    "sft-wrong_item_known-3-ticket_classification",
+    "sft-opened_return-4-support_reply",
+    "sft-return_last_day-2-policy_qa",
+    "sft-cancel_unshipped-3-information_extraction",
+    "sft-return_missing_date-2-policy_qa",
+    "sft-charges_unknown-4-information_extraction",
+    "sft-late_without_estimate-4-information_extraction",
+    "sft-late_with_estimate-5-support_reply",
+    "sft-missing_first_check-4-information_extraction",
+    "sft-late_without_estimate-2-information_extraction",
+    "sft-cancel_no_shipping_status-2-ticket_classification",
+    "sft-damage_details_missing-3-information_extraction",
+    "sft-charges_unknown-4-ticket_classification",
+    "sft-two_posted-1-support_reply",
+    "sft-opened_return-2-policy_qa",
+    "sft-two_posted-5-ticket_classification",
+    "sft-charges_unknown-3-ticket_classification",
+    "sft-wrong_item_known-5-information_extraction",
+    "sft-charges_unknown-5-ticket_classification",
+    "sft-late_with_estimate-4-ticket_classification",
+    "sft-return_awaits_inspection-2-information_extraction",
+    "sft-wrong_item_known-2-support_reply",
+    "sft-opened_return-1-policy_qa",
+    "sft-late_with_estimate-3-support_reply",
+    "sft-cancel_unshipped-3-policy_qa",
+    "sft-cancel_unshipped-3-support_reply",
+    "sft-charges_unknown-2-support_reply",
+    "sft-return_last_day-3-information_extraction",
+    "sft-late_with_estimate-4-policy_qa",
+    "sft-refund_aging-5-support_reply",
+    "sft-cancel_unshipped-4-support_reply",
+    "sft-missing_first_check-5-ticket_classification",
+    "sft-cancel_unshipped-2-policy_qa",
+    "sft-missing_first_check-3-support_reply",
+    "sft-missing_first_check-5-information_extraction",
+    "sft-charges_unknown-1-policy_qa",
+    "sft-missing_first_check-3-ticket_classification",
+    "sft-wrong_item_known-3-policy_qa",
+    "sft-return_missing_date-3-support_reply",
+    "sft-cancel_no_shipping_status-3-ticket_classification",
+    "sft-cancel_no_shipping_status-5-support_reply",
+    "sft-return_awaits_inspection-2-policy_qa",
+    "sft-missing_after_search-5-information_extraction",
+    "sft-cancel_unshipped-2-support_reply",
+    "sft-wrong_item_known-3-information_extraction",
+    "sft-refund_aging-2-information_extraction",
+    "sft-opened_return-3-support_reply",
+    "sft-late_with_estimate-5-policy_qa",
+    "sft-refund_aging-3-support_reply",
+    "sft-two_posted-1-information_extraction",
+    "sft-refund_aging-3-ticket_classification",
+    "sft-missing_after_search-1-information_extraction",
+    "sft-refund_aging-5-ticket_classification",
+    "sft-wrong_item_known-4-support_reply",
+    "sft-wrong_item_known-4-ticket_classification",
+    "sft-damage_details_missing-4-support_reply",
+    "sft-return_awaits_inspection-5-information_extraction",
+    "sft-missing_first_check-2-policy_qa",
+    "sft-return_missing_date-4-information_extraction",
+    "sft-return_missing_date-1-information_extraction",
+    "sft-return_awaits_inspection-3-policy_qa",
+    "sft-return_awaits_inspection-1-ticket_classification",
+    "sft-refund_aging-2-ticket_classification",
+    "sft-late_with_estimate-2-ticket_classification",
+    "sft-charges_unknown-2-policy_qa",
+    "sft-damage_details_missing-3-support_reply",
+    "sft-missing_first_check-4-policy_qa",
+    "sft-cancel_no_shipping_status-1-ticket_classification",
+    "sft-wrong_item_known-2-ticket_classification",
+    "sft-late_without_estimate-2-ticket_classification",
+    "sft-wrong_item_known-5-support_reply",
+    "sft-cancel_unshipped-1-ticket_classification",
+    "sft-late_with_estimate-1-policy_qa",
+    "sft-return_last_day-3-policy_qa",
+    "sft-late_with_estimate-1-information_extraction",
+    "sft-return_awaits_inspection-4-ticket_classification",
+    "sft-cancel_no_shipping_status-1-information_extraction",
+    "sft-return_missing_date-3-policy_qa",
+    "sft-return_last_day-2-support_reply",
+    "sft-return_awaits_inspection-1-information_extraction",
+    "sft-return_awaits_inspection-5-policy_qa",
+    "sft-missing_after_search-5-policy_qa",
+    "sft-charges_unknown-1-support_reply",
+    "sft-return_last_day-2-ticket_classification",
+    "sft-cancel_no_shipping_status-5-ticket_classification",
+    "sft-refund_aging-1-policy_qa",
+    "sft-two_posted-4-policy_qa",
+    "sft-two_posted-3-information_extraction",
+    "sft-two_posted-2-ticket_classification",
+    "sft-refund_aging-4-support_reply",
+    "sft-missing_after_search-3-policy_qa",
+    "sft-opened_return-3-policy_qa",
+    "sft-two_posted-4-support_reply",
+    "sft-return_awaits_inspection-5-ticket_classification",
+    "sft-return_missing_date-2-support_reply",
+    "sft-late_with_estimate-3-information_extraction",
+    "sft-opened_return-2-information_extraction",
+    "sft-late_with_estimate-3-ticket_classification",
+    "sft-two_posted-2-support_reply",
+    "sft-return_last_day-1-ticket_classification",
+    "sft-charges_unknown-5-policy_qa",
+    "sft-missing_after_search-3-ticket_classification",
+    "sft-cancel_no_shipping_status-2-policy_qa",
+    "sft-return_awaits_inspection-4-support_reply",
+    "sft-charges_unknown-3-policy_qa",
+    "sft-refund_aging-2-support_reply",
+    "sft-wrong_item_known-1-information_extraction",
+    "sft-damage_details_missing-2-ticket_classification",
+    "sft-return_missing_date-3-information_extraction",
+    "sft-return_last_day-1-policy_qa",
+    "sft-missing_first_check-1-information_extraction",
+    "sft-return_awaits_inspection-2-ticket_classification",
+    "sft-cancel_unshipped-1-policy_qa",
+    "sft-cancel_no_shipping_status-2-information_extraction",
+    "sft-missing_after_search-2-policy_qa",
+    "sft-cancel_unshipped-4-policy_qa",
+    "sft-refund_aging-5-policy_qa",
+    "sft-wrong_item_known-1-ticket_classification",
+    "sft-missing_first_check-4-ticket_classification",
+    "sft-late_without_estimate-3-ticket_classification",
+    "sft-two_posted-5-information_extraction",
+    "sft-missing_after_search-1-ticket_classification",
+    "sft-return_missing_date-5-support_reply",
+    "sft-return_missing_date-3-ticket_classification",
+    "sft-cancel_no_shipping_status-5-policy_qa",
+    "sft-return_missing_date-1-support_reply",
+    "sft-late_with_estimate-2-policy_qa",
+    "sft-late_with_estimate-3-policy_qa",
+    "sft-damage_details_missing-2-support_reply",
+    "sft-wrong_item_known-3-support_reply",
+    "sft-refund_aging-4-ticket_classification",
+    "sft-wrong_item_known-1-policy_qa",
+    "sft-damage_details_missing-1-policy_qa",
+    "sft-late_without_estimate-3-information_extraction",
+    "sft-missing_first_check-3-information_extraction",
+    "sft-damage_details_missing-3-ticket_classification",
+    "sft-late_with_estimate-5-information_extraction",
+    "sft-missing_first_check-1-support_reply",
+    "sft-two_posted-5-support_reply",
+    "sft-return_missing_date-4-support_reply",
+    "sft-return_awaits_inspection-2-support_reply",
+    "sft-return_missing_date-5-ticket_classification",
+    "sft-late_without_estimate-5-information_extraction",
+    "sft-missing_after_search-2-ticket_classification",
+    "sft-cancel_no_shipping_status-1-policy_qa",
+    "sft-late_with_estimate-2-support_reply",
+    "sft-missing_after_search-2-support_reply",
+    "sft-damage_details_missing-5-support_reply",
+    "sft-wrong_item_known-1-support_reply",
+    "sft-cancel_unshipped-2-ticket_classification",
+    "sft-missing_first_check-2-information_extraction",
+    "sft-opened_return-4-policy_qa",
+    "sft-cancel_no_shipping_status-3-information_extraction",
+    "sft-cancel_unshipped-5-policy_qa",
+    "sft-late_without_estimate-1-policy_qa",
+    "sft-refund_aging-1-ticket_classification",
+    "sft-return_last_day-3-ticket_classification",
+    "sft-two_posted-3-ticket_classification",
+    "sft-return_last_day-4-policy_qa",
+    "sft-damage_details_missing-5-policy_qa",
+    "sft-damage_details_missing-5-ticket_classification",
+    "sft-refund_aging-1-support_reply",
+    "sft-missing_after_search-4-support_reply",
+    "sft-opened_return-5-ticket_classification",
+    "sft-cancel_unshipped-4-ticket_classification",
+    "sft-cancel_unshipped-1-support_reply",
+    "sft-missing_after_search-1-support_reply",
+    "sft-return_awaits_inspection-3-information_extraction",
+    "sft-two_posted-1-ticket_classification",
+    "sft-late_without_estimate-5-policy_qa",
+    "sft-charges_unknown-4-policy_qa",
+    "sft-return_awaits_inspection-1-policy_qa",
+    "sft-damage_details_missing-2-policy_qa",
+    "sft-late_with_estimate-5-ticket_classification",
+    "sft-opened_return-1-support_reply",
+    "sft-charges_unknown-5-information_extraction",
+    "sft-missing_first_check-4-support_reply",
+    "sft-return_last_day-5-policy_qa",
+    "sft-missing_after_search-2-information_extraction",
+    "sft-cancel_unshipped-4-information_extraction",
+    "sft-missing_after_search-5-support_reply",
+    "sft-return_awaits_inspection-3-ticket_classification",
+    "sft-missing_after_search-3-support_reply",
+    "sft-opened_return-4-information_extraction",
+    "sft-refund_aging-3-policy_qa",
+    "sft-refund_aging-4-policy_qa",
+    "sft-opened_return-1-information_extraction",
+    "sft-refund_aging-4-information_extraction",
+    "sft-wrong_item_known-4-information_extraction",
+    "sft-missing_after_search-1-policy_qa",
+    "sft-late_without_estimate-5-ticket_classification",
+    "sft-cancel_no_shipping_status-4-policy_qa",
+    "sft-refund_aging-5-information_extraction",
+    "sft-return_missing_date-2-information_extraction",
+    "sft-charges_unknown-1-information_extraction",
+    "sft-opened_return-5-support_reply",
+    "sft-wrong_item_known-5-policy_qa",
+    "sft-return_missing_date-1-ticket_classification",
+    "sft-return_awaits_inspection-4-policy_qa",
+    "sft-damage_details_missing-5-information_extraction",
+    "sft-opened_return-5-policy_qa",
+    "sft-missing_after_search-3-information_extraction",
+    "sft-return_last_day-3-support_reply",
+    "sft-return_last_day-5-information_extraction",
+    "sft-damage_details_missing-1-ticket_classification",
+    "sft-cancel_unshipped-2-information_extraction",
+    "sft-missing_first_check-2-support_reply",
+    "sft-damage_details_missing-2-information_extraction",
+    "sft-missing_first_check-3-policy_qa",
+    "sft-opened_return-1-ticket_classification",
+    "sft-damage_details_missing-4-information_extraction",
+    "sft-return_awaits_inspection-1-support_reply",
+    "sft-charges_unknown-4-support_reply",
+    "sft-return_missing_date-1-policy_qa",
+    "sft-late_with_estimate-4-support_reply",
+    "sft-missing_after_search-5-ticket_classification",
+    "sft-damage_details_missing-1-support_reply",
+    "sft-opened_return-3-information_extraction",
+    "sft-damage_details_missing-4-policy_qa",
+    "sft-cancel_no_shipping_status-2-support_reply",
+    "sft-cancel_no_shipping_status-4-information_extraction",
+    "sft-missing_after_search-4-ticket_classification",
+    "sft-late_without_estimate-3-policy_qa",
+    "sft-return_awaits_inspection-5-support_reply",
+    "sft-cancel_unshipped-5-information_extraction",
+    "sft-missing_after_search-4-policy_qa",
+    "sft-cancel_no_shipping_status-3-policy_qa",
+    "sft-refund_aging-1-information_extraction",
+    "sft-return_last_day-1-support_reply",
+    "sft-missing_first_check-1-policy_qa",
+    "sft-charges_unknown-3-information_extraction",
+    "sft-late_without_estimate-4-ticket_classification",
+    "sft-wrong_item_known-4-policy_qa",
+    "sft-cancel_no_shipping_status-4-ticket_classification",
+    "sft-late_without_estimate-1-information_extraction",
+    "sft-return_last_day-4-information_extraction",
+    "sft-two_posted-5-policy_qa",
+    "sft-late_without_estimate-5-support_reply",
+    "sft-late_without_estimate-3-support_reply",
+    "sft-opened_return-2-support_reply",
+    "sft-return_last_day-4-support_reply",
+    "sft-return_last_day-5-ticket_classification",
+    "sft-wrong_item_known-5-ticket_classification",
+    "sft-opened_return-2-ticket_classification",
+    "sft-cancel_unshipped-5-support_reply",
+    "sft-opened_return-4-ticket_classification",
+    "sft-return_awaits_inspection-3-support_reply",
+    "sft-late_without_estimate-4-policy_qa",
+    "sft-late_with_estimate-2-information_extraction",
+    "sft-missing_first_check-1-ticket_classification",
+    "sft-return_last_day-4-ticket_classification",
+    "sft-opened_return-5-information_extraction",
+    "sft-late_with_estimate-3-policy_qa",
+    "sft-charges_unknown-1-support_reply",
+    "sft-opened_return-5-support_reply",
+    "sft-late_with_estimate-3-support_reply",
+    "sft-damage_details_missing-5-policy_qa",
+    "sft-late_with_estimate-1-information_extraction",
+    "sft-late_with_estimate-5-policy_qa",
+    "sft-late_with_estimate-4-ticket_classification",
+    "sft-refund_aging-1-information_extraction",
+    "sft-return_last_day-1-support_reply",
+    "sft-two_posted-4-ticket_classification",
+    "sft-missing_first_check-2-information_extraction",
+    "sft-cancel_no_shipping_status-4-support_reply",
+    "sft-return_awaits_inspection-4-support_reply",
+    "sft-refund_aging-5-ticket_classification",
+    "sft-damage_details_missing-4-information_extraction",
+    "sft-late_without_estimate-5-support_reply",
+    "sft-late_with_estimate-2-support_reply",
+    "sft-cancel_unshipped-1-support_reply",
+    "sft-refund_aging-5-policy_qa",
+    "sft-cancel_unshipped-5-support_reply",
+    "sft-two_posted-4-information_extraction",
+    "sft-cancel_no_shipping_status-2-information_extraction",
+    "sft-damage_details_missing-3-ticket_classification",
+    "sft-wrong_item_known-4-support_reply",
+    "sft-damage_details_missing-2-support_reply",
+    "sft-late_without_estimate-4-support_reply",
+    "sft-late_without_estimate-2-policy_qa",
+    "sft-missing_first_check-3-ticket_classification",
+    "sft-cancel_unshipped-4-support_reply",
+    "sft-cancel_no_shipping_status-3-support_reply",
+    "sft-missing_first_check-5-support_reply",
+    "sft-damage_details_missing-2-information_extraction",
+    "sft-return_last_day-1-information_extraction",
+    "sft-missing_first_check-2-policy_qa",
+    "sft-return_last_day-4-ticket_classification",
+    "sft-wrong_item_known-1-ticket_classification",
+    "sft-wrong_item_known-4-ticket_classification",
+    "sft-refund_aging-1-support_reply",
+    "sft-missing_after_search-3-ticket_classification",
+    "sft-return_missing_date-1-information_extraction",
+    "sft-cancel_no_shipping_status-5-support_reply",
+    "sft-refund_aging-3-ticket_classification",
+    "sft-late_without_estimate-2-support_reply",
+    "sft-refund_aging-2-policy_qa",
+    "sft-two_posted-4-policy_qa",
+    "sft-late_without_estimate-1-support_reply",
+    "sft-missing_first_check-2-support_reply",
+    "sft-cancel_no_shipping_status-2-support_reply",
+    "sft-opened_return-2-support_reply",
+    "sft-two_posted-1-support_reply",
+    "sft-return_missing_date-3-policy_qa",
+    "sft-wrong_item_known-1-information_extraction",
+    "sft-late_without_estimate-5-policy_qa",
+    "sft-opened_return-1-support_reply",
+    "sft-missing_first_check-2-ticket_classification",
+    "sft-damage_details_missing-2-ticket_classification",
+    "sft-charges_unknown-1-information_extraction",
+    "sft-cancel_unshipped-4-information_extraction",
+    "sft-missing_first_check-1-ticket_classification",
+    "sft-refund_aging-5-support_reply",
+    "sft-missing_first_check-1-policy_qa",
+    "sft-opened_return-3-policy_qa",
+    "sft-charges_unknown-4-information_extraction",
+    "sft-missing_after_search-2-information_extraction",
+    "sft-return_missing_date-5-ticket_classification",
+    "sft-wrong_item_known-5-ticket_classification",
+    "sft-wrong_item_known-5-support_reply",
+    "sft-missing_after_search-4-policy_qa",
+    "sft-refund_aging-1-policy_qa",
+    "sft-cancel_unshipped-2-information_extraction",
+    "sft-opened_return-3-ticket_classification",
+    "sft-charges_unknown-4-ticket_classification",
+    "sft-missing_first_check-4-ticket_classification",
+    "sft-return_last_day-5-ticket_classification",
+    "sft-damage_details_missing-5-support_reply",
+    "sft-charges_unknown-3-ticket_classification",
+    "sft-damage_details_missing-4-policy_qa",
+    "sft-two_posted-5-support_reply",
+    "sft-wrong_item_known-3-policy_qa",
+    "sft-cancel_unshipped-2-policy_qa",
+    "sft-wrong_item_known-2-ticket_classification",
+    "sft-damage_details_missing-1-information_extraction",
+    "sft-return_last_day-4-support_reply",
+    "sft-late_with_estimate-3-ticket_classification",
+    "sft-wrong_item_known-2-information_extraction",
+    "sft-cancel_no_shipping_status-5-information_extraction",
+    "sft-opened_return-1-policy_qa",
+    "sft-late_without_estimate-4-policy_qa",
+    "sft-return_last_day-3-ticket_classification",
+    "sft-late_without_estimate-1-information_extraction",
+    "sft-opened_return-2-policy_qa",
+    "sft-cancel_no_shipping_status-3-ticket_classification",
+    "sft-cancel_unshipped-1-information_extraction",
+    "sft-cancel_no_shipping_status-1-ticket_classification",
+    "sft-missing_after_search-5-policy_qa",
+    "sft-refund_aging-4-ticket_classification",
+    "sft-wrong_item_known-3-support_reply",
+    "sft-missing_first_check-3-policy_qa",
+    "sft-return_awaits_inspection-2-policy_qa",
+    "sft-damage_details_missing-5-information_extraction",
+    "sft-cancel_no_shipping_status-4-policy_qa",
+    "sft-missing_after_search-2-ticket_classification",
+    "sft-return_last_day-2-information_extraction",
+    "sft-missing_after_search-4-information_extraction",
+    "sft-return_missing_date-2-ticket_classification",
+    "sft-return_awaits_inspection-4-information_extraction",
+    "sft-late_with_estimate-5-ticket_classification",
+    "sft-cancel_unshipped-4-policy_qa",
+    "sft-return_awaits_inspection-2-information_extraction",
+    "sft-charges_unknown-4-support_reply",
+    "sft-late_without_estimate-5-ticket_classification",
+    "sft-missing_after_search-5-information_extraction",
+    "sft-late_without_estimate-1-ticket_classification",
+    "sft-charges_unknown-3-information_extraction",
+    "sft-opened_return-2-ticket_classification",
+    "sft-opened_return-4-support_reply",
+    "sft-charges_unknown-2-policy_qa",
+    "sft-wrong_item_known-1-support_reply",
+    "sft-cancel_no_shipping_status-2-policy_qa",
+    "sft-late_with_estimate-1-support_reply",
+    "sft-return_awaits_inspection-4-policy_qa",
+    "sft-return_missing_date-1-policy_qa",
+    "sft-damage_details_missing-4-support_reply",
+    "sft-late_with_estimate-2-ticket_classification",
+    "sft-charges_unknown-5-support_reply",
+    "sft-return_last_day-4-policy_qa",
+    "sft-return_last_day-2-support_reply",
+    "sft-late_with_estimate-4-policy_qa",
+    "sft-charges_unknown-3-support_reply",
+    "sft-damage_details_missing-1-policy_qa",
+    "sft-cancel_unshipped-3-ticket_classification",
+    "sft-two_posted-2-information_extraction",
+    "sft-return_awaits_inspection-3-support_reply",
+    "sft-refund_aging-2-ticket_classification",
+    "sft-late_without_estimate-1-policy_qa",
+    "sft-opened_return-3-information_extraction",
+    "sft-missing_first_check-4-support_reply",
+    "sft-opened_return-5-information_extraction",
+    "sft-opened_return-5-policy_qa",
+    "sft-missing_after_search-3-support_reply",
+    "sft-two_posted-2-support_reply",
+    "sft-late_without_estimate-5-information_extraction",
+    "sft-two_posted-4-support_reply",
+    "sft-opened_return-5-ticket_classification",
+    "sft-cancel_no_shipping_status-4-ticket_classification",
+    "sft-missing_after_search-5-support_reply",
+    "sft-cancel_no_shipping_status-5-ticket_classification",
+    "sft-charges_unknown-1-ticket_classification",
+    "sft-two_posted-1-ticket_classification",
+    "sft-return_awaits_inspection-3-ticket_classification",
+    "sft-missing_after_search-2-policy_qa",
+    "sft-two_posted-5-ticket_classification",
+    "sft-damage_details_missing-5-ticket_classification",
+    "sft-missing_first_check-5-information_extraction",
+    "sft-return_last_day-2-policy_qa",
+    "sft-late_without_estimate-2-information_extraction",
+    "sft-opened_return-2-information_extraction",
+    "sft-damage_details_missing-4-ticket_classification",
+    "sft-return_awaits_inspection-1-ticket_classification",
+    "sft-wrong_item_known-5-information_extraction",
+    "sft-missing_first_check-5-policy_qa",
+    "sft-cancel_unshipped-3-policy_qa",
+    "sft-damage_details_missing-2-policy_qa",
+    "sft-refund_aging-3-policy_qa",
+    "sft-charges_unknown-2-ticket_classification",
+    "sft-return_awaits_inspection-1-support_reply",
+    "sft-two_posted-3-ticket_classification",
+    "sft-refund_aging-3-support_reply",
+    "sft-missing_after_search-4-ticket_classification",
+    "sft-refund_aging-4-information_extraction",
+    "sft-return_awaits_inspection-5-policy_qa",
+    "sft-return_last_day-3-policy_qa",
+    "sft-return_missing_date-4-ticket_classification",
+    "sft-late_without_estimate-3-policy_qa",
+    "sft-two_posted-5-policy_qa",
+    "sft-damage_details_missing-3-support_reply",
+    "sft-missing_first_check-3-information_extraction",
+    "sft-two_posted-1-policy_qa",
+    "sft-return_last_day-3-information_extraction",
+    "sft-charges_unknown-5-information_extraction",
+    "sft-return_missing_date-5-policy_qa",
+    "sft-missing_after_search-5-ticket_classification",
+    "sft-return_last_day-5-support_reply",
+    "sft-return_missing_date-3-ticket_classification",
+    "sft-charges_unknown-3-policy_qa",
+    "sft-missing_first_check-1-support_reply",
+    "sft-late_without_estimate-3-information_extraction",
+    "sft-charges_unknown-5-ticket_classification",
+    "sft-wrong_item_known-5-policy_qa",
+    "sft-late_without_estimate-4-information_extraction",
+    "sft-damage_details_missing-3-information_extraction",
+    "sft-cancel_unshipped-4-ticket_classification",
+    "sft-wrong_item_known-2-support_reply",
+    "sft-missing_after_search-1-support_reply",
+    "sft-cancel_no_shipping_status-5-policy_qa",
+    "sft-refund_aging-2-information_extraction",
+    "sft-return_last_day-1-ticket_classification",
+    "sft-return_last_day-3-support_reply",
+    "sft-return_awaits_inspection-3-policy_qa",
+    "sft-late_without_estimate-3-ticket_classification",
+    "sft-wrong_item_known-3-ticket_classification",
+    "sft-return_missing_date-1-support_reply",
+    "sft-return_last_day-4-information_extraction",
+    "sft-return_awaits_inspection-2-ticket_classification",
+    "sft-late_with_estimate-2-information_extraction",
+    "sft-two_posted-3-support_reply",
+    "sft-charges_unknown-1-policy_qa",
+    "sft-missing_after_search-1-policy_qa",
+    "sft-missing_after_search-4-support_reply",
+    "sft-opened_return-4-ticket_classification",
+    "sft-refund_aging-2-support_reply",
+    "sft-damage_details_missing-1-support_reply",
+    "sft-opened_return-4-information_extraction",
+    "sft-missing_first_check-4-policy_qa",
+    "sft-two_posted-1-information_extraction",
+    "sft-return_awaits_inspection-3-information_extraction",
+    "sft-return_missing_date-5-support_reply",
+    "sft-charges_unknown-2-support_reply",
+    "sft-damage_details_missing-3-policy_qa",
+    "sft-return_missing_date-2-support_reply",
+    "sft-cancel_no_shipping_status-1-support_reply",
+    "sft-two_posted-3-policy_qa",
+    "sft-cancel_unshipped-5-policy_qa",
+    "sft-return_missing_date-2-policy_qa",
+    "sft-missing_after_search-3-information_extraction",
+    "sft-return_awaits_inspection-5-ticket_classification",
+    "sft-missing_first_check-1-information_extraction",
+    "sft-wrong_item_known-3-information_extraction",
+    "sft-missing_after_search-3-policy_qa",
+    "sft-return_last_day-1-policy_qa",
+    "sft-cancel_unshipped-2-ticket_classification",
+    "sft-missing_after_search-2-support_reply",
+    "sft-cancel_unshipped-5-ticket_classification",
+    "sft-missing_first_check-5-ticket_classification",
+    "sft-return_awaits_inspection-5-information_extraction",
+    "sft-damage_details_missing-1-ticket_classification",
+    "sft-late_with_estimate-5-support_reply",
+    "sft-wrong_item_known-4-information_extraction",
+    "sft-late_without_estimate-4-ticket_classification",
+    "sft-opened_return-1-ticket_classification",
+    "sft-return_awaits_inspection-4-ticket_classification",
+    "sft-refund_aging-4-policy_qa",
+    "sft-return_awaits_inspection-1-policy_qa",
+    "sft-two_posted-2-policy_qa",
+    "sft-return_last_day-5-information_extraction",
+    "sft-charges_unknown-2-information_extraction",
+    "sft-refund_aging-3-information_extraction",
+    "sft-charges_unknown-5-policy_qa",
+    "sft-return_missing_date-4-information_extraction",
+    "sft-cancel_unshipped-1-policy_qa",
+    "sft-late_with_estimate-3-information_extraction",
+    "sft-opened_return-4-policy_qa",
+    "sft-late_with_estimate-5-information_extraction",
+    "sft-return_last_day-5-policy_qa",
+    "sft-opened_return-3-support_reply",
+    "sft-cancel_no_shipping_status-1-policy_qa",
+    "sft-return_last_day-2-ticket_classification",
+    "sft-return_missing_date-5-information_extraction",
+    "sft-cancel_unshipped-3-information_extraction",
+    "sft-charges_unknown-4-policy_qa",
+    "sft-missing_first_check-4-information_extraction",
+    "sft-return_awaits_inspection-2-support_reply",
+    "sft-wrong_item_known-1-policy_qa",
+    "sft-late_with_estimate-4-support_reply",
+    "sft-late_with_estimate-1-policy_qa",
+    "sft-cancel_no_shipping_status-3-policy_qa",
+    "sft-late_without_estimate-2-ticket_classification",
+    "sft-late_with_estimate-4-information_extraction",
+    "sft-missing_after_search-1-information_extraction",
+    "sft-cancel_unshipped-2-support_reply",
+    "sft-wrong_item_known-4-policy_qa",
+    "sft-cancel_no_shipping_status-1-information_extraction",
+    "sft-return_missing_date-1-ticket_classification",
+    "sft-late_with_estimate-2-policy_qa",
+    "sft-return_awaits_inspection-1-information_extraction",
+    "sft-wrong_item_known-2-policy_qa",
+    "sft-late_with_estimate-1-ticket_classification",
+    "sft-return_missing_date-4-policy_qa",
+    "sft-return_missing_date-4-support_reply",
+    "sft-refund_aging-4-support_reply",
+    "sft-opened_return-1-information_extraction",
+    "sft-cancel_unshipped-1-ticket_classification",
+    "sft-cancel_no_shipping_status-3-information_extraction",
+    "sft-refund_aging-1-ticket_classification",
+    "sft-cancel_unshipped-3-support_reply",
+    "sft-two_posted-5-information_extraction",
+    "sft-two_posted-2-ticket_classification",
+    "sft-return_missing_date-2-information_extraction",
+    "sft-cancel_no_shipping_status-4-information_extraction",
+    "sft-missing_after_search-1-ticket_classification",
+    "sft-return_missing_date-3-support_reply",
+    "sft-cancel_unshipped-5-information_extraction",
+    "sft-return_missing_date-3-information_extraction",
+    "sft-late_without_estimate-3-support_reply",
+    "sft-missing_first_check-3-support_reply",
+    "sft-refund_aging-5-information_extraction",
+    "sft-return_awaits_inspection-5-support_reply",
+    "sft-two_posted-3-information_extraction",
+    "sft-cancel_no_shipping_status-2-ticket_classification"
+  ],
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "compute_dtype": "torch.bfloat16",
+  "base_load_seconds": 11.083569800000987,
+  "base_load_memory": {
+    "peak_allocated_gib": 2.530750274658203,
+    "peak_reserved_gib": 2.533203125
+  },
+  "examples": [
+    {
+      "id": "sft-return_last_day-1-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_last_day-1-information_extraction",
+      "sequence_tokens": 313,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-return_last_day-1-policy_qa",
+      "sequence_tokens": 203,
+      "answer_tokens_including_eos": 34
+    },
+    {
+      "id": "sft-return_last_day-1-support_reply",
+      "sequence_tokens": 237,
+      "answer_tokens_including_eos": 63
+    },
+    {
+      "id": "sft-return_last_day-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_last_day-2-information_extraction",
+      "sequence_tokens": 341,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_last_day-2-policy_qa",
+      "sequence_tokens": 212,
+      "answer_tokens_including_eos": 36
+    },
+    {
+      "id": "sft-return_last_day-2-support_reply",
+      "sequence_tokens": 235,
+      "answer_tokens_including_eos": 54
+    },
+    {
+      "id": "sft-return_last_day-3-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_last_day-3-information_extraction",
+      "sequence_tokens": 327,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-return_last_day-3-policy_qa",
+      "sequence_tokens": 206,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-return_last_day-3-support_reply",
+      "sequence_tokens": 232,
+      "answer_tokens_including_eos": 53
+    },
+    {
+      "id": "sft-return_last_day-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_last_day-4-information_extraction",
+      "sequence_tokens": 338,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_last_day-4-policy_qa",
+      "sequence_tokens": 213,
+      "answer_tokens_including_eos": 39
+    },
+    {
+      "id": "sft-return_last_day-4-support_reply",
+      "sequence_tokens": 231,
+      "answer_tokens_including_eos": 52
+    },
+    {
+      "id": "sft-return_last_day-5-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_last_day-5-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_last_day-5-policy_qa",
+      "sequence_tokens": 209,
+      "answer_tokens_including_eos": 33
+    },
+    {
+      "id": "sft-return_last_day-5-support_reply",
+      "sequence_tokens": 228,
+      "answer_tokens_including_eos": 47
+    },
+    {
+      "id": "sft-return_missing_date-1-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-return_missing_date-1-policy_qa",
+      "sequence_tokens": 176,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-return_missing_date-1-support_reply",
+      "sequence_tokens": 206,
+      "answer_tokens_including_eos": 48
+    },
+    {
+      "id": "sft-return_missing_date-2-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-2-information_extraction",
+      "sequence_tokens": 335,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_missing_date-2-policy_qa",
+      "sequence_tokens": 190,
+      "answer_tokens_including_eos": 31
+    },
+    {
+      "id": "sft-return_missing_date-2-support_reply",
+      "sequence_tokens": 243,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-return_missing_date-3-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-3-information_extraction",
+      "sequence_tokens": 326,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_missing_date-3-policy_qa",
+      "sequence_tokens": 182,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-return_missing_date-3-support_reply",
+      "sequence_tokens": 181,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_missing_date-4-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-4-information_extraction",
+      "sequence_tokens": 327,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-return_missing_date-4-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-return_missing_date-4-support_reply",
+      "sequence_tokens": 245,
+      "answer_tokens_including_eos": 81
+    },
+    {
+      "id": "sft-return_missing_date-5-ticket_classification",
+      "sequence_tokens": 255,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_missing_date-5-information_extraction",
+      "sequence_tokens": 330,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_missing_date-5-policy_qa",
+      "sequence_tokens": 185,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-return_missing_date-5-support_reply",
+      "sequence_tokens": 261,
+      "answer_tokens_including_eos": 94
+    },
+    {
+      "id": "sft-opened_return-1-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-opened_return-1-policy_qa",
+      "sequence_tokens": 192,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-opened_return-1-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 85
+    },
+    {
+      "id": "sft-opened_return-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-2-information_extraction",
+      "sequence_tokens": 342,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-opened_return-2-policy_qa",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 36
+    },
+    {
+      "id": "sft-opened_return-2-support_reply",
+      "sequence_tokens": 276,
+      "answer_tokens_including_eos": 96
+    },
+    {
+      "id": "sft-opened_return-3-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-3-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-opened_return-3-policy_qa",
+      "sequence_tokens": 210,
+      "answer_tokens_including_eos": 37
+    },
+    {
+      "id": "sft-opened_return-3-support_reply",
+      "sequence_tokens": 279,
+      "answer_tokens_including_eos": 101
+    },
+    {
+      "id": "sft-opened_return-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-opened_return-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-opened_return-4-policy_qa",
+      "sequence_tokens": 201,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-opened_return-4-support_reply",
+      "sequence_tokens": 267,
+      "answer_tokens_including_eos": 89
+    },
+    {
+      "id": "sft-opened_return-5-ticket_classification",
+      "sequence_tokens": 243,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-opened_return-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-opened_return-5-policy_qa",
+      "sequence_tokens": 208,
+      "answer_tokens_including_eos": 34
+    },
+    {
+      "id": "sft-opened_return-5-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-policy_qa",
+      "sequence_tokens": 190,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_awaits_inspection-1-support_reply",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 76
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-policy_qa",
+      "sequence_tokens": 197,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_awaits_inspection-2-support_reply",
+      "sequence_tokens": 210,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-policy_qa",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-return_awaits_inspection-3-support_reply",
+      "sequence_tokens": 273,
+      "answer_tokens_including_eos": 90
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-policy_qa",
+      "sequence_tokens": 197,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_awaits_inspection-4-support_reply",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-return_awaits_inspection-5-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-return_awaits_inspection-5-information_extraction",
+      "sequence_tokens": 323,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-return_awaits_inspection-5-policy_qa",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-return_awaits_inspection-5-support_reply",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-refund_aging-1-ticket_classification",
+      "sequence_tokens": 248,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-1-information_extraction",
+      "sequence_tokens": 307,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-refund_aging-1-policy_qa",
+      "sequence_tokens": 213,
+      "answer_tokens_including_eos": 31
+    },
+    {
+      "id": "sft-refund_aging-1-support_reply",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 72
+    },
+    {
+      "id": "sft-refund_aging-2-ticket_classification",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-2-information_extraction",
+      "sequence_tokens": 337,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-refund_aging-2-policy_qa",
+      "sequence_tokens": 231,
+      "answer_tokens_including_eos": 41
+    },
+    {
+      "id": "sft-refund_aging-2-support_reply",
+      "sequence_tokens": 289,
+      "answer_tokens_including_eos": 94
+    },
+    {
+      "id": "sft-refund_aging-3-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-3-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-refund_aging-3-policy_qa",
+      "sequence_tokens": 217,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-refund_aging-3-support_reply",
+      "sequence_tokens": 263,
+      "answer_tokens_including_eos": 70
+    },
+    {
+      "id": "sft-refund_aging-4-ticket_classification",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-4-information_extraction",
+      "sequence_tokens": 338,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-refund_aging-4-policy_qa",
+      "sequence_tokens": 221,
+      "answer_tokens_including_eos": 31
+    },
+    {
+      "id": "sft-refund_aging-4-support_reply",
+      "sequence_tokens": 295,
+      "answer_tokens_including_eos": 100
+    },
+    {
+      "id": "sft-refund_aging-5-ticket_classification",
+      "sequence_tokens": 257,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-refund_aging-5-information_extraction",
+      "sequence_tokens": 337,
+      "answer_tokens_including_eos": 33
+    },
+    {
+      "id": "sft-refund_aging-5-policy_qa",
+      "sequence_tokens": 228,
+      "answer_tokens_including_eos": 37
+    },
+    {
+      "id": "sft-refund_aging-5-support_reply",
+      "sequence_tokens": 279,
+      "answer_tokens_including_eos": 83
+    },
+    {
+      "id": "sft-late_without_estimate-1-ticket_classification",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-1-information_extraction",
+      "sequence_tokens": 307,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-late_without_estimate-1-policy_qa",
+      "sequence_tokens": 172,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-late_without_estimate-1-support_reply",
+      "sequence_tokens": 257,
+      "answer_tokens_including_eos": 100
+    },
+    {
+      "id": "sft-late_without_estimate-2-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-2-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-2-policy_qa",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-late_without_estimate-2-support_reply",
+      "sequence_tokens": 230,
+      "answer_tokens_including_eos": 67
+    },
+    {
+      "id": "sft-late_without_estimate-3-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-3-information_extraction",
+      "sequence_tokens": 326,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-3-policy_qa",
+      "sequence_tokens": 177,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-late_without_estimate-3-support_reply",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 89
+    },
+    {
+      "id": "sft-late_without_estimate-4-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-4-information_extraction",
+      "sequence_tokens": 332,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-4-policy_qa",
+      "sequence_tokens": 177,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-late_without_estimate-4-support_reply",
+      "sequence_tokens": 269,
+      "answer_tokens_including_eos": 107
+    },
+    {
+      "id": "sft-late_without_estimate-5-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_without_estimate-5-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_without_estimate-5-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 15
+    },
+    {
+      "id": "sft-late_without_estimate-5-support_reply",
+      "sequence_tokens": 263,
+      "answer_tokens_including_eos": 99
+    },
+    {
+      "id": "sft-late_with_estimate-1-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-1-information_extraction",
+      "sequence_tokens": 306,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-late_with_estimate-1-policy_qa",
+      "sequence_tokens": 165,
+      "answer_tokens_including_eos": 11
+    },
+    {
+      "id": "sft-late_with_estimate-1-support_reply",
+      "sequence_tokens": 242,
+      "answer_tokens_including_eos": 84
+    },
+    {
+      "id": "sft-late_with_estimate-2-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-2-information_extraction",
+      "sequence_tokens": 332,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_with_estimate-2-policy_qa",
+      "sequence_tokens": 171,
+      "answer_tokens_including_eos": 11
+    },
+    {
+      "id": "sft-late_with_estimate-2-support_reply",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 94
+    },
+    {
+      "id": "sft-late_with_estimate-3-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-3-information_extraction",
+      "sequence_tokens": 325,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-late_with_estimate-3-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-late_with_estimate-3-support_reply",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 88
+    },
+    {
+      "id": "sft-late_with_estimate-4-ticket_classification",
+      "sequence_tokens": 252,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-4-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-late_with_estimate-4-policy_qa",
+      "sequence_tokens": 195,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-late_with_estimate-4-support_reply",
+      "sequence_tokens": 231,
+      "answer_tokens_including_eos": 67
+    },
+    {
+      "id": "sft-late_with_estimate-5-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-late_with_estimate-5-information_extraction",
+      "sequence_tokens": 332,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-late_with_estimate-5-policy_qa",
+      "sequence_tokens": 191,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-late_with_estimate-5-support_reply",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 82
+    },
+    {
+      "id": "sft-missing_first_check-1-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-1-information_extraction",
+      "sequence_tokens": 315,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-missing_first_check-1-policy_qa",
+      "sequence_tokens": 174,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-1-support_reply",
+      "sequence_tokens": 205,
+      "answer_tokens_including_eos": 38
+    },
+    {
+      "id": "sft-missing_first_check-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-2-information_extraction",
+      "sequence_tokens": 341,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-missing_first_check-2-policy_qa",
+      "sequence_tokens": 180,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-2-support_reply",
+      "sequence_tokens": 270,
+      "answer_tokens_including_eos": 97
+    },
+    {
+      "id": "sft-missing_first_check-3-ticket_classification",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-3-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-missing_first_check-3-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-3-support_reply",
+      "sequence_tokens": 271,
+      "answer_tokens_including_eos": 99
+    },
+    {
+      "id": "sft-missing_first_check-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-4-information_extraction",
+      "sequence_tokens": 338,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_first_check-4-policy_qa",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-4-support_reply",
+      "sequence_tokens": 271,
+      "answer_tokens_including_eos": 100
+    },
+    {
+      "id": "sft-missing_first_check-5-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_first_check-5-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_first_check-5-policy_qa",
+      "sequence_tokens": 180,
+      "answer_tokens_including_eos": 10
+    },
+    {
+      "id": "sft-missing_first_check-5-support_reply",
+      "sequence_tokens": 209,
+      "answer_tokens_including_eos": 36
+    },
+    {
+      "id": "sft-missing_after_search-1-ticket_classification",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-1-information_extraction",
+      "sequence_tokens": 318,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-missing_after_search-1-policy_qa",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-missing_after_search-1-support_reply",
+      "sequence_tokens": 232,
+      "answer_tokens_including_eos": 63
+    },
+    {
+      "id": "sft-missing_after_search-2-ticket_classification",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-2-information_extraction",
+      "sequence_tokens": 343,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_after_search-2-policy_qa",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-missing_after_search-2-support_reply",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 71
+    },
+    {
+      "id": "sft-missing_after_search-3-ticket_classification",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-3-information_extraction",
+      "sequence_tokens": 341,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-missing_after_search-3-policy_qa",
+      "sequence_tokens": 185,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-missing_after_search-3-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 80
+    },
+    {
+      "id": "sft-missing_after_search-4-ticket_classification",
+      "sequence_tokens": 265,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-4-information_extraction",
+      "sequence_tokens": 342,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-missing_after_search-4-policy_qa",
+      "sequence_tokens": 196,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-missing_after_search-4-support_reply",
+      "sequence_tokens": 268,
+      "answer_tokens_including_eos": 93
+    },
+    {
+      "id": "sft-missing_after_search-5-ticket_classification",
+      "sequence_tokens": 267,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-missing_after_search-5-information_extraction",
+      "sequence_tokens": 346,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-missing_after_search-5-policy_qa",
+      "sequence_tokens": 186,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-missing_after_search-5-support_reply",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 74
+    },
+    {
+      "id": "sft-damage_details_missing-1-ticket_classification",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-damage_details_missing-1-information_extraction",
+      "sequence_tokens": 307,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-damage_details_missing-1-policy_qa",
+      "sequence_tokens": 157,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-damage_details_missing-1-support_reply",
+      "sequence_tokens": 204,
+      "answer_tokens_including_eos": 64
+    },
+    {
+      "id": "sft-damage_details_missing-2-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-damage_details_missing-2-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-damage_details_missing-2-policy_qa",
+      "sequence_tokens": 171,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-damage_details_missing-2-support_reply",
+      "sequence_tokens": 210,
+      "answer_tokens_including_eos": 64
+    },
+    {
+      "id": "sft-damage_details_missing-3-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-damage_details_missing-3-information_extraction",
+      "sequence_tokens": 330,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-damage_details_missing-3-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 24
+    },
+    {
+      "id": "sft-damage_details_missing-3-support_reply",
+      "sequence_tokens": 214,
+      "answer_tokens_including_eos": 67
+    },
+    {
+      "id": "sft-damage_details_missing-4-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-damage_details_missing-4-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-damage_details_missing-4-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 37
+    },
+    {
+      "id": "sft-damage_details_missing-4-support_reply",
+      "sequence_tokens": 255,
+      "answer_tokens_including_eos": 109
+    },
+    {
+      "id": "sft-damage_details_missing-5-ticket_classification",
+      "sequence_tokens": 255,
+      "answer_tokens_including_eos": 4
+    },
+    {
+      "id": "sft-damage_details_missing-5-information_extraction",
+      "sequence_tokens": 330,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-damage_details_missing-5-policy_qa",
+      "sequence_tokens": 168,
+      "answer_tokens_including_eos": 24
+    },
+    {
+      "id": "sft-damage_details_missing-5-support_reply",
+      "sequence_tokens": 224,
+      "answer_tokens_including_eos": 76
+    },
+    {
+      "id": "sft-wrong_item_known-1-ticket_classification",
+      "sequence_tokens": 244,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-1-information_extraction",
+      "sequence_tokens": 303,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-wrong_item_known-1-policy_qa",
+      "sequence_tokens": 156,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-wrong_item_known-1-support_reply",
+      "sequence_tokens": 270,
+      "answer_tokens_including_eos": 121
+    },
+    {
+      "id": "sft-wrong_item_known-2-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-2-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-wrong_item_known-2-policy_qa",
+      "sequence_tokens": 163,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-wrong_item_known-2-support_reply",
+      "sequence_tokens": 191,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-wrong_item_known-3-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-3-information_extraction",
+      "sequence_tokens": 319,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-wrong_item_known-3-policy_qa",
+      "sequence_tokens": 162,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-wrong_item_known-3-support_reply",
+      "sequence_tokens": 190,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-wrong_item_known-4-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-4-information_extraction",
+      "sequence_tokens": 330,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-wrong_item_known-4-policy_qa",
+      "sequence_tokens": 162,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-wrong_item_known-4-support_reply",
+      "sequence_tokens": 190,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-wrong_item_known-5-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-wrong_item_known-5-information_extraction",
+      "sequence_tokens": 323,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-wrong_item_known-5-policy_qa",
+      "sequence_tokens": 165,
+      "answer_tokens_including_eos": 12
+    },
+    {
+      "id": "sft-wrong_item_known-5-support_reply",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 101
+    },
+    {
+      "id": "sft-charges_unknown-1-ticket_classification",
+      "sequence_tokens": 247,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-1-information_extraction",
+      "sequence_tokens": 306,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-charges_unknown-1-policy_qa",
+      "sequence_tokens": 156,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-charges_unknown-1-support_reply",
+      "sequence_tokens": 235,
+      "answer_tokens_including_eos": 96
+    },
+    {
+      "id": "sft-charges_unknown-2-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-2-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-charges_unknown-2-policy_qa",
+      "sequence_tokens": 163,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-charges_unknown-2-support_reply",
+      "sequence_tokens": 266,
+      "answer_tokens_including_eos": 120
+    },
+    {
+      "id": "sft-charges_unknown-3-ticket_classification",
+      "sequence_tokens": 254,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-3-information_extraction",
+      "sequence_tokens": 329,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-charges_unknown-3-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-charges_unknown-3-support_reply",
+      "sequence_tokens": 229,
+      "answer_tokens_including_eos": 83
+    },
+    {
+      "id": "sft-charges_unknown-4-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-4-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-charges_unknown-4-policy_qa",
+      "sequence_tokens": 166,
+      "answer_tokens_including_eos": 25
+    },
+    {
+      "id": "sft-charges_unknown-4-support_reply",
+      "sequence_tokens": 172,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-charges_unknown-5-ticket_classification",
+      "sequence_tokens": 245,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-charges_unknown-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-charges_unknown-5-policy_qa",
+      "sequence_tokens": 168,
+      "answer_tokens_including_eos": 23
+    },
+    {
+      "id": "sft-charges_unknown-5-support_reply",
+      "sequence_tokens": 226,
+      "answer_tokens_including_eos": 77
+    },
+    {
+      "id": "sft-two_posted-1-ticket_classification",
+      "sequence_tokens": 243,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-1-information_extraction",
+      "sequence_tokens": 303,
+      "answer_tokens_including_eos": 22
+    },
+    {
+      "id": "sft-two_posted-1-policy_qa",
+      "sequence_tokens": 162,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-two_posted-1-support_reply",
+      "sequence_tokens": 181,
+      "answer_tokens_including_eos": 34
+    },
+    {
+      "id": "sft-two_posted-2-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-2-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-two_posted-2-policy_qa",
+      "sequence_tokens": 169,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-two_posted-2-support_reply",
+      "sequence_tokens": 211,
+      "answer_tokens_including_eos": 57
+    },
+    {
+      "id": "sft-two_posted-3-ticket_classification",
+      "sequence_tokens": 248,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-3-information_extraction",
+      "sequence_tokens": 322,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-two_posted-3-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-two_posted-3-support_reply",
+      "sequence_tokens": 192,
+      "answer_tokens_including_eos": 40
+    },
+    {
+      "id": "sft-two_posted-4-ticket_classification",
+      "sequence_tokens": 248,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-4-information_extraction",
+      "sequence_tokens": 328,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-two_posted-4-policy_qa",
+      "sequence_tokens": 167,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-two_posted-4-support_reply",
+      "sequence_tokens": 213,
+      "answer_tokens_including_eos": 61
+    },
+    {
+      "id": "sft-two_posted-5-ticket_classification",
+      "sequence_tokens": 250,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-two_posted-5-information_extraction",
+      "sequence_tokens": 324,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-two_posted-5-policy_qa",
+      "sequence_tokens": 169,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-two_posted-5-support_reply",
+      "sequence_tokens": 217,
+      "answer_tokens_including_eos": 63
+    },
+    {
+      "id": "sft-cancel_unshipped-1-ticket_classification",
+      "sequence_tokens": 245,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-1-information_extraction",
+      "sequence_tokens": 304,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-cancel_unshipped-1-policy_qa",
+      "sequence_tokens": 188,
+      "answer_tokens_including_eos": 30
+    },
+    {
+      "id": "sft-cancel_unshipped-1-support_reply",
+      "sequence_tokens": 192,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_unshipped-2-ticket_classification",
+      "sequence_tokens": 253,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-2-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_unshipped-2-policy_qa",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-cancel_unshipped-2-support_reply",
+      "sequence_tokens": 201,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-cancel_unshipped-3-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-3-information_extraction",
+      "sequence_tokens": 325,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-cancel_unshipped-3-policy_qa",
+      "sequence_tokens": 199,
+      "answer_tokens_including_eos": 35
+    },
+    {
+      "id": "sft-cancel_unshipped-3-support_reply",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_unshipped-4-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-4-information_extraction",
+      "sequence_tokens": 331,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-cancel_unshipped-4-policy_qa",
+      "sequence_tokens": 184,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-cancel_unshipped-4-support_reply",
+      "sequence_tokens": 198,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_unshipped-5-ticket_classification",
+      "sequence_tokens": 246,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_unshipped-5-information_extraction",
+      "sequence_tokens": 334,
+      "answer_tokens_including_eos": 33
+    },
+    {
+      "id": "sft-cancel_unshipped-5-policy_qa",
+      "sequence_tokens": 184,
+      "answer_tokens_including_eos": 17
+    },
+    {
+      "id": "sft-cancel_unshipped-5-support_reply",
+      "sequence_tokens": 202,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-ticket_classification",
+      "sequence_tokens": 251,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-information_extraction",
+      "sequence_tokens": 310,
+      "answer_tokens_including_eos": 21
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-policy_qa",
+      "sequence_tokens": 154,
+      "answer_tokens_including_eos": 9
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-1-support_reply",
+      "sequence_tokens": 237,
+      "answer_tokens_including_eos": 85
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-2-ticket_classification",
+      "sequence_tokens": 260,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-2-information_extraction",
+      "sequence_tokens": 342,
+      "answer_tokens_including_eos": 29
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-2-policy_qa",
+      "sequence_tokens": 186,
+      "answer_tokens_including_eos": 32
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-2-support_reply",
+      "sequence_tokens": 181,
+      "answer_tokens_including_eos": 20
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-policy_qa",
+      "sequence_tokens": 176,
+      "answer_tokens_including_eos": 24
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-3-support_reply",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 19
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-ticket_classification",
+      "sequence_tokens": 258,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-information_extraction",
+      "sequence_tokens": 339,
+      "answer_tokens_including_eos": 28
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-policy_qa",
+      "sequence_tokens": 161,
+      "answer_tokens_including_eos": 9
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-4-support_reply",
+      "sequence_tokens": 256,
+      "answer_tokens_including_eos": 97
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-ticket_classification",
+      "sequence_tokens": 259,
+      "answer_tokens_including_eos": 3
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-information_extraction",
+      "sequence_tokens": 333,
+      "answer_tokens_including_eos": 27
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-policy_qa",
+      "sequence_tokens": 179,
+      "answer_tokens_including_eos": 26
+    },
+    {
+      "id": "sft-cancel_no_shipping_status-5-support_reply",
+      "sequence_tokens": 178,
+      "answer_tokens_including_eos": 18
+    }
+  ],
+  "trainable_parameters": 16515072,
+  "total_parameters": 4038983168,
+  "validation": {
+    "before": {
+      "loss": 2.879895440075902,
+      "seconds": 14.920415600005072,
+      "examples": 64,
+      "answer_tokens_including_eos": 1796
+    },
+    "after": {
+      "loss": 0.7406282784012707,
+      "seconds": 15.377978799995617,
+      "examples": 64,
+      "answer_tokens_including_eos": 1796
+    }
+  },
+  "training_memory": {
+    "peak_allocated_gib": 4.916718482971191,
+    "peak_reserved_gib": 5.181640625
+  },
+  "training_seconds": 449.43494749997626,
+  "median_update_seconds": 5.877229149999039,
+  "adapter_weights_changed": true,
+  "reload": {
+    "adapter_weights_match": true,
+    "reply": "return_request",
+    "peak_allocated_gib": 2.666877269744873,
+    "peak_reserved_gib": 2.73828125
+  },
+  "finished_at": "2026-12-27T17:48:13.743005+00:00",
+  "elapsed_seconds": 506.129927
+}
