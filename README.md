@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. All 
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. The full E2 run is complete. The next step is to compare E2 with E0 on the same development cases. [E2 training results](results.md#stage-24--full-e2-qlora-run)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 training and the development comparison with E0 are complete. The next step is to validate the DPO pairs and frozen E2 reference for the Stage 3 pilot. [E2 training results](results.md#stage-24--full-e2-qlora-run) · [Development findings](results.md#stage-26--what-changed-in-the-replies)
 
 ## 1. Research objectives
 
@@ -57,7 +57,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
 4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
 5. Save and reload adapters, record validation loss, and compare E2 against E0 on the same 75 development questions using the shared evaluator. [E0 vs. E2 comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
-6. Analyze task improvement, teacher imitation versus verified correctness, JSON validity, mistakes, and general-capability regressions.
+6. Review the paired replies for task improvements, general regressions, and remaining mistakes. [Case-level findings](results.md#stage-26--what-changed-in-the-replies)
 
 **Completion gate:** E2 has comparable development results against E0, validation results, and resource measurements. Its adapter reloads successfully.
 
@@ -66,7 +66,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 1. Validate DPO preferences and frozen reference behavior.
 2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference.
 3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5.
-4. Compare all five trained checkpoints with E0 on the same development cases. Use validation results to check training progress.
+4. Compare all five trained checkpoints with E0 on the same development cases, prompts, and scoring rules. Use validation results to check training progress. [Stage 3 selection scorecard](results.md#before-and-after-development-comparison)
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
 6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student on the laptop and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
 

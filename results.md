@@ -258,23 +258,32 @@ Qwen3-4B-Instruct-2507 is the selected student. The full E2 run and its developm
 | Questions per adapter update | 8 | 8 |
 | Adapter updates | 20 | 75 |
 
-### Before-and-after development comparison
-
-| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
-| GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
-| E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
-| E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
-| E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
-| E4 variant — E2 followed by DPO, beta 0.5 | ? | ? | ? | ? | ? | ? |
-
-Question marks indicate pending scores. Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter. Within each settings comparison, hold the other training settings constant. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+### Stage 2.5 — E0 versus E2 development comparison
 
 Stage 2.5 ran the same 75 development questions for E0 and E2 on the RTX 5050 laptop. Both used the same 4-bit Qwen3 revision, prompts, generation settings, and scoring rules. Both completed all 24 Terra reviews. Use the frozen final sets after locking the checkpoint and evaluation setup. [Saved comparison](results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.md) · [Comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
 
-E2 improved from **27/38 to 37/38** on Sahara's automatic checks. It fixed all four extraction misses and kept all 13 ticket labels correct. It fixed seven policy decisions and missed one E0 had answered correctly. It asked when the unopened power strip arrived even though the case said 11 days ago. On general questions, three replies changed from failing to passing and one went the other way because it used curly quotes in a JSON array. [E2 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d/cases.jsonl) · [E2 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2/cases.jsonl)
+### Stage 2.6 — What changed in the replies
+
+| Automatically scored questions | Correct for both | Fixed by E2 | Newly missed by E2 | Missed by both |
+| --- | ---: | ---: | ---: | ---: |
+| General (25) | 14 | 3 | 1 | 7 |
+| Sahara ticket labels (13) | 13 | 0 | 0 | 0 |
+| Sahara extraction (13) | 9 | 4 | 0 | 0 |
+| Sahara policy decisions (12) | 4 | 7 | 1 | 0 |
+| **Sahara automatic checks (38)** | **26** | **11** | **1** | **0** |
+
+| Finding | Example from the saved runs |
+| --- | --- |
+| **Extraction mistakes were in the fields.** | Both models produced valid JSON on all 13 extraction cases. E2 recovered four missing product names and stopped using the desk fan's tracking number as an order ID. |
+| **E2 gave clearer policy decisions.** | For an unopened item delivered 47 days ago, E0 opened with `Eligible` before reversing itself. E2 answered `ineligible` and explained that the 30-day window had closed. |
+| **E2 still sometimes asks for facts it already has.** | E2 asked when a power strip was delivered even though the case said 11 days ago. It also asked whether a charge had posted in a support case that already showed it as pending. |
+| **Short replies can leave out the next step.** | E2 correctly said an unshipped order could be canceled, but left out the offer to submit a request and how to confirm cancellation from the order record. In a separate refund case, it correctly explained that approval had to wait for inspection. |
+| **The general gain came from answer format.** | E2 gave the expected short answers `Oxygen`, `No`, and `electrician`. It lost a JSON point for using curly quotation marks. Both models reached the right numbers on all five arithmetic questions and scored 0/5 because the prompts asked for the number alone. |
+
+On Sahara, the median reply fell from **33 to 21 tokens**. Median time per
+reply was **2.00 s for E0** and **2.09 s for E2** on this run. These are
+development measurements from one E2 run. The frozen final sets will give
+us a separate check on new cases after model selection. [E0 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181202-e0-sahara_dev-03dbba50/cases.jsonl) · [E2 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d/cases.jsonl) · [E0 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181126-e0-general_dev-9fa15f5b/cases.jsonl) · [E2 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2/cases.jsonl)
 
 #### Example prompts shared by E0 and E2
 
@@ -369,3 +378,24 @@ The party came and went without the present. Where is it?<|im_end|>
 | Gemma 270M | [Sahara](results/evaluation/20261225T141139-gemma-sahara_dev-36f81da8/summary.json) | [General](results/evaluation/20261225T135827-gemma-general_dev-723facc2/summary.json) |
 | Luna | [Sahara](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/summary.json) | [General](results/evaluation/20261224T171904-luna-general_dev-491e4340/summary.json) |
 | DeepSeek | [Sahara](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/summary.json) | [General](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/summary.json) |
+
+## Stage 3 — Preference optimization and model selection
+
+Compare the five trained versions on the same 75 development questions using
+the same prompts and scoring rules. Use the scorecard, GPU memory, and runtime
+to select the Qwen3 version for the frozen final evaluation. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+
+### Before-and-after development comparison
+
+Question marks indicate pending scores. Both QLoRA fine-tuning runs start from
+the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter.
+
+| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
+| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
+| E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
+| E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
+| E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
+| E4 variant — E2 followed by DPO, beta 0.5 | ? | ? | ? | ? | ? | ? |
