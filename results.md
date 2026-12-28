@@ -609,3 +609,31 @@ Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | E4, beta 0.1 | 26 | 24 | 22 | 17 | 3.80 | 4.04 |
 | GPT-6 Luna | 49 | 25 | 21 | 18 | 4.08 | 4.68 |
+
+## Stage 4 — Cloud inference and economic evaluation
+
+### Stage 4.1 — AWS preflight
+
+| Check | Observed result |
+| --- | --- |
+| Laptop CLI | AWS CLI `2.36.14`. The initial session had expired. After `aws login`, the default profile resolved to an IAM user and the identity check succeeded. |
+| Region | `us-east-1` in the CLI configuration and in both EC2 and Service Quotas queries. CLI-to-Console account match still needs confirmation. |
+| `g6.xlarge` offering | `us-east-1a`, `us-east-1b`, `us-east-1c`, `us-east-1d`, and `us-east-1f`. |
+| Running On-Demand G and VT instances | Applied regional quota `0` vCPUs. The planned launch requires at least `4` unused vCPUs. |
+| Billing access | User confirmed the AWS billing view was accessible. |
+
+The zero quota blocks the Stage 4.3 launch. An approved increase is needed
+before launch. Stage 4.2 serving preparation can proceed in parallel.
+[Preflight commands](commands.md#phase-41--verify-aws-access-in-the-cli-and-console)
+
+### Stage 4.2 — E4 deployment preparation
+
+| Check | Result |
+| --- | --- |
+| Stage 3.7 lock | Passed on the laptop. The verifier matched the locked files, E4 weights and configuration, and Qwen3 revision `cdbee75f17c01a7cc42f958dc650907174af0554`. |
+| Startup script | Bash syntax and `--check` passed with the saved adapter. The check exited with an error when the adapter files were missing. [Startup script](deployment/serve_e4.sh) |
+| vLLM candidate | `docker.io/vllm/vllm-openai:v0.24.0`. The release source shows that its in-flight 4-bit loader uses NF4 and compresses quantization statistics (double quantization). The 4-bit linear path uses BF16. Qwen3 supports LoRA, and the LoRA linear wrapper applies the base layer's quantization method before adding the adapter output. [NF4 loader](https://docs.vllm.ai/en/v0.24.0/api/vllm/model_executor/model_loader/bitsandbytes_loader/) · [BF16 linear path](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/layers/quantization/bitsandbytes.py) · [Qwen3 model](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/models/qwen3.py) · [LoRA wrapper](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/lora/layers/base_linear.py) |
+| Pilot context | The recorded E4 inputs reached 283 tokens on Sahara development and 285 on the frozen Sahara suite. The initial 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
+| Runtime verification | Pending Stage 4.4. Local Docker registry lookup failed in the sandbox, so the image digest was not verified. Capture it on EC2 and confirm the exact base, adapter, and quantization load before the streaming checks. |
+
+[Preparation and startup commands](commands.md#phase-42--prepare-the-e4-deployment)

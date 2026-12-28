@@ -478,3 +478,107 @@ model IDs, locked fingerprints, and run paths. Each suite folder contains
 `summary.json` and `cases.jsonl` with individual replies and scores.
 Use those replies to record representative errors by task and put the
 completed scorecard at the end of Stage 3.7 in `results.md`.
+
+## Phase 4.1 — Verify AWS access in the CLI and Console
+
+Use PowerShell on the RTX 5050 laptop with AWS CLI v2 and an authenticated
+AWS profile for the pilot account. No Python environment is needed. These
+checks are read-only and create no AWS resources or local files. The examples
+use `us-east-1`, the region in the README cost estimate. If the pilot uses a
+different region, replace `us-east-1` in both regional commands and select
+that same region in the Console. If you use a named profile, add
+`--profile YOUR_PROFILE` to each command after `aws --version`, replacing
+`YOUR_PROFILE` with its name.
+
+### Check the CLI identity
+
+```powershell
+aws --version
+aws configure list
+aws sts get-caller-identity --output json --no-cli-pager
+```
+
+Expect `aws-cli/2.x`, the active profile and configured region (if any),
+and an identity response with `Account`, `Arn`, and `UserId`. In the AWS
+Console, compare the account ID in the account menu with `Account` and
+select the pilot region in the region picker. Resolve any account mismatch
+before continuing. The explicit `--region` below selects the pilot region
+even if the CLI default is different or unset.
+
+If the CLI says the session expired and prompts you to run `aws login`,
+complete that browser sign-in and rerun `aws configure list` and
+`aws sts get-caller-identity --output json --no-cli-pager`.
+
+### Check the instance offering and quota
+
+```powershell
+aws ec2 describe-instance-type-offerings --region us-east-1 --location-type availability-zone --filters "Name=instance-type,Values=g6.xlarge" --query 'InstanceTypeOfferings[].Location' --output json --no-cli-pager
+aws service-quotas get-service-quota --region us-east-1 --service-code ec2 --quota-code L-DB2E81BA --query 'Quota.{Name:QuotaName,AppliedValue:Value}' --output json --no-cli-pager
+```
+
+- The first command lists Availability Zones where `g6.xlarge` is offered.
+  Expect at least one zone. Live capacity is checked at launch.
+- The second command displays the applied **Running On-Demand G and VT
+  instances** quota. In the Console, open **Service Quotas → Amazon Elastic
+  Compute Cloud (Amazon EC2)** and open that quota in the same region. Check
+  the applied value and current utilization. One `g6.xlarge` needs at least
+  **4 unused vCPUs**. If utilization is unavailable, record it as unknown.
+  A quota below 4 vCPUs blocks the planned launch.
+
+### Check billing access and report the result
+
+In the Console, open **Billing and Cost Management → Bills** and check
+whether the current month's billing view loads. Report the pilot region,
+whether the CLI and Console accounts matched, the offered zones, the applied
+quota and current usage if shown, and whether the billing view loaded. Include
+any AWS error codes. Keep credentials and full account or role identifiers
+out of shared results. Record the verified findings in [results.md](results.md).
+
+## Phase 4.2 — Prepare the E4 deployment
+
+### Verify the checkpoint on the laptop
+
+From the repository root with the verified virtual environment active, run
+the Stage 3.7 lock check. It verifies the evaluation files and both adapter
+hashes. It uses existing local files and writes no run artifacts.
+
+```powershell
+python -c "from evaluation.compare_final import QWEN_REVISION, verify_protocol; adapter, _ = verify_protocol(); print('Stage 3.7 lock verified'); print('Qwen3 revision:', QWEN_REVISION); print('E4 adapter:', adapter)"
+```
+
+Expect `Stage 3.7 lock verified`, revision
+`cdbee75f17c01a7cc42f958dc650907174af0554`, and the adapter path under
+`results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/`.
+This establishes which files and model revision to use on EC2.
+
+### Check and start the deployment on EC2 in Phase 4.4
+
+After Phase 4.3, put [serve_e4.sh](deployment/serve_e4.sh) in `~/modellab`
+on the Linux host and copy `adapter_config.json` and
+`adapter_model.safetensors` from the verified laptop adapter into
+`~/modellab/e4-adapter`. The host needs Docker with NVIDIA GPU access and
+a driver compatible with the container's CUDA runtime. Use current Docker
+Engine (28 or newer) for loopback port publishing. Keep port 8000 closed in
+the EC2 security group and access it through Session Manager.
+[Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
+
+```bash
+cd ~/modellab
+bash serve_e4.sh --check ./e4-adapter
+bash serve_e4.sh ./e4-adapter
+```
+
+`--check` should report `OK` for both files, the Qwen3 revision, and the
+vLLM image tag. This confirms the adapter copy arrived intact. The next
+command rechecks the files and starts the container in the foreground.
+Docker pulls the image if needed, and vLLM caches the pinned Hugging Face
+base in the `modellab-huggingface` volume on the host. The container is
+removed when it exits. The cache stays on disk for a retry.
+
+On a successful start, expect the vLLM logs to show bitsandbytes loading,
+BF16, registration of the `e4` adapter, and the listening server. From the
+laptop through the tunnel, `/v1/models` should include `e4`. Phase 4.4
+requests must target `e4` with `temperature: 0` and `max_tokens: 128`.
+A successful reply and two overlapping streams are the runtime checks.
+The 4,096-token context limit is the starting point for the pilot. Record
+the pulled image digest, loaded settings, and smoke results in [results.md](results.md).

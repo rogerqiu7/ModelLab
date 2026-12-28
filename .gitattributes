@@ -1,0 +1,2 @@
+# The deployment script runs under Bash on Linux after a Windows checkout.
+deployment/*.sh text eol=lf

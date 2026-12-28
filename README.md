@@ -78,13 +78,13 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 Use AWS CLI commands documented in [commands.md](commands.md) to create and remove the pilot resources. Use Python to run the benchmarks and calculate costs. Record verified checks and measurements in [results.md](results.md) and link them to the saved run files.
 
 1. **Stage 4.1 — Verify AWS access in the CLI and Console.** From the RTX 5050 laptop, check the active CLI profile, AWS identity, account, and intended region. Confirm the same account and region in the Console. Use read-only checks to verify `g6.xlarge` is offered in the region, review the regional On-Demand GPU quota, and confirm access to billing information.
-2. **Stage 4.2 — Prepare our fine-tuned Qwen3 model for serving.** Verify the adapter selected in Stage 3 (E4 at beta `0.1`) and the pinned Qwen3 base revision. Match the Stage 3.7 setup with 4-bit bitsandbytes NF4 base weights, double quantization, BF16 compute, the original chat template, greedy decoding, and a cap of 128 new tokens. Use the prebuilt vLLM container on EC2 as a cloud-only exception to the project's Triton and optional kernel guidance. Check that the chosen vLLM release supports the NF4 configuration with the selected adapter. [Stage 3.7 settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings) · [vLLM bitsandbytes support](https://docs.vllm.ai/en/latest/features/quantization/bnb/)
+2. **Stage 4.2 — Prepare our fine-tuned Qwen3 model for serving.** Verify the adapter selected in Stage 3 (E4 at beta `0.1`) and the pinned Qwen3 base revision. Match the Stage 3.7 setup with 4-bit bitsandbytes NF4 base weights, double quantization, BF16 compute, the original chat template, greedy decoding, and a cap of 128 new tokens. The prebuilt vLLM container on EC2 is a cloud-only exception to the project's Triton and optional kernel guidance. The deployment uses vLLM `v0.24.0` as the candidate. Verify the combined NF4 and E4 load in Stage 4.4. [Preparation commands](commands.md#phase-42--prepare-the-e4-deployment) · [Compatibility findings](results.md#stage-42--e4-deployment-preparation)
 3. **Stage 4.3 — Launch one GPU instance.** Use the AWS CLI to launch one Linux `g6.xlarge` On-Demand instance with EBS storage and restricted access. Record the region, instance type, storage size, and launch settings.
 4. **Stage 4.4 — Start and smoke-test the endpoint.** Serve our Qwen3 model and connect from the laptop through AWS Systems Manager Session Manager. Keep the model port closed to public inbound traffic and use synthetic data. Verify and record the loaded quantization settings and adapter. Check that one request returns a reply and that two overlapping requests can both stream replies.
 5. **Stage 4.5 — Check development quality.** Run the Sahara development cases through the hosted Qwen3 model and compare with its saved local replies. Investigate differences and lock the serving configuration. Set acceptable quality, latency, and failure thresholds before the final tests.
 6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen Sahara cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
-7. **Stage 4.7 — Measure speed and concurrent capacity.** Send the same case mix to our hosted Qwen3 model and Luna from the laptop. Start at 1, 2, 4, 8, and 16 concurrent requests, then keep increasing concurrency until replies slow down or requests start to queue. Run sustained traffic near that point and record typical and slow response times, requests completed per second, and failures. Use the highest load one EC2 server can sustain within our targets to estimate when we’d need more servers and what that would cost. For example, at our current planning assumption of **50 concurrent requests per server**, **80 concurrent requests** would call for **two servers**. [System design](#10-cloud-llm-inference-system-design)
-8. **Stage 4.8 — Calculate break-even.** Compare EC2 costs with Luna's measured token usage at the same workload volumes. Check whether one instance can serve the break-even workload within the quality and speed targets. [Inference economics](#11-cloud-llm-inference-economics)
+7. **Stage 4.7 — Measure speed and concurrent capacity.** Send the same case mix to our hosted Qwen3 model and Luna from the laptop. Start at 1, 2, 4, 8, and 16 concurrent requests, then keep increasing concurrency until replies slow down or requests start to queue. Run sustained traffic near that point and record typical and slow response times, requests completed per second, and failures. Use the highest load one EC2 server can sustain within our targets to estimate when we’d need more servers and what that would cost. For example, at our current planning assumption of **50 concurrent requests per server**, **80 concurrent requests** would call for **two servers**. [System design](#11-cloud-llm-inference-system-design)
+8. **Stage 4.8 — Calculate break-even.** Compare EC2 costs with Luna's measured token usage at the same workload volumes. Check whether one instance can serve the break-even workload within the quality and speed targets. [Inference economics](#12-cloud-llm-inference-economics)
 9. **Stage 4.9 — Save results and clean up.** Save the benchmark records, serving configuration, and cost assumptions. Terminate the pilot instance and remove remaining paid pilot resources when the measurement window ends. Record the teardown in `results.md`.
 
 **Completion gate:** Our fine-tuned Qwen3 model serves overlapping requests from one GPU EC2 instance. The hosted quality comparison, measured capacity, and break-even analysis establish whether one server can meet the pilot's quality and performance targets at a lower cost. The pilot resources are cleaned up.
@@ -368,9 +368,43 @@ Report E2 versus E4 as the observed effect of adding the DPO training stage. A s
 - Document dataset size, synthetic-domain limitations, architecture and release differences, model precision, teacher/judge bias, seed variability, and workload assumptions.
 - Separate model-level quality experiments from deployment-system comparisons. Do not claim broad model superiority from a single specialized workload.
 
-## 10. Cloud LLM Inference System Design
+## 10. Cloud LLM inference basics with EC2 and vLLM
 
-When a Sahara shopper sends a message, the app routes it to a **vLLM** server that keeps our fine-tuned Qwen3 model loaded in GPU memory. Using continuous batching, vLLM interleaves work from active requests so multiple shoppers can see replies stream simultaneously. [vLLM serving overview](https://docs.vllm.ai/en/latest/)
+A Sahara shopper asks, “Can I return my headphones?” The app sends the question, the delivery date, and the current return policy to our model. Using a trained model to generate an answer is called **inference**. In our cloud pilot, a computer we rent from AWS does that work.
+
+### What runs where?
+
+| Component | What it does for Sahara |
+|---|---|
+| **Amazon EC2** | Provides a remote computer called an *instance*. Its graphics processor (GPU) does the calculations needed to generate replies. |
+| **Docker** | Runs vLLM and the software it needs together in a package called a *container* on that computer. |
+| **vLLM** | Receives questions, schedules work on the GPU, and sends each reply back to the app. |
+| **Sahara fine-tuned Qwen3** | Generates the reply. We trained it on example support answers, then taught it to prefer better answers over weaker ones. |
+
+### How a shopper gets a reply
+
+We copy the startup script and the adapter, a small file containing what Qwen3 learned during Sahara training, to EC2. The script starts the Docker container. Inside it, vLLM loads Qwen3 and its adapter onto the GPU so the fine-tuned model is ready for each question. [Startup script](deployment/serve_e4.sh)
+
+For the pilot, our laptop plays the role of the Sahara app. It sends questions through a private connection to EC2 and receives the replies over that same connection.
+
+```mermaid
+flowchart LR
+    A["Laptop running the Sahara test"] <-->|"Question and reply"| B["Private AWS tunnel"]
+    subgraph EC2["EC2 instance"]
+        subgraph Docker["Docker container"]
+            C["vLLM"]
+        end
+        D["GPU running Sahara fine-tuned Qwen3"]
+        C <--> D
+    end
+    B <--> C
+```
+
+If a second shopper asks about a missing package while the first reply is still being written, vLLM can group work from both conversations into the same GPU calculation. This is **continuous batching**. Each shopper can see their own answer appear a few words at a time, a feature called **streaming**. [vLLM overview](https://docs.vllm.ai/en/stable/)
+
+## 11. Cloud LLM Inference System Design
+
+How many shoppers can share one GPU before replies start to slow down? We’ll measure that on one server, then use the result to estimate how many servers Sahara would need at peak times.
 
 ### Baseline Setup: One `g6.xlarge` Server
 
@@ -392,7 +426,7 @@ Concurrency counts requests that are waiting or receiving a reply. Under steady 
 | Shoppers active in support chat | **400** | 200 questions per minute, with each shopper sending one question every 2 minutes |
 | Total shoppers online | **8,000–40,000** | 400 active chat users make up an assumed 1–5% of online shoppers |
 
-Chat share and message frequency are planning assumptions for fictional Sahara. Replace them with observed usage when available. [Cost comparison](#11-cloud-llm-inference-economics)
+Chat share and message frequency are planning assumptions for fictional Sahara. Replace them with observed usage when available. [Cost comparison](#12-cloud-llm-inference-economics)
 
 ### How We Add Capacity
 
@@ -403,7 +437,7 @@ Chat share and message frequency are planning assumptions for fictional Sahara. 
 
 **Rule of thumb.** Scale up when a single model instance needs more memory or better per-request performance. Our 4B model fits on one L4, so scaling out is the starting point if peak demand exceeds what one server can sustain. [AWS load balancing and scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html)
 
-## 11. Cloud LLM inference economics
+## 12. Cloud LLM inference economics
 
 **Self-hosting costs money while the server is running, even when it’s idle.** The EC2 pricing example is about **$177 per month** for 220 hours or **$588 per month** around the clock, before storage and networking. With **GPT-6 Luna**, the bill depends on how much text we send and receive, including any discounted cached input. [AWS pricing snapshot](https://github.com/aws-samples/sample-rfm-simulation-on-aws/blob/main/docs/cost.md#hourly-price-per-instance-type) · [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
 
@@ -429,13 +463,13 @@ These estimates use **$0.8048 per instance-hour** for Linux On-Demand in `us-eas
 
 **Break-even also depends on speed and quality.** If one server can’t handle peak traffic at that volume, added capacity changes the math. We’ll compare monthly cost and **cost per correct answer** using measured traffic limits, token usage, and answer quality. We’ll record the assumptions and measurements in [results.md](results.md).
 
-## 12. Lightweight model internals analysis
+## 13. Lightweight model internals analysis
 
 Use selected representative examples, not a large interpretability study. Inspect the local model hierarchy and shapes, token IDs, logits, next-token probabilities, hidden-state dimensions, frozen/trainable parameters, and learned adapter tensors.
 
 Compare the probability or sequence log probability of an identical answer across pre- and post-training checkpoints of the same model/tokenizer. Inspect DPO preference margins and loss curves. Do not interpret hidden-state changes as causal explanations without evidence.
 
-## 13. Results and visualizations
+## 14. Results and visualizations
 
 Generate the static figures and diagrams in `visuals/` from completed runs. Link each figure to its supporting results and keep the regeneration commands in `commands.md`.
 
@@ -455,7 +489,7 @@ Generate the static figures and diagrams in `visuals/` from completed runs. Link
 
 Do not publish example scores as real results. Mark unavailable metrics as pending, failed, or not applicable with explanations.
 
-## 14. Planned repository organization
+## 15. Planned repository organization
 
 Add files and directories only when required by the roadmap. Retain and extend current Phase 1.1 modules before restructuring.
 
@@ -469,14 +503,14 @@ Add files and directories only when required by the roadmap. Retain and extend c
 | src/modellab/ | Inference backends, inspection, metrics, evaluation, distillation and training |
 | tests/ | Metric, schema, data integrity, inference, and configuration tests |
 | results/ | Run manifests, predictions, metrics, usage, and resource measurements |
-| serving/ | Qwen3 serving configuration and endpoint smoke checks |
+| deployment/ | Qwen3 serving configuration and EC2 startup script |
 | benchmarks/ | Local inference profiling and hosted endpoint load tests |
 | visuals/ | Plotting scripts, diagrams, and exported paper figures |
 | reports/ | Research paper and publication materials |
 
 Store downloaded weights outside Git. Ignore bulky checkpoints, environment files, credentials, and transient caches; retain lightweight metadata and permitted representative outputs. Document how to recreate or obtain adapters without committing large model artifacts.
 
-## 15. Planned execution modes
+## 16. Planned execution modes
 
 The final CLI should expose a few clear workflows; exact commands will be decided incrementally.
 
@@ -493,7 +527,7 @@ The final CLI should expose a few clear workflows; exact commands will be decide
 
 Each run has a unique ID and manifest with model revision, dataset version, prompt/generation settings, seed, training configuration, device/software metadata, API provider and usage, timestamps, artifact paths, and status as applicable. Support resuming or skipping completed work. Avoid accidental paid API, judge, or AWS calls.
 
-## 16. Skills demonstrated
+## 17. Skills demonstrated
 
 | Evidence | Skill demonstrated |
 |---|---|
@@ -507,7 +541,7 @@ Each run has a unique ID and manifest with model revision, dataset version, prom
 | Cost and capacity analysis | LLM unit economics and infrastructure trade-offs |
 | Static results, paper and reproducible commands | Research communication and reproducibility |
 
-## 17. Development principles for collaborators and coding agents
+## 18. Development principles for collaborators and coding agents
 
 - Follow the roadmap in order and validate the evaluation and training pipeline before deploying to the cloud.
 - Prefer simple, readable Python and focused modules over unnecessary abstraction and orchestration.
