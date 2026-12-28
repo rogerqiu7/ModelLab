@@ -394,9 +394,9 @@ The party came and went without the present. Where is it?<|im_end|>
 
 ## Stage 3 — Preference optimization and model selection
 
-Compare the five trained versions on the same 75 development questions using
-the same prompts and scoring rules. Use the scorecard, GPU memory, and runtime
-to select the Qwen3 version for the frozen final evaluation. [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+The five trained checkpoints answered the same 75 development questions using
+the same prompts and scoring rules. E4 at beta `0.1` was selected for the
+frozen final evaluation. [Experiment plan](README.md#9-controlled-experiments-and-ablations) · [Selection and locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
 
 ### Stage 3.1 — DPO pilot with the frozen E2 reference
 
@@ -423,11 +423,8 @@ E2 weights. E2 already scored the preferred reply higher on 35 of 40
 validation pairs. After the pilot, that count rose to 37 and the average gap
 widened. The four training updates used different pairs, so the before-and-after
 comparison on the same 40 validation pairs is easier to interpret. These
-measurements use two supplied replies per prompt. Stage 3.4 will evaluate the
-replies the trained checkpoints generate on their own.
-
-Stage 3.2 starts again from the original E2 adapter and uses all 160 training
-pairs to produce E4.
+measurements use two supplied replies per prompt. Stage 3.4 evaluated the
+replies the trained checkpoints generated on their own.
 
 ### Stage 3.2 — Full E4 training
 
@@ -487,8 +484,8 @@ reply on 35 of 40 validation pairs with a mean score gap of 20.18.
 All three peaked at 5.24 GiB allocated during training. Beta 0.05 tied
 0.1 on the preference count and separated the supplied replies by a wider
 average score gap. Beta 0.5 ranked 38 of 40 pairs correctly despite having
-the lowest DPO loss. Each beta scales that loss differently. Stage 3.4 will
-compare the answers all four new checkpoints generate on the same 75
+the lowest DPO loss. Each beta scales that loss differently. Stage 3.4
+compared the answers all four new checkpoints generated on the same 75
 development questions.
 
 ### Stage 3.4 — Shared development benchmark
@@ -541,7 +538,23 @@ offer to check for an update. The scorecard keeps the recorded grade.
 
 Beta 0.1 remains the strongest overall candidate on the development set.
 E2 scored higher on support, and its reply about the already-issued refund
-was clearer.
+was clearer. Several differences came down to a single question on this
+development set.
+
+### Before-and-after development comparison
+
+Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three
+DPO runs start from the standard E2 adapter.
+
+| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
+| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
+| E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
+| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
+| E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
+| E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
 
 ### Stage 3.6 — Selected checkpoint and final evaluation settings
 
@@ -568,20 +581,31 @@ The evaluator, prompts, scoring rules, and model-loading code are pinned at
 repository revision `caf44d130ae19ca3ffd83465e8796e71569dc421`. The evaluation
 manifest itself is pinned at normalized-text SHA-256
 `c750bcd9d6224aecbf598310d2f77270326d44b16da6f5a418bd046162285044`.
-Stage 4 will use this setup for the final comparison. The final evaluation
-has not been run.
 
-### Before-and-after development comparison
+### Stage 3.7 — Frozen final evaluation
 
-Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three
-DPO runs start from the standard E2 adapter.
+E4 and GPT-6 Luna completed the same 50 general questions and 100 Sahara
+cases using the locked Stage 3.6 settings. Both runs had zero request errors
+and all 100 Terra reviews completed. This is the quality baseline for the
+Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.md) · [Run records](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) · [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions)
 
-| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
+- **Sahara's structured tasks were close.** E4 got 63 of 75 automatic
+  checks right and Luna got 64. E4 extracted one more case correctly. It
+  recognized an empty bike-light delivery locker as a missing package,
+  while Luna left the issue blank. Luna got one more ticket label and one
+  more policy decision right. E4 correctly applied a supplied 45-day return
+  rule to an item delivered 36 days earlier, but missed a different return
+  that was still within the standard window.
+- **Luna gave more reliable support replies.** For a cancellation request,
+  Luna used the fact that the order had shipped and offered to check return
+  options. E4 asked for the shipping status again. On a refund case, E4
+  also asked for new card details the policy did not require.
+- **Luna led on general questions.** E4 gave the correct numerical value
+  in all ten arithmetic replies, but every reply included extra text when
+  the instructions asked for a number alone. It also made reasoning errors,
+  including answering “No” to a question whose correct answer was “Yes.”
+
+| Model | General /50 | Sahara ticket labels /25 | Sahara extraction /25 | Sahara policy decisions /25 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
-| GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
-| E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
-| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
-| E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
-| E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
+| E4, beta 0.1 | 26 | 24 | 22 | 17 | 3.80 | 4.04 |
+| GPT-6 Luna | 49 | 25 | 21 | 18 | 4.08 | 4.68 |

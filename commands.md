@@ -453,3 +453,28 @@ scorecard rows. `comparison.json` records the adapter checksums, judge,
 scores, and run paths. Each new suite folder contains `summary.json` and
 `cases.jsonl` with the individual replies and scores for Stage 3.5.
 Use the completed comparison to fill the four pending rows in `results.md`.
+
+## Phase 3.7 — Compare E4 and Luna on the frozen final questions
+
+From the repository root, activate the verified environment if needed.
+Use the locked E4 adapter from the completed beta 0.1 run and set
+`OPENAI_API_KEY` in `.env` for Luna and Terra.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m evaluation.compare_final --allow-api
+```
+
+The command verifies the locked evaluator, adapter, and frozen files before
+running. It sends the same 50 general questions and 100 Sahara cases to
+local E4 and to GPT-6 Luna. `--allow-api` permits 150 Luna requests and up
+to 100 Terra reviews. Identical Terra reviews reuse the judge cache.
+
+Look for four evaluations, two per model, followed by
+`Stage 3.7 final comparison complete`. Open the printed `comparison.md`
+under `results/evaluation/<timestamp>-stage3-final-<suffix>/` for the
+two-row scorecard. The companion `comparison.json` records the scores,
+model IDs, locked fingerprints, and run paths. Each suite folder contains
+`summary.json` and `cases.jsonl` with individual replies and scores.
+Use those replies to record representative errors by task and put the
+completed scorecard at the end of Stage 3.7 in `results.md`.

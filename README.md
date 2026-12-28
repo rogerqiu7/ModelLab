@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. The 
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** E4 is the selected Qwen3 checkpoint. It uses all-linear QLoRA SFT followed by DPO at beta `0.1`. The settings are locked for the frozen final evaluation, which is the next step in Stage 4. [Selection and locked settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
+**Project status:** E4, the selected Qwen3 checkpoint, completed the frozen final evaluation against GPT-6 Luna. Stage 4 starts with packaging E4 for deployment. [Final evaluation results](results.md#stage-37--frozen-final-evaluation)
 
 ## 1. Research objectives
 
@@ -63,27 +63,27 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 3 — Preference optimization and controlled experiments
 
-1. Validate DPO preferences and frozen reference behavior in a four-update pilot. [DPO pilot command](commands.md#phase-31--check-the-preference-pairs-and-pilot-dpo)
-2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference. [E4 training command](commands.md#phase-32--train-e4-with-dpo)
-3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5. [Variant training commands](commands.md#phase-33--train-the-queryvalue-adapter-and-dpo-beta-variants)
-4. Compare all five trained checkpoints with E0 on the same development cases, prompts, and scoring rules. Use validation results to check training progress. [Development comparison command](commands.md#phase-34--compare-the-four-new-checkpoints) · [Stage 3 selection scorecard](results.md#before-and-after-development-comparison)
-5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
-6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student locally and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.
+1. Checked the preference pairs and ran a four-update pilot against a fixed E2 reference. [Pilot results](results.md#stage-31--dpo-pilot-with-the-frozen-e2-reference)
+2. Trained E4 from standard E2 on all 160 preference pairs at beta 0.1. [E4 training results](results.md#stage-32--full-e4-training)
+3. Trained a query/value-only SFT variant from E0 and two DPO variants from standard E2 at beta 0.05 and 0.5. [Variant results](results.md#stage-33--queryvalue-adapter-and-dpo-beta-variants)
+4. Compared all five trained checkpoints with E0 and the saved Luna reference on the same 75 development questions. [Development comparison command](commands.md#phase-34--compare-the-four-new-checkpoints) · [Complete scorecard](results.md#before-and-after-development-comparison)
+5. Reviewed which replies improved or regressed, including mistakes that the average scores obscured. [Case review](results.md#stage-35--what-changed-in-the-replies)
+6. Selected E4 at beta 0.1 and locked the checkpoint, prompts, and scoring settings for the final evaluation. [Selection and locked settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
+7. **Completed the frozen final evaluation before AWS deployment.** Compared local E4 with GPT-6 Luna on the same 50 general questions and 100 Sahara cases using the locked Stage 3.6 settings. [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions) · [Scores and representative errors](results.md#stage-37--frozen-final-evaluation)
 
-**Completion gate:** The checkpoint matrix, controlled comparisons, ablation results, and chosen production candidate are documented and reproducible.
+**Complete:** The checkpoint comparison, selection, and frozen final evaluation are documented. The final results establish the quality baseline for Stage 4.
 
 ### Stage 4 — Cloud inference and economic evaluation
 
-1. **Before AWS deployment, run the held-out quality comparison.** Lock the checkpoints, prompts, generation settings, local precision, and scoring protocol based on development data. Run the predeclared benchmarks for all six local candidates, the core post-training checkpoints, and both API references. Run the selected student locally and compare it with GPT-6 Luna over its API using the same held-out cases, policy excerpts, order facts, and output requirements. Report scores and representative errors by task.
-2. Package the selected student as an inference-only artifact. Merge or load adapters as supported by the serving runtime and check export and any deployment quantization on development cases. Build a small FastAPI service that loads the model at startup and reports timing and usage. Use a CPU-compatible runtime where feasible.
-3. Build the Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency and throughput needs. Use ECS on EC2 with GPU acceleration only if justified. Record the task size, region, precision, and serving configuration.
-4. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
-5. **After AWS deployment, compare the serving setups.** Use development cases to finalize the deployed student's concise instructions and Luna's concise, cache-friendly task templates. Give both the same applicable current policy excerpts, order facts, and output requirements. Lock both prompt and serving configurations before the final endpoint runs.
-6. Re-evaluate the exported ECS student and Luna on the same held-out business cases. Compare the deployed student's scores with its local scores to check for changes after export, deployment quantization, or changes to the instructions.
-7. Load-test the ECS endpoint and the Luna API from the same test client, using the same case mix, concurrency levels, and output requirements. Measure end-to-end reply time (p50 and p95), time to first token where supported, throughput, failures, and sustainable capacity.
-8. Record Luna's reported uncached input, cached input, cache-write usage where applicable, and billable output. Record AWS resource use and pricing assumptions. Estimate monthly costs at several traffic levels and compare cost per request and cost per correct response. Track teacher generation and training costs separately from ongoing serving costs.
-9. Analyze break-even traffic, quality/latency constraints, utilization, scaling, and data flow. Report when Luna wins, when self-hosting wins, and when neither meets the predefined quality criteria.
-10. Save results, billing estimates, deployment instructions, and manifests. Shut down paid research infrastructure after the approved measurement window; do not leave it running for a full month just to estimate monthly costs.
+1. Package E4 as an inference-only artifact. Merge or load adapters as supported by the serving runtime and check export and any deployment quantization on development cases. Build a small FastAPI service that loads the model at startup and reports timing and usage. Use a CPU-compatible runtime where feasible.
+2. Build the Docker image, push it to ECR, and deploy one always-on ECS service. Start with CPU-based ECS Fargate if development profiling meets latency and throughput needs. Use ECS on EC2 with GPU acceleration only if justified. Record the task size, region, precision, and serving configuration.
+3. Configure private networking and restricted access, minimal necessary logging, CloudWatch metrics, health checks, and cost monitoring. Do not send real sensitive data to the prototype.
+4. **After AWS deployment, compare the serving setups.** Use development cases to finalize the deployed student's concise instructions and Luna's concise, cache-friendly task templates. Give both the same applicable current policy excerpts, order facts, and output requirements. Lock both prompt and serving configurations before the final endpoint runs.
+5. Re-evaluate the exported ECS student and Luna on the same held-out business cases. Compare the deployed student's scores with its Stage 3.7 local scores to check for changes after export, deployment quantization, or changes to the instructions.
+6. Load-test the ECS endpoint and the Luna API from the same test client, using the same case mix, concurrency levels, and output requirements. Measure end-to-end reply time (p50 and p95), time to first token where supported, throughput, failures, and sustainable capacity.
+7. Record Luna's reported uncached input, cached input, cache-write usage where applicable, and billable output. Record AWS resource use and pricing assumptions. Estimate monthly costs at several traffic levels and compare cost per request and cost per correct response. Track teacher generation and training costs separately from ongoing serving costs.
+8. Analyze break-even traffic, quality/latency constraints, utilization, scaling, and data flow. Report when Luna wins, when self-hosting wins, and when neither meets the predefined quality criteria.
+9. Save results, billing estimates, deployment instructions, and manifests. Shut down paid research infrastructure after the approved measurement window; do not leave it running for a full month just to estimate monthly costs.
 
 **Completion gate:** A working ECS endpoint has been compared with Luna under reproducible quality and load tests. Cost assumptions, capacity, privacy boundaries, and limitations are documented. Paid research infrastructure is cleaned up.
 
@@ -301,9 +301,9 @@ SFT teaches demonstrated answers. Response-based distillation supplies teacher-g
 | E4 variant | E2 followed by DPO, beta 0.05 | Measure the effect of a lower DPO beta |
 | E4 variant | E2 followed by DPO, beta 0.5 | Measure the effect of a higher DPO beta |
 
-Both SFT runs start from untouched Qwen3 with fresh adapters. All three DPO runs start from the same standard E2 adapter and use that checkpoint as their frozen reference. With PEFT, verify the frozen reference behavior before training. Use a frozen E2 adapter or precomputed E2 reference log probabilities where supported.
+Both SFT runs started from untouched Qwen3 with fresh adapters. All three DPO runs started from the same standard E2 adapter and used its precomputed reference scores.
 
-Evaluate E0 and the five trained checkpoints on the same 75 development cases using the same 4-bit inference setup, prompts, generation settings, and scoring rules.
+E0 and the five trained checkpoints completed the same 75 development cases with matching 4-bit inference settings, prompts, and scoring rules. [Development scorecard](results.md#before-and-after-development-comparison)
 
 ### Starting SFT configuration
 
@@ -337,9 +337,9 @@ Use consistent supervised completion masking, optimizer, scheduler, seed, data o
 | Learning rate | 5e-5 |
 | Beta | 0.1 |
 
-The five planned runs total about 270 optimizer updates (2 x 75 SFT + 3 x 40 DPO), including about 115 for the standard E2 and E4 runs. Pilots, reference preprocessing, and evaluations are separate. DPO processes two answers per pair, so an update can take a different amount of time than an SFT update.
+The five full training runs completed 270 optimizer updates (2 x 75 SFT + 3 x 40 DPO). The pilots, reference scoring, and evaluations were separate. [Training results](results.md#stage-3--preference-optimization-and-model-selection)
 
-Use the completed 20-update SFT pilot to estimate full training time. Run a short DPO pilot to measure its speed and memory use. Use the 384-token limit from SFT to preserve the full instructions, policy, case facts, and replies. Document changes and use the same settings within each comparison except for the setting being tested.
+The SFT and DPO pilots measured speed and memory use before the full runs. The 384-token limit preserved the full instructions, policy, case facts, and replies. Within each experiment, the runs used the same settings for everything except the setting being tested.
 
 Save adapters and run metadata separately. Verify reloading reproduces intended behavior. Track training/validation loss, preference margins and accuracy where applicable, runtime, optimizer updates, peak VRAM, and total/trainable parameters.
 

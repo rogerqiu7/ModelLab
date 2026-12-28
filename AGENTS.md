@@ -6,7 +6,6 @@
 - Compare SFT and DPO checkpoints with E0, the original Qwen3 before Sahara fine-tuning, using the same prompts for every checkpoint. Include the task instructions, supplied case facts, and applicable current policies in every Sahara evaluation.
 - Pass `use_kernels=False` when the model loader supports it. Keep optional optimized kernels and Triton out of the project setup.
 - Use the latest GPT-Terra model for LLM-as-a-Judge. Resolve the exact model ID when integrating the judge and record it in the run metadata.
-- Read the relevant `study_materials/` examples before writing code. Check which parts fit the current task, then use the simplest implementation that meets the experiment's needs. Favor small, readable steps that make the model behavior and experimental choices easy to explain.
 - Use clear comments throughout the code to explain what each meaningful step does and why it matters. Explain model inputs and outputs, training and evaluation choices, and settings that affect behavior or the fairness of comparisons. Keep comments close to the code they describe.
 - Follow [commands.md](commands.md) for CLI examples. Activate the virtual environment once per PowerShell session, then use plain `python`, `python -m pip`, and `python -m checks.<module>` commands. Avoid PowerShell command variables and the `&` invocation operator.
 - Keep `commands.md` as a concise run guide. When adding or changing a command, document its purpose, prerequisites, expected output, and created files in the relevant phase.

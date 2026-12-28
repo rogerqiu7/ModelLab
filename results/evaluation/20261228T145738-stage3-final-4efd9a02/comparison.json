@@ -1,0 +1,51 @@
+{
+  "protocol_revision": "caf44d130ae19ca3ffd83465e8796e71569dc421",
+  "manifest_sha256": "c750bcd9d6224aecbf598310d2f77270326d44b16da6f5a418bd046162285044",
+  "e4": {
+    "training_run": "results/training/20261227T222838-qwen3-dpo-e4-9aa209c2",
+    "base_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "adapter_sha256": "10fb9f75361d904c995171a8dd133cf4f1660a6b3d4986ef8cc2b8924449b6fc",
+    "adapter_config_sha256": "c51e8608076000c8ca970ce59d808b377d8957761dc4ee93706fc8b9f8c8547c"
+  },
+  "luna": {
+    "model_id": "gpt-6-luna",
+    "returned_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0",
+    "returned_models": [
+      "gpt-6.1-terra"
+    ]
+  },
+  "runs": {
+    "E4": {
+      "general_final": "results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T145749-e4-general_final-2cf3a83b",
+      "sahara_final": "results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150033-e4-sahara_final-38c89f80"
+    },
+    "Luna": {
+      "general_final": "results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150605-luna-general_final-577bd85c",
+      "sahara_final": "results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150659-luna-sahara_final-2c9b9de1"
+    }
+  },
+  "scores": {
+    "E4": {
+      "general": 26,
+      "ticket_classification": 24,
+      "information_extraction": 22,
+      "policy_qa": 17,
+      "policy_review": 3.8,
+      "support_review": 4.04
+    },
+    "Luna": {
+      "general": 49,
+      "ticket_classification": 25,
+      "information_extraction": 21,
+      "policy_qa": 18,
+      "policy_review": 4.08,
+      "support_review": 4.68
+    }
+  }
+}
