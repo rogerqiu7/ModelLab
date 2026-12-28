@@ -429,6 +429,33 @@ replies the trained checkpoints generate on their own.
 Stage 3.2 starts again from the original E2 adapter and uses all 160 training
 pairs to produce E4.
 
+### Stage 3.2 — Full E4 training
+
+E4 completed one pass through all 160 training pairs in 40 updates at beta
+`0.1`. The run cached E2's scores for all 200 training and validation pairs.
+The 56 scores shared with the pilot matched exactly. The original E2 adapter
+files matched their recorded checksums, and the new E4 adapter reloaded with
+matching weights. [E4 summary](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) · [Frozen E2 scores](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/reference_scores.json) · [Training command](commands.md#phase-32--train-e4-with-dpo)
+
+| Measure | Result |
+| --- | ---: |
+| Training loss, first to last update | 0.6931 → 0.0054 |
+| DPO loss on the same 40 validation pairs | 0.6931 → 0.0376 |
+| Validation pairs where the preferred reply scored higher | 35/40 → 40/40 |
+| Mean score gap between preferred and rejected validation replies | 20.18 → 62.06 |
+| Time spent on training updates | 3 min 39 sec |
+| Time to score the frozen E2 reference | 1 min 26 sec |
+| Total time, including setup, validation, saving, and reload | 6 min 4 sec |
+| Peak training GPU memory | 5.24 GiB allocated, 5.77 GiB reserved |
+
+The starting loss of 0.6931 matched the expected value for identical
+starting and reference adapters. E4 ranked the preferred reply higher on
+all 40 validation pairs, up from 35 for E2 and 37 after the pilot. The
+training updates used different pairs, so the before-and-after scores on
+the same validation set are the clearer comparison. These scores measure
+how E4 ranks two supplied replies. The shared development benchmark in
+Stage 3.4 measures what E4 generates on its own.
+
 ### Before-and-after development comparison
 
 Question marks indicate pending scores. Both QLoRA fine-tuning runs start from
@@ -440,6 +467,6 @@ the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter.
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
 | [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
 | E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
-| E4 — E2 followed by DPO, beta 0.1 | ? | ? | ? | ? | ? | ? |
+| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | ? | ? | ? | ? | ? | ? |
 | E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
 | E4 variant — E2 followed by DPO, beta 0.5 | ? | ? | ? | ? | ? | ? |

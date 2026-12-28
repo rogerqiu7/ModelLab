@@ -359,3 +359,30 @@ Open the printed `summary.json` under
 The summary also records validation scores, update times, and peak GPU
 memory. The same folder contains `reference_scores.json` and the saved
 pilot `adapter/`. Stage 3.2 will start from the original E2 run.
+
+## Phase 3.2 — Train E4 with DPO
+
+From the repository root, activate the verified environment if needed. Use
+the Stage 2 preference files and the original E2 run with its saved adapter.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m training.dpo --full --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f
+```
+
+The command starts from E2 and caches its fixed scores for all 160 training
+and 40 validation pairs. It makes one shuffled pass through the training
+pairs for 40 updates of four pairs at beta `0.1`. It scores the same 40
+validation pairs before and after training. The first update's loss should
+be near `0.693` because the trainable adapter and reference start from E2.
+Everything runs locally. The pinned Qwen3 weights may download if missing.
+
+Look for `Update 40/40`, `Adapter reload verified`, and `E4 complete`.
+Open the printed `summary.json` under
+`results/training/<timestamp>-qwen3-dpo-e4-<suffix>/`. Check for
+`experiment: E4`, `status: ok`, `reference.source_unchanged: true`,
+`adapter_weights_changed: true`, and `reload.adapter_weights_match: true`.
+The summary records the training order, validation loss and preference
+scores, timings, and peak GPU memory. The same folder holds
+`reference_scores.json` and the trained E4 `adapter/`. Stage 3.4 evaluates
+the replies E4 generates on the shared development benchmark.

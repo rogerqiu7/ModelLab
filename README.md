@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. The 
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 training, the development comparison with E0, and the Stage 3.1 DPO pilot are complete. Next, train E4 from the original E2 adapter on all 160 preference pairs. [Development findings](results.md#stage-26--what-changed-in-the-replies) · [DPO pilot results](results.md#stage-31--dpo-pilot-with-the-frozen-e2-reference)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 and E4 training are complete. E2 has been evaluated against E0 on the development benchmark. Next, train the query/value-only SFT variant and the two additional DPO variants. [E2 development findings](results.md#stage-26--what-changed-in-the-replies) · [E4 training results](results.md#stage-32--full-e4-training)
 
 ## 1. Research objectives
 
@@ -64,7 +64,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 ### Stage 3 — Preference optimization and controlled experiments
 
 1. Validate DPO preferences and frozen reference behavior in a four-update pilot. [DPO pilot command](commands.md#phase-31--check-the-preference-pairs-and-pilot-dpo)
-2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference.
+2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference. [E4 training command](commands.md#phase-32--train-e4-with-dpo)
 3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5.
 4. Compare all five trained checkpoints with E0 on the same development cases, prompts, and scoring rules. Use validation results to check training progress. [Stage 3 selection scorecard](results.md#before-and-after-development-comparison)
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.

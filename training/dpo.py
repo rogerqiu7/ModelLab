@@ -1,4 +1,4 @@
-"""Check Sahara preference pairs and pilot DPO from the saved E2 adapter."""
+"""Run the Sahara DPO pilot or train E4 from the saved E2 adapter."""
 
 import argparse
 from collections import Counter
@@ -79,11 +79,16 @@ def load_pairs():
     return splits, metadata
 
 
-def select_pilot(train):
+def select_training_pairs(train, *, pilot):
     rng = random.Random(SEED)
-    selected = []
-    for task in TASKS:
-        selected.extend(rng.sample([pair for pair in train if pair["task"] == task], 4))
+    if pilot:
+        selected = []
+        for task in TASKS:
+            selected.extend(rng.sample([pair for pair in train if pair["task"] == task], 4))
+    else:
+        # E4 sees every training pair once. Shuffle a copy with a fixed seed
+        # so the order can be reproduced for the later beta comparisons.
+        selected = list(train)
     rng.shuffle(selected)
     return selected
 
@@ -149,22 +154,26 @@ def measure_validation(model, examples, ids, dtype, reference):
             "preference_accuracy": mean(gap > 0 for gap in gaps)}
 
 
-def train_pilot(adapter, revision, folder, summary):
+def train_dpo(adapter, revision, folder, summary, *, pilot):
     torch.manual_seed(SEED)
     summary["stage"] = "dataset"
     splits, summary["datasets"] = load_pairs()
-    selected = select_pilot(splits["train"])
+    selected = select_training_pairs(splits["train"], pilot=pilot)
     train_ids = [pair["id"] for pair in selected]
     validation_ids = [pair["id"] for pair in splits["validation"]]
+    updates, leftover = divmod(len(train_ids), ACCUMULATION)
+    require(updates > 0 and not leftover, "The training pairs must fill whole DPO updates.")
     summary["training_order"] = train_ids
-    summary["pilot_pairs_by_task"] = dict(Counter(pair["task"] for pair in selected))
-    print("Checked 160 training and 40 validation pairs. Using 16 training pairs.", flush=True)
+    counts_key = "pilot_pairs_by_task" if pilot else "training_pairs_by_task"
+    summary[counts_key] = dict(Counter(pair["task"] for pair in selected))
+    print(f"Checked {len(splits['train'])} training and {len(validation_ids)} validation pairs. "
+          f"Using {len(train_ids)} training pairs for {updates} updates.", flush=True)
 
     summary["stage"] = "model_load"
     base, formatter, tokenizer, dtype = load_model(MODEL, PRECISION, revision=revision)
     summary["compute_dtype"] = str(dtype)
     summary["stage"] = "token_lengths"
-    # Check all 200 pairs now, including cases reserved for the full run.
+    # Check both replies for all 200 pairs, even when the pilot uses a subset.
     examples = prepare_pairs(splits["train"] + splits["validation"], formatter, tokenizer,
                              base.config.model_type)
     longest = max(example[2].numel() for pair in examples.values() for example in pair)
@@ -190,11 +199,13 @@ def train_pilot(adapter, revision, folder, summary):
     before = adapter_state(model)
 
     summary["stage"] = "reference"
+    reference_ids = train_ids + validation_ids
+    print(f"Scoring {len(reference_ids)} pairs with frozen E2...", flush=True)
     start = perf_counter()
     # Cache E2's scores before the first update. Keep immutable scores in
     # memory and save them for inspection instead of loading a second model.
     reference = MappingProxyType(
-        cache_reference(model, examples, train_ids + validation_ids, dtype),
+        cache_reference(model, examples, reference_ids, dtype),
     )
     reference_path = folder / "reference_scores.json"
     reference_path.write_text(json.dumps({
@@ -213,7 +224,6 @@ def train_pilot(adapter, revision, folder, summary):
                                   foreach=False, fused=False)
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
-    updates = len(train_ids) // ACCUMULATION
     for step in range(updates):
         start = perf_counter()
         optimizer.zero_grad(set_to_none=True)
@@ -258,45 +268,48 @@ def train_pilot(adapter, revision, folder, summary):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pilot", action="store_true", required=True, help="Run four DPO updates.")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--pilot", action="store_true", help="Run four DPO updates.")
+    mode.add_argument("--full", action="store_true", help="Train E4 on all 160 preference pairs.")
     parser.add_argument("--training-run", type=Path, required=True, help="Completed Stage 2 E2 run.")
     args = parser.parse_args()
     args.precision = PRECISION
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
-        raise SystemExit("The DPO pilot requires a CUDA GPU with BF16 support.")
+        raise SystemExit("DPO training requires a CUDA GPU with BF16 support.")
     adapter, revision, digest = load_e2_export(args.training_run)
     config_path = adapter / "adapter_config.json"
     config_digest = fingerprint(config_path)
 
     started = datetime.now(timezone.utc)
-    run_id = f"{started:%Y%m%dT%H%M%S}-qwen3-dpo-pilot-{uuid4().hex[:8]}"
+    experiment, suffix = ("DPO pilot", "pilot") if args.pilot else ("E4", "e4")
+    run_id = f"{started:%Y%m%dT%H%M%S}-{MODEL}-dpo-{suffix}-{uuid4().hex[:8]}"
     folder = ROOT / "results" / "training" / run_id
     folder.mkdir(parents=True)
     free, total = torch.cuda.mem_get_info()
     torch.cuda.reset_peak_memory_stats()
     summary = {
-        "run_id": run_id, "experiment": "DPO pilot", "status": "incomplete",
+        "run_id": run_id, "experiment": experiment, "status": "incomplete",
         "started_at": started.isoformat(), "model_id": MODEL_IDS[MODEL],
         "model_revision": revision, "precision": PRECISION,
         "reference": {"training_run": str(args.training_run), "adapter_sha256": digest,
                       "adapter_config_sha256": config_digest},
-        "beta": BETA, "seed": SEED, "learning_rate": LEARNING_RATE,
+        "beta": BETA, "seed": SEED, "learning_rate": LEARNING_RATE, "epochs": 1,
         "pairs_per_update": ACCUMULATION, "max_sequence_tokens": MAX_LENGTH, "optimizer": "AdamW",
         "device": torch.cuda.get_device_name(), "cuda": torch.version.cuda,
         "packages": {name: version(name) for name in ("torch", "transformers", "bitsandbytes", "peft")},
         "starting_free_gib": free / GIB, "total_vram_gib": total / GIB, "updates": [],
     }
-    print(f"Recording DPO pilot in {folder}", flush=True)
+    print(f"Recording {experiment} in {folder}", flush=True)
     try:
-        prompt, trained = train_pilot(adapter, revision, folder, summary)
+        prompt, trained = train_dpo(adapter, revision, folder, summary, pilot=args.pilot)
         verify_reload(args, folder, summary, prompt, revision, trained)
         summary["stage"] = "reference_check"
         _, _, final_digest = load_e2_export(args.training_run)
         require(digest == final_digest and config_digest == fingerprint(config_path),
-                "The original E2 adapter files changed during the pilot.")
+                "The original E2 adapter files changed during DPO training.")
         summary["reference"]["source_unchanged"] = True
         summary.update(status="ok", stage="complete")
-        print("DPO pilot complete", flush=True)
+        print(f"{experiment} complete", flush=True)
     except (KeyboardInterrupt, Exception) as error:
         summary.update(status="failed", error=f"{type(error).__name__}: {error}",
                        failure_memory=memory_peaks())
@@ -307,7 +320,7 @@ def main():
         summary["elapsed_seconds"] = (finished - started).total_seconds()
         path = folder / "summary.json"
         path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-        print(f"DPO pilot summary: {path}", flush=True)
+        print(f"{experiment} summary: {path}", flush=True)
 
 
 if __name__ == "__main__":
