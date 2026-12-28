@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. The 
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. All five trained checkpoints completed the shared development benchmark. Next, review the individual replies before selecting the checkpoint for the frozen final evaluation. [Stage 3 development results](results.md#stage-34--shared-development-benchmark) · [Selection scorecard](results.md#before-and-after-development-comparison)
+**Project status:** E4 is the selected Qwen3 checkpoint. It uses all-linear QLoRA SFT followed by DPO at beta `0.1`. The settings are locked for the frozen final evaluation, which is the next step in Stage 4. [Selection and locked settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
 
 ## 1. Research objectives
 

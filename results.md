@@ -513,8 +513,63 @@ reviews, including 21 reused from the cache. [Saved scorecard](results/evaluatio
 
 Standard E2 retained the highest support correctness among the Qwen3
 checkpoints. Standard E4 tied beta 0.5 on the automatic Sahara checks
-(38/38) and beta 0.05 on general (18/25). Stage 3.5 will review the
-individual answers before model selection.
+(38/38) and beta 0.05 on general (18/25).
+
+### Stage 3.5 — What changed in the replies
+
+We compared every saved reply against E2 on the same question. The examples
+below use the supplied facts, the actual replies, and Terra's comments.
+[Saved replies and scores](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json)
+
+| Checkpoint | What got better than E2 | What got worse than E2 |
+| --- | --- | --- |
+| **E2-QV** | Explicitly offered to open a review for the broken item. | Left the product name out of the foam pillow extraction. Gave a full sentence when the general question asked for just the job title. Declared a sealed radio eligible for return before it knew the delivery date. |
+| **E4, beta 0.1** | Used the supplied delivery date to correctly say the power strip was eligible for return. Returned valid JSON for Lima and Quito, where E2 used curly quotes. Offered to open a review for a broken item, request cancellation, and check for a delivery update. | Said a refund had been issued and then said it could not confirm issuance. On a separate support case, it was less clear than E2 about which charge had posted and which was pending. |
+| **E4, beta 0.05** | Fixed the same JSON question and added the same support offers as beta 0.1. | Returned an unlisted label for an expired password-reset link. Asked whether both charges had posted in the policy case that already said one was pending. It also wrongly said the issued refund was more than 10 business days old. |
+| **E4, beta 0.5** | Fixed the power-strip decision and offered to request cancellation and check for a delivery update. | Repeated the issued-refund contradiction. It kept E2's support score on the broken-item case because it asked for details without explicitly offering to open a review. It left the Lima and Quito JSON question incorrect. |
+
+**Why E4's support average dipped.** Beta 0.1 improved three support
+replies and dipped on two. The issued-refund reply dropped from **5/5 to
+2/5**, which wiped out the three one-point gains. The pending-charge reply
+then dropped from **4/5 to 3/5**. All three DPO variants offered to request
+cancellation, but each still omitted how the customer would know it was
+confirmed.
+
+**What the judge missed.** Terra gave E2-QV **5/5** on the delivery-estimate
+reply even though its own comment noted that the reply omitted the required
+offer to check for an update. The scorecard keeps the recorded grade.
+
+Beta 0.1 remains the strongest overall candidate on the development set.
+E2 scored higher on support, and its reply about the already-issued refund
+was clearer.
+
+### Stage 3.6 — Selected checkpoint and final evaluation settings
+
+**Selected checkpoint: E4 at beta `0.1`.** It starts from 4-bit
+Qwen3-4B-Instruct-2507, uses all-linear QLoRA SFT (E2), then continues that
+adapter with DPO. E4 got **38/38** on the automatic Sahara checks and
+**18/25** on general questions, up from **37/38** and **17/25** for E2. It
+tied beta `0.5` on every Sahara score and gained one general point.
+E2 scored slightly higher on support (**4.50 vs. 4.42**). In the final
+case review, check whether E4 reports refund and charge status accurately
+and tells the customer what to do next. [E4 training run](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) · [Development scorecard](#before-and-after-development-comparison)
+
+| Setting | Locked for the pre-deployment final evaluation |
+| --- | --- |
+| Qwen3 base | `Qwen/Qwen3-4B-Instruct-2507` at revision `cdbee75f17c01a7cc42f958dc650907174af0554` |
+| E4 adapter | [Saved E4 adapter](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter). Weights SHA-256 `10fb9f75361d904c995171a8dd133cf4f1660a6b3d4986ef8cc2b8924449b6fc`. Config SHA-256 `c51e8608076000c8ca970ce59d808b377d8957761dc4ee93706fc8b9f8c8547c`. |
+| Local inference | 4-bit NF4 with double quantization and BF16 compute, `use_kernels=False`, greedy decoding, and a cap of 128 new tokens. |
+| API reference | GPT-6 Luna (`gpt-6-luna`), with a cap of 128 completion tokens and `reasoning_effort=none`. Record the model ID returned by the API. |
+| Prompts | Use the shared version 1.0 templates. Supply the same task instructions, output requirements, case facts, and applicable policies to both models. Apply any policy override supplied by a case. |
+| Scoring | Use the existing automatic checks for general questions, ticket labels, extraction, and policy decisions. Use GPT-6.1 Terra (`gpt-6.1-terra`), rubric 1.0, for policy explanations and support replies. Keep the checkpoint name out of the judge prompt and record the returned judge model ID. |
+| Held-out questions | All 50 general and 100 Sahara final cases, including 25 per Sahara task. Use the dataset and retailer-file fingerprints in the [frozen evaluation manifest](data/evaluation/manifest.json). |
+
+The evaluator, prompts, scoring rules, and model-loading code are pinned at
+repository revision `caf44d130ae19ca3ffd83465e8796e71569dc421`. The evaluation
+manifest itself is pinned at normalized-text SHA-256
+`c750bcd9d6224aecbf598310d2f77270326d44b16da6f5a418bd046162285044`.
+Stage 4 will use this setup for the final comparison. The final evaluation
+has not been run.
 
 ### Before-and-after development comparison
 
