@@ -99,9 +99,8 @@ def main():
         raise SystemExit("Evaluation encountered errors. See summary.json for details.")
 
 
-def run_evaluation(model_name, dataset, *, max_new_tokens=128, examples_per_task=None,
-                   judge=False, revision=None, adapter=None, output=RESULTS, checkpoint=None):
-    """Run a single evaluation and return its saved report and case records."""
+def load_evaluation_data(dataset, examples_per_task=None):
+    """Check the benchmark files and load the inputs used to build prompts."""
     manifest = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
     name = f"{dataset}.jsonl"
     content = (DATA / name).read_text(encoding="utf-8")
@@ -118,6 +117,13 @@ def run_evaluation(model_name, dataset, *, max_new_tokens=128, examples_per_task
     cases = list(select_cases(content, examples_per_task))
     labels = json.loads((RETAILER / "ticket_labels.json").read_text(encoding="utf-8"))["labels"]
     policies = load_policies(RETAILER / "policies.md")
+    return cases, labels, policies, manifest["version"], digest
+
+
+def run_evaluation(model_name, dataset, *, max_new_tokens=128, examples_per_task=None,
+                   judge=False, revision=None, adapter=None, output=RESULTS, checkpoint=None):
+    """Run a single evaluation and return its saved report and case records."""
+    cases, labels, policies, dataset_version, digest = load_evaluation_data(dataset, examples_per_task)
     if model_name in API_MODELS:
         generate_reply = partial(generate_api_reply, model_name, max_new_tokens=max_new_tokens)
         config = API_MODELS[model_name]
@@ -135,7 +141,7 @@ def run_evaluation(model_name, dataset, *, max_new_tokens=128, examples_per_task
     rows, failures = evaluate(cases, generate_reply, labels, policies, judge, folder)
     metrics = summarize(rows)
     summary = {"run_id": run_id, "started_at": stamp.isoformat(), "model": model,
-               "dataset": dataset, "dataset_version": manifest["version"],
+               "dataset": dataset, "dataset_version": dataset_version,
                "dataset_sha256": digest, "prompt_version": PROMPT_VERSION,
                "max_new_tokens": max_new_tokens, "examples_per_task": examples_per_task,
                "planned_cases": len(cases), "recorded_cases": len(rows),

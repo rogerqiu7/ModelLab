@@ -33,6 +33,11 @@ def load_e2_export(training_run):
             or summary.get("settings", {}).get("precision") != "4bit"
             or not summary.get("reload", {}).get("adapter_weights_match")):
         raise ValueError("Select a completed 4-bit Qwen3 E2 training run with a verified reload.")
+    return load_adapter_export(training_run, summary)
+
+
+def load_adapter_export(training_run, summary):
+    """Match the exported weights to a pinned Qwen3 base and fingerprint them."""
     adapter = training_run / "adapter"
     config = json.loads((adapter / "adapter_config.json").read_text(encoding="utf-8"))
     revision = summary.get("model_revision")

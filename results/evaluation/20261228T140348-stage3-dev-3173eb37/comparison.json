@@ -1,0 +1,120 @@
+{
+  "baseline_comparison": "results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.json",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "e2_adapter_sha256": "0df865d656e236720a12bc4ec0409aacb4259f00574b20040c16db84e2ab7ea2",
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0"
+  },
+  "checkpoints": {
+    "E2-QV": {
+      "training_run": "results/training/20261228T133128-qwen3-4bit-e2-qv-23a225aa",
+      "adapter": "results/training/20261228T133128-qwen3-4bit-e2-qv-23a225aa/adapter",
+      "sha256": "babbcb9061aae14520822bff8e91f88af5ad44afb165b4cf2f3ea27e2d9bb35d"
+    },
+    "E4": {
+      "training_run": "results/training/20261227T222838-qwen3-dpo-e4-9aa209c2",
+      "adapter": "results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter",
+      "sha256": "10fb9f75361d904c995171a8dd133cf4f1660a6b3d4986ef8cc2b8924449b6fc"
+    },
+    "E4-beta-0.05": {
+      "training_run": "results/training/20261228T134017-qwen3-dpo-e4-beta-0.05-7ca44201",
+      "adapter": "results/training/20261228T134017-qwen3-dpo-e4-beta-0.05-7ca44201/adapter",
+      "sha256": "7ad3dd391b2268eee510bbc7f4f1888466e3d5fcf542ec1a88af34240c6af575"
+    },
+    "E4-beta-0.5": {
+      "training_run": "results/training/20261228T134700-qwen3-dpo-e4-beta-0.5-42aa6726",
+      "adapter": "results/training/20261228T134700-qwen3-dpo-e4-beta-0.5-42aa6726/adapter",
+      "sha256": "29c6276b82cd4bce15e9e065db98e7708d2cabaafe5b346d01b2a0a33086278c"
+    }
+  },
+  "runs": {
+    "E0": {
+      "general_dev": "results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181126-e0-general_dev-9fa15f5b",
+      "sahara_dev": "results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181202-e0-sahara_dev-03dbba50"
+    },
+    "Luna": {
+      "general_dev": "results/evaluation/20261224T171904-luna-general_dev-491e4340",
+      "sahara_dev": "results/evaluation/20261224T172715-luna-sahara_dev-06627e76"
+    },
+    "E2": {
+      "general_dev": "results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2",
+      "sahara_dev": "results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d"
+    },
+    "E2-QV": {
+      "general_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T140359-e2-qv-general_dev-69641c7c",
+      "sahara_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T140433-e2-qv-sahara_dev-090ea25e"
+    },
+    "E4": {
+      "general_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T140704-e4-general_dev-397c4848",
+      "sahara_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T140751-e4-sahara_dev-f797f3db"
+    },
+    "E4-beta-0.05": {
+      "general_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T141040-e4-beta-0.05-general_dev-e9582d40",
+      "sahara_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T141128-e4-beta-0.05-sahara_dev-958122c3"
+    },
+    "E4-beta-0.5": {
+      "general_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T141409-e4-beta-0.5-general_dev-531b0542",
+      "sahara_dev": "results/evaluation/20261228T140348-stage3-dev-3173eb37/20261228T141451-e4-beta-0.5-sahara_dev-01ce5341"
+    }
+  },
+  "scores": {
+    "E0": {
+      "general": 15,
+      "ticket_classification": 13,
+      "information_extraction": 9,
+      "policy_qa": 5,
+      "policy_review": 3.0833333333333335,
+      "support_review": 3.5833333333333335
+    },
+    "Luna": {
+      "general": 23,
+      "ticket_classification": 13,
+      "information_extraction": 12,
+      "policy_qa": 8,
+      "policy_review": 3.9166666666666665,
+      "support_review": 4.75
+    },
+    "E2": {
+      "general": 17,
+      "ticket_classification": 13,
+      "information_extraction": 13,
+      "policy_qa": 11,
+      "policy_review": 4.75,
+      "support_review": 4.5
+    },
+    "E2-QV": {
+      "general": 16,
+      "ticket_classification": 13,
+      "information_extraction": 12,
+      "policy_qa": 11,
+      "policy_review": 4.583333333333333,
+      "support_review": 3.9166666666666665
+    },
+    "E4": {
+      "general": 18,
+      "ticket_classification": 13,
+      "information_extraction": 13,
+      "policy_qa": 12,
+      "policy_review": 4.916666666666667,
+      "support_review": 4.416666666666667
+    },
+    "E4-beta-0.05": {
+      "general": 18,
+      "ticket_classification": 12,
+      "information_extraction": 13,
+      "policy_qa": 10,
+      "policy_review": 4.416666666666667,
+      "support_review": 4.333333333333333
+    },
+    "E4-beta-0.5": {
+      "general": 17,
+      "ticket_classification": 13,
+      "information_extraction": 13,
+      "policy_qa": 12,
+      "policy_review": 4.916666666666667,
+      "support_review": 4.416666666666667
+    }
+  }
+}

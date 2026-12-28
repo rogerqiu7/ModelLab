@@ -424,3 +424,32 @@ Each command writes a new folder under `results/training/` with
 `summary.json` and `adapter/`. The DPO folders also contain
 `reference_scores.json`. Stage 3.4 scores the answers these three
 checkpoints generate on the shared development benchmark.
+
+## Phase 3.4 — Compare the four new checkpoints
+
+From the repository root, activate the verified environment if needed.
+Use the four completed training runs below, the saved E0, E2, and Luna
+development runs, and the OpenAI key in `.env` for Terra.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m evaluation.compare_stage3 --allow-api `
+  --e2-qv-run results/training/20261228T133128-qwen3-4bit-e2-qv-23a225aa `
+  --e4-run results/training/20261227T222838-qwen3-dpo-e4-9aa209c2 `
+  --beta-0.05-run results/training/20261228T134017-qwen3-dpo-e4-beta-0.05-7ca44201 `
+  --beta-0.5-run results/training/20261228T134700-qwen3-dpo-e4-beta-0.5-42aa6726
+```
+
+Each checkpoint answers the same 25 general and 50 Sahara development
+questions locally. The command verifies the prompts, answer keys, and
+scoring settings against the saved runs. `--allow-api` permits up to 96
+Terra reviews for the policy explanations and support replies. The command
+reuses identical cached reviews.
+
+Look for eight evaluations, two suites per checkpoint, followed by
+`Stage 3 development comparison complete`. Open the printed `comparison.md`
+under `results/evaluation/<timestamp>-stage3-dev-<suffix>/` for the seven
+scorecard rows. `comparison.json` records the adapter checksums, judge,
+scores, and run paths. Each new suite folder contains `summary.json` and
+`cases.jsonl` with the individual replies and scores for Stage 3.5.
+Use the completed comparison to fill the four pending rows in `results.md`.

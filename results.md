@@ -491,17 +491,42 @@ the lowest DPO loss. Each beta scales that loss differently. Stage 3.4 will
 compare the answers all four new checkpoints generate on the same 75
 development questions.
 
+### Stage 3.4 — Shared development benchmark
+
+All four checkpoints completed the same 25 general and 50 Sahara questions
+as E2. The saved runs match the case IDs, prompts, answer keys, and scoring
+settings. The four runs produced 300 answers and completed all 96 Terra
+reviews, including 21 reused from the cache. [Saved scorecard](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.md) · [Run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Evaluation command](commands.md#phase-34--compare-the-four-new-checkpoints)
+
+- **E2-QV** matched E2 on ticket labels and policy decisions. It missed one
+  more general question and one more extraction case, and support
+  correctness fell from 4.50 to 3.92.
+- **E4, beta 0.1** fixed one general question and E2's only policy decision
+  miss while retaining perfect ticket labels and extraction. Terra's policy
+  correctness rose from 4.75 to 4.92, and support fell from 4.50 to 4.42.
+- **E4, beta 0.05** fixed the same general question as standard E4 but
+  newly missed one ticket label and one policy decision. It retained 13/13
+  extraction, and both Terra correctness averages fell.
+- **E4, beta 0.5** fixed E2's only policy decision miss and matched E2 on
+  general questions, ticket labels, and extraction. It matched standard E4
+  on every Sahara score.
+
+Standard E2 retained the highest support correctness among the Qwen3
+checkpoints. Standard E4 tied beta 0.5 on the automatic Sahara checks
+(38/38) and beta 0.05 on general (18/25). Stage 3.5 will review the
+individual answers before model selection.
+
 ### Before-and-after development comparison
 
-Question marks indicate pending scores. Both QLoRA fine-tuning runs start from
-the original 4-bit Qwen3. All three DPO runs start from the standard E2 adapter.
+Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three
+DPO runs start from the standard E2 adapter.
 
 | Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
 | [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
-| E2 variant — QLoRA fine-tuning, query and value layers only | ? | ? | ? | ? | ? | ? |
-| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | ? | ? | ? | ? | ? | ? |
-| E4 variant — E2 followed by DPO, beta 0.05 | ? | ? | ? | ? | ? | ? |
-| E4 variant — E2 followed by DPO, beta 0.5 | ? | ? | ? | ? | ? | ? |
+| E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
+| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
+| E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
+| E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
