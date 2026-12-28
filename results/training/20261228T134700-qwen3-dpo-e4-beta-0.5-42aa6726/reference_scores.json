@@ -1,0 +1,802 @@
+{
+  "sft-cancel_no_shipping_status-2-policy_qa": {
+    "chosen": -0.47757187485694885,
+    "rejected": -53.06144714355469
+  },
+  "sft-cancel_no_shipping_status-3-policy_qa": {
+    "chosen": -0.4688229560852051,
+    "rejected": -52.934654235839844
+  },
+  "sft-wrong_item_known-1-support_reply": {
+    "chosen": -11.25119400024414,
+    "rejected": -43.630287170410156
+  },
+  "sft-charges_unknown-4-policy_qa": {
+    "chosen": -15.905937194824219,
+    "rejected": -34.44112777709961
+  },
+  "sft-missing_after_search-2-ticket_classification": {
+    "chosen": -0.0005631836829707026,
+    "rejected": -27.334178924560547
+  },
+  "sft-return_missing_date-3-policy_qa": {
+    "chosen": -2.3252227306365967,
+    "rejected": -40.44410705566406
+  },
+  "sft-return_awaits_inspection-1-policy_qa": {
+    "chosen": -1.4968928098678589,
+    "rejected": -44.800907135009766
+  },
+  "sft-damage_details_missing-3-policy_qa": {
+    "chosen": -20.421539306640625,
+    "rejected": -58.24513626098633
+  },
+  "sft-opened_return-2-support_reply": {
+    "chosen": -52.29658508300781,
+    "rejected": -27.74313735961914
+  },
+  "sft-damage_details_missing-4-policy_qa": {
+    "chosen": -20.51108169555664,
+    "rejected": -59.91938781738281
+  },
+  "sft-missing_after_search-1-policy_qa": {
+    "chosen": -1.3990552425384521,
+    "rejected": -58.725894927978516
+  },
+  "sft-cancel_no_shipping_status-3-ticket_classification": {
+    "chosen": -0.0005662422045134008,
+    "rejected": -25.64252471923828
+  },
+  "sft-refund_aging-1-support_reply": {
+    "chosen": -41.002723693847656,
+    "rejected": -37.591453552246094
+  },
+  "sft-charges_unknown-2-policy_qa": {
+    "chosen": -16.541122436523438,
+    "rejected": -33.04895782470703
+  },
+  "sft-cancel_unshipped-1-information_extraction": {
+    "chosen": -4.422879695892334,
+    "rejected": -11.775045394897461
+  },
+  "sft-wrong_item_known-5-ticket_classification": {
+    "chosen": -0.00010549814032856375,
+    "rejected": -26.270923614501953
+  },
+  "sft-damage_details_missing-2-support_reply": {
+    "chosen": -23.545490264892578,
+    "rejected": -58.30268096923828
+  },
+  "sft-return_awaits_inspection-1-information_extraction": {
+    "chosen": -4.03178071975708,
+    "rejected": -9.995809555053711
+  },
+  "sft-late_with_estimate-2-ticket_classification": {
+    "chosen": -0.000269393902271986,
+    "rejected": -29.064796447753906
+  },
+  "sft-late_without_estimate-3-ticket_classification": {
+    "chosen": -0.0001294570683967322,
+    "rejected": -32.020057678222656
+  },
+  "sft-refund_aging-4-policy_qa": {
+    "chosen": -12.419744491577148,
+    "rejected": -33.23906326293945
+  },
+  "sft-two_posted-4-policy_qa": {
+    "chosen": -6.656542778015137,
+    "rejected": -48.56037139892578
+  },
+  "sft-damage_details_missing-2-information_extraction": {
+    "chosen": -1.211180567741394,
+    "rejected": -20.169036865234375
+  },
+  "sft-late_without_estimate-3-support_reply": {
+    "chosen": -36.36820983886719,
+    "rejected": -39.05364227294922
+  },
+  "sft-cancel_unshipped-3-ticket_classification": {
+    "chosen": -0.00023601435532327741,
+    "rejected": -26.480140686035156
+  },
+  "sft-cancel_unshipped-2-support_reply": {
+    "chosen": -4.376188278198242,
+    "rejected": -30.725683212280273
+  },
+  "sft-missing_first_check-1-support_reply": {
+    "chosen": -10.729994773864746,
+    "rejected": -36.68299102783203
+  },
+  "sft-missing_first_check-4-ticket_classification": {
+    "chosen": -0.00035866699181497097,
+    "rejected": -27.04589080810547
+  },
+  "sft-late_with_estimate-5-support_reply": {
+    "chosen": -35.50318145751953,
+    "rejected": -36.44188690185547
+  },
+  "sft-return_missing_date-3-support_reply": {
+    "chosen": -10.420726776123047,
+    "rejected": -36.19487762451172
+  },
+  "sft-return_last_day-1-support_reply": {
+    "chosen": -40.36076354980469,
+    "rejected": -19.212060928344727
+  },
+  "sft-missing_after_search-5-ticket_classification": {
+    "chosen": -0.0006407465552911162,
+    "rejected": -26.682029724121094
+  },
+  "sft-return_last_day-5-ticket_classification": {
+    "chosen": -0.00025342334993183613,
+    "rejected": -26.270599365234375
+  },
+  "sft-cancel_unshipped-3-policy_qa": {
+    "chosen": -3.4985899925231934,
+    "rejected": -28.781949996948242
+  },
+  "sft-wrong_item_known-4-ticket_classification": {
+    "chosen": -0.00012206741666886955,
+    "rejected": -26.177501678466797
+  },
+  "sft-refund_aging-5-information_extraction": {
+    "chosen": -0.937490701675415,
+    "rejected": -20.83916473388672
+  },
+  "sft-damage_details_missing-1-policy_qa": {
+    "chosen": -23.027406692504883,
+    "rejected": -59.04710388183594
+  },
+  "sft-late_with_estimate-3-support_reply": {
+    "chosen": -37.61294937133789,
+    "rejected": -34.29939270019531
+  },
+  "sft-return_missing_date-2-ticket_classification": {
+    "chosen": -0.0002823868999257684,
+    "rejected": -27.106107711791992
+  },
+  "sft-missing_first_check-3-policy_qa": {
+    "chosen": -0.1965196281671524,
+    "rejected": -43.680381774902344
+  },
+  "sft-return_awaits_inspection-4-support_reply": {
+    "chosen": -6.512223243713379,
+    "rejected": -46.917274475097656
+  },
+  "sft-late_with_estimate-2-policy_qa": {
+    "chosen": -1.0698447227478027,
+    "rejected": -42.42462921142578
+  },
+  "sft-charges_unknown-5-support_reply": {
+    "chosen": -14.845266342163086,
+    "rejected": -34.29896545410156
+  },
+  "sft-cancel_unshipped-5-ticket_classification": {
+    "chosen": -0.0007770986994728446,
+    "rejected": -24.84674835205078
+  },
+  "sft-return_missing_date-4-support_reply": {
+    "chosen": -12.691436767578125,
+    "rejected": -36.925086975097656
+  },
+  "sft-late_without_estimate-2-ticket_classification": {
+    "chosen": -0.00015663508384022862,
+    "rejected": -29.675628662109375
+  },
+  "sft-opened_return-4-policy_qa": {
+    "chosen": -20.439029693603516,
+    "rejected": -32.22737121582031
+  },
+  "sft-refund_aging-2-ticket_classification": {
+    "chosen": -0.00016307173063978553,
+    "rejected": -29.21970558166504
+  },
+  "sft-cancel_unshipped-5-policy_qa": {
+    "chosen": -3.292910575866699,
+    "rejected": -28.009902954101562
+  },
+  "sft-return_last_day-3-information_extraction": {
+    "chosen": -0.8937272429466248,
+    "rejected": -21.186819076538086
+  },
+  "sft-return_last_day-5-information_extraction": {
+    "chosen": -0.8727144002914429,
+    "rejected": -21.410200119018555
+  },
+  "sft-refund_aging-4-information_extraction": {
+    "chosen": -1.3001234531402588,
+    "rejected": -19.699054718017578
+  },
+  "sft-missing_first_check-5-information_extraction": {
+    "chosen": -0.796047031879425,
+    "rejected": -21.709264755249023
+  },
+  "sft-damage_details_missing-3-ticket_classification": {
+    "chosen": -0.00027785508427768946,
+    "rejected": -25.332975387573242
+  },
+  "sft-opened_return-4-ticket_classification": {
+    "chosen": -0.000423971563577652,
+    "rejected": -25.767240524291992
+  },
+  "sft-late_without_estimate-5-support_reply": {
+    "chosen": -35.8890380859375,
+    "rejected": -41.19183349609375
+  },
+  "sft-return_awaits_inspection-2-policy_qa": {
+    "chosen": -1.4361944198608398,
+    "rejected": -44.22140884399414
+  },
+  "sft-late_with_estimate-4-information_extraction": {
+    "chosen": -1.2984119653701782,
+    "rejected": -20.199796676635742
+  },
+  "sft-charges_unknown-2-support_reply": {
+    "chosen": -13.944293975830078,
+    "rejected": -31.85394859313965
+  },
+  "sft-return_awaits_inspection-5-support_reply": {
+    "chosen": -7.187355041503906,
+    "rejected": -46.13389587402344
+  },
+  "sft-return_missing_date-1-ticket_classification": {
+    "chosen": -0.0004273129743523896,
+    "rejected": -27.060821533203125
+  },
+  "sft-return_missing_date-2-information_extraction": {
+    "chosen": -1.2308690547943115,
+    "rejected": -20.00458335876465
+  },
+  "sft-return_awaits_inspection-4-information_extraction": {
+    "chosen": -1.3085304498672485,
+    "rejected": -15.960588455200195
+  },
+  "sft-missing_first_check-3-information_extraction": {
+    "chosen": -0.8541667461395264,
+    "rejected": -22.217103958129883
+  },
+  "sft-return_awaits_inspection-3-information_extraction": {
+    "chosen": -0.9787311553955078,
+    "rejected": -20.05705451965332
+  },
+  "sft-late_with_estimate-3-policy_qa": {
+    "chosen": -1.2138197422027588,
+    "rejected": -42.75603103637695
+  },
+  "sft-cancel_no_shipping_status-1-support_reply": {
+    "chosen": -12.174699783325195,
+    "rejected": -49.12852096557617
+  },
+  "sft-missing_after_search-5-information_extraction": {
+    "chosen": -1.5857380628585815,
+    "rejected": -18.195642471313477
+  },
+  "sft-charges_unknown-5-information_extraction": {
+    "chosen": -1.0065830945968628,
+    "rejected": -21.230520248413086
+  },
+  "sft-return_last_day-2-ticket_classification": {
+    "chosen": -0.00022040594194550067,
+    "rejected": -26.070777893066406
+  },
+  "sft-cancel_unshipped-2-policy_qa": {
+    "chosen": -3.7091329097747803,
+    "rejected": -29.43411636352539
+  },
+  "sft-cancel_no_shipping_status-1-ticket_classification": {
+    "chosen": -0.0007110314327292144,
+    "rejected": -27.69092559814453
+  },
+  "sft-refund_aging-5-ticket_classification": {
+    "chosen": -0.0001751110248733312,
+    "rejected": -28.57805633544922
+  },
+  "sft-cancel_no_shipping_status-4-information_extraction": {
+    "chosen": -1.4857969284057617,
+    "rejected": -19.547691345214844
+  },
+  "sft-two_posted-3-ticket_classification": {
+    "chosen": -0.00025628338335081935,
+    "rejected": -22.756343841552734
+  },
+  "sft-missing_first_check-4-information_extraction": {
+    "chosen": -1.2987887859344482,
+    "rejected": -20.39098358154297
+  },
+  "sft-late_with_estimate-3-ticket_classification": {
+    "chosen": -0.0002476968220435083,
+    "rejected": -28.790851593017578
+  },
+  "sft-missing_first_check-2-information_extraction": {
+    "chosen": -1.313929557800293,
+    "rejected": -20.83429527282715
+  },
+  "sft-return_missing_date-1-information_extraction": {
+    "chosen": -4.173968315124512,
+    "rejected": -12.694931030273438
+  },
+  "sft-opened_return-1-ticket_classification": {
+    "chosen": -0.000241980524151586,
+    "rejected": -27.906362533569336
+  },
+  "sft-opened_return-3-support_reply": {
+    "chosen": -52.10406494140625,
+    "rejected": -26.439922332763672
+  },
+  "sft-opened_return-1-support_reply": {
+    "chosen": -53.744747161865234,
+    "rejected": -25.899200439453125
+  },
+  "sft-opened_return-5-information_extraction": {
+    "chosen": -0.832951009273529,
+    "rejected": -22.61614990234375
+  },
+  "sft-charges_unknown-4-information_extraction": {
+    "chosen": -1.3138651847839355,
+    "rejected": -19.38814353942871
+  },
+  "sft-return_missing_date-4-policy_qa": {
+    "chosen": -1.5455195903778076,
+    "rejected": -39.485694885253906
+  },
+  "sft-missing_first_check-5-support_reply": {
+    "chosen": -11.096582412719727,
+    "rejected": -38.53384017944336
+  },
+  "sft-missing_after_search-3-information_extraction": {
+    "chosen": -1.3954737186431885,
+    "rejected": -19.767072677612305
+  },
+  "sft-refund_aging-1-policy_qa": {
+    "chosen": -12.223678588867188,
+    "rejected": -32.4340934753418
+  },
+  "sft-late_with_estimate-5-ticket_classification": {
+    "chosen": -0.00020490746828727424,
+    "rejected": -28.153194427490234
+  },
+  "sft-charges_unknown-5-policy_qa": {
+    "chosen": -15.874266624450684,
+    "rejected": -35.910362243652344
+  },
+  "sft-two_posted-3-support_reply": {
+    "chosen": -30.96206283569336,
+    "rejected": -40.404605865478516
+  },
+  "sft-two_posted-4-information_extraction": {
+    "chosen": -1.5892215967178345,
+    "rejected": -19.614656448364258
+  },
+  "sft-opened_return-5-ticket_classification": {
+    "chosen": -0.05513926222920418,
+    "rejected": -19.910112380981445
+  },
+  "sft-charges_unknown-4-support_reply": {
+    "chosen": -13.902019500732422,
+    "rejected": -33.09030532836914
+  },
+  "sft-late_without_estimate-5-information_extraction": {
+    "chosen": -1.0045362710952759,
+    "rejected": -20.409645080566406
+  },
+  "sft-missing_after_search-2-policy_qa": {
+    "chosen": -1.6370964050292969,
+    "rejected": -58.21007537841797
+  },
+  "sft-cancel_no_shipping_status-4-support_reply": {
+    "chosen": -13.235875129699707,
+    "rejected": -49.34449768066406
+  },
+  "sft-wrong_item_known-2-policy_qa": {
+    "chosen": -0.23692870140075684,
+    "rejected": -62.240238189697266
+  },
+  "sft-charges_unknown-2-information_extraction": {
+    "chosen": -1.4001555442810059,
+    "rejected": -19.9151668548584
+  },
+  "sft-cancel_no_shipping_status-5-information_extraction": {
+    "chosen": -0.9380232691764832,
+    "rejected": -17.417034149169922
+  },
+  "sft-late_without_estimate-4-policy_qa": {
+    "chosen": -1.2535618543624878,
+    "rejected": -54.9699592590332
+  },
+  "sft-missing_first_check-1-ticket_classification": {
+    "chosen": -0.0002745187084656209,
+    "rejected": -27.874996185302734
+  },
+  "sft-return_last_day-1-ticket_classification": {
+    "chosen": -0.0002475826477166265,
+    "rejected": -26.594623565673828
+  },
+  "sft-return_missing_date-2-support_reply": {
+    "chosen": -9.924131393432617,
+    "rejected": -40.068328857421875
+  },
+  "sft-damage_details_missing-4-support_reply": {
+    "chosen": -22.47455596923828,
+    "rejected": -54.859825134277344
+  },
+  "sft-cancel_no_shipping_status-5-ticket_classification": {
+    "chosen": -0.0005540924030356109,
+    "rejected": -26.854145050048828
+  },
+  "sft-cancel_no_shipping_status-4-ticket_classification": {
+    "chosen": -0.0005810349248349667,
+    "rejected": -25.377050399780273
+  },
+  "sft-damage_details_missing-5-information_extraction": {
+    "chosen": -0.936594545841217,
+    "rejected": -22.70625114440918
+  },
+  "sft-return_last_day-5-policy_qa": {
+    "chosen": -19.5452880859375,
+    "rejected": -20.34832000732422
+  },
+  "sft-two_posted-4-support_reply": {
+    "chosen": -32.539451599121094,
+    "rejected": -40.717369079589844
+  },
+  "sft-opened_return-1-information_extraction": {
+    "chosen": -3.8958935737609863,
+    "rejected": -13.20986557006836
+  },
+  "sft-damage_details_missing-1-information_extraction": {
+    "chosen": -4.001951694488525,
+    "rejected": -13.912185668945312
+  },
+  "sft-late_with_estimate-5-information_extraction": {
+    "chosen": -1.026515007019043,
+    "rejected": -22.227928161621094
+  },
+  "sft-wrong_item_known-3-policy_qa": {
+    "chosen": -0.21486008167266846,
+    "rejected": -59.64043426513672
+  },
+  "sft-damage_details_missing-4-information_extraction": {
+    "chosen": -1.1289877891540527,
+    "rejected": -19.963064193725586
+  },
+  "sft-cancel_unshipped-1-support_reply": {
+    "chosen": -3.8999574184417725,
+    "rejected": -29.86929702758789
+  },
+  "sft-late_without_estimate-3-policy_qa": {
+    "chosen": -1.034507155418396,
+    "rejected": -55.08045959472656
+  },
+  "sft-charges_unknown-1-information_extraction": {
+    "chosen": -3.6636698246002197,
+    "rejected": -12.395143508911133
+  },
+  "sft-refund_aging-2-support_reply": {
+    "chosen": -40.80554962158203,
+    "rejected": -37.89484405517578
+  },
+  "sft-cancel_no_shipping_status-4-policy_qa": {
+    "chosen": -0.4700366258621216,
+    "rejected": -52.36423873901367
+  },
+  "sft-opened_return-3-ticket_classification": {
+    "chosen": -0.0003332794294692576,
+    "rejected": -26.3016357421875
+  },
+  "sft-two_posted-2-policy_qa": {
+    "chosen": -6.991641044616699,
+    "rejected": -47.62360763549805
+  },
+  "sft-opened_return-4-information_extraction": {
+    "chosen": -1.2981070280075073,
+    "rejected": -20.51332664489746
+  },
+  "sft-missing_after_search-1-information_extraction": {
+    "chosen": -5.451313495635986,
+    "rejected": -11.765361785888672
+  },
+  "sft-missing_first_check-3-ticket_classification": {
+    "chosen": -0.00048177631106227636,
+    "rejected": -27.613542556762695
+  },
+  "sft-damage_details_missing-1-ticket_classification": {
+    "chosen": -0.0002655771968420595,
+    "rejected": -23.469709396362305
+  },
+  "sft-return_awaits_inspection-3-ticket_classification": {
+    "chosen": -0.00016021178453229368,
+    "rejected": -30.159740447998047
+  },
+  "sft-cancel_unshipped-3-information_extraction": {
+    "chosen": -1.0482850074768066,
+    "rejected": -22.082292556762695
+  },
+  "sft-cancel_no_shipping_status-5-support_reply": {
+    "chosen": -9.38957691192627,
+    "rejected": -50.611289978027344
+  },
+  "sft-cancel_unshipped-4-ticket_classification": {
+    "chosen": -0.0002839269582182169,
+    "rejected": -26.04445457458496
+  },
+  "sft-cancel_no_shipping_status-1-information_extraction": {
+    "chosen": -4.076493740081787,
+    "rejected": -9.793004989624023
+  },
+  "sft-cancel_unshipped-4-information_extraction": {
+    "chosen": -1.4978771209716797,
+    "rejected": -19.7702693939209
+  },
+  "sft-cancel_no_shipping_status-3-support_reply": {
+    "chosen": -10.523768424987793,
+    "rejected": -49.4445686340332
+  },
+  "sft-two_posted-2-ticket_classification": {
+    "chosen": -0.00026367034297436476,
+    "rejected": -23.059898376464844
+  },
+  "sft-late_without_estimate-4-ticket_classification": {
+    "chosen": -0.00013792028767056763,
+    "rejected": -30.244354248046875
+  },
+  "sft-missing_first_check-1-policy_qa": {
+    "chosen": -0.17182672023773193,
+    "rejected": -42.75560760498047
+  },
+  "sft-missing_after_search-3-ticket_classification": {
+    "chosen": -0.0006071482202969491,
+    "rejected": -26.34819793701172
+  },
+  "sft-late_without_estimate-5-policy_qa": {
+    "chosen": -0.9569281935691833,
+    "rejected": -55.068092346191406
+  },
+  "sft-opened_return-5-policy_qa": {
+    "chosen": -20.694652557373047,
+    "rejected": -33.05124282836914
+  },
+  "sft-missing_after_search-2-support_reply": {
+    "chosen": -32.50737380981445,
+    "rejected": -60.50223922729492
+  },
+  "sft-wrong_item_known-5-support_reply": {
+    "chosen": -11.416089057922363,
+    "rejected": -43.623966217041016
+  },
+  "sft-late_with_estimate-5-policy_qa": {
+    "chosen": -1.1392428874969482,
+    "rejected": -42.796592712402344
+  },
+  "sft-return_missing_date-5-ticket_classification": {
+    "chosen": -0.00036069354973733425,
+    "rejected": -26.68398666381836
+  },
+  "sft-missing_first_check-2-policy_qa": {
+    "chosen": -0.21378245949745178,
+    "rejected": -44.06532287597656
+  },
+  "sft-late_without_estimate-1-policy_qa": {
+    "chosen": -0.895929217338562,
+    "rejected": -54.89809799194336
+  },
+  "sft-return_missing_date-5-policy_qa": {
+    "chosen": -2.013543128967285,
+    "rejected": -39.59785079956055
+  },
+  "sft-two_posted-5-support_reply": {
+    "chosen": -30.791467666625977,
+    "rejected": -41.44465637207031
+  },
+  "sft-charges_unknown-1-support_reply": {
+    "chosen": -15.828441619873047,
+    "rejected": -34.680355072021484
+  },
+  "sft-opened_return-3-information_extraction": {
+    "chosen": -0.8718031048774719,
+    "rejected": -23.2902889251709
+  },
+  "sft-return_awaits_inspection-3-support_reply": {
+    "chosen": -7.328010082244873,
+    "rejected": -47.11664581298828
+  },
+  "sft-opened_return-2-ticket_classification": {
+    "chosen": -0.00026987140881828964,
+    "rejected": -27.80194091796875
+  },
+  "sft-return_awaits_inspection-2-support_reply": {
+    "chosen": -6.7688517570495605,
+    "rejected": -45.42243957519531
+  },
+  "sft-missing_after_search-4-support_reply": {
+    "chosen": -30.880964279174805,
+    "rejected": -58.59516143798828
+  },
+  "sft-return_last_day-4-ticket_classification": {
+    "chosen": -0.0003096811706200242,
+    "rejected": -25.211885452270508
+  },
+  "sft-damage_details_missing-5-support_reply": {
+    "chosen": -22.499408721923828,
+    "rejected": -56.40564727783203
+  },
+  "sft-missing_after_search-3-policy_qa": {
+    "chosen": -1.3939142227172852,
+    "rejected": -58.64487838745117
+  },
+  "sft-opened_return-5-support_reply": {
+    "chosen": -51.877933502197266,
+    "rejected": -27.704849243164062
+  },
+  "sft-refund_aging-3-information_extraction": {
+    "chosen": -1.0287739038467407,
+    "rejected": -19.934112548828125
+  },
+  "sft-two_posted-1-information_extraction": {
+    "chosen": -3.923302173614502,
+    "rejected": -13.519266128540039
+  },
+  "sft-wrong_item_known-5-policy_qa": {
+    "chosen": -0.23885604739189148,
+    "rejected": -57.64503479003906
+  },
+  "sft-unknown_seal-2-information_extraction": {
+    "chosen": -1.4069792032241821,
+    "rejected": -19.74207878112793
+  },
+  "sft-damage_description_known-2-information_extraction": {
+    "chosen": -1.1403279304504395,
+    "rejected": -18.170738220214844
+  },
+  "sft-sealed_after_window-2-information_extraction": {
+    "chosen": -6.786803245544434,
+    "rejected": -25.174636840820312
+  },
+  "sft-unknown_seal-2-ticket_classification": {
+    "chosen": -0.06418125331401825,
+    "rejected": -20.573387145996094
+  },
+  "sft-one_charge_pending-1-support_reply": {
+    "chosen": -54.01698303222656,
+    "rejected": -59.34709930419922
+  },
+  "sft-cancel_already_shipped-1-information_extraction": {
+    "chosen": -4.392968654632568,
+    "rejected": -9.759098052978516
+  },
+  "sft-refund_status_missing-1-policy_qa": {
+    "chosen": -19.15622329711914,
+    "rejected": -41.182861328125
+  },
+  "sft-missing_after_neighbor_check-1-ticket_classification": {
+    "chosen": -0.0005197997088544071,
+    "rejected": -28.090669631958008
+  },
+  "sft-sealed_after_window-1-policy_qa": {
+    "chosen": -14.786880493164062,
+    "rejected": -46.05653381347656
+  },
+  "sft-refund_in_window-1-support_reply": {
+    "chosen": -48.913475036621094,
+    "rejected": -47.326744079589844
+  },
+  "sft-unknown_seal-2-support_reply": {
+    "chosen": -29.463897705078125,
+    "rejected": -43.01359558105469
+  },
+  "sft-one_charge_pending-2-information_extraction": {
+    "chosen": -1.3269706964492798,
+    "rejected": -20.13653564453125
+  },
+  "sft-damage_description_known-1-support_reply": {
+    "chosen": -54.2857666015625,
+    "rejected": -31.31127166748047
+  },
+  "sft-cancel_already_shipped-2-ticket_classification": {
+    "chosen": -0.0004197921953164041,
+    "rejected": -27.705951690673828
+  },
+  "sft-missing_after_neighbor_check-2-policy_qa": {
+    "chosen": -15.444643020629883,
+    "rejected": -65.88037109375
+  },
+  "sft-refund_in_window-1-ticket_classification": {
+    "chosen": -0.00011491485201986507,
+    "rejected": -29.179777145385742
+  },
+  "sft-refund_in_window-2-policy_qa": {
+    "chosen": -22.438615798950195,
+    "rejected": -52.5765495300293
+  },
+  "sft-unknown_seal-2-policy_qa": {
+    "chosen": -4.128795623779297,
+    "rejected": -44.00762939453125
+  },
+  "sft-damage_description_known-2-support_reply": {
+    "chosen": -53.695152282714844,
+    "rejected": -33.30422592163086
+  },
+  "sft-refund_in_window-2-support_reply": {
+    "chosen": -47.919334411621094,
+    "rejected": -47.62982177734375
+  },
+  "sft-sealed_after_window-1-ticket_classification": {
+    "chosen": -6.981574535369873,
+    "rejected": -28.805686950683594
+  },
+  "sft-refund_status_missing-1-support_reply": {
+    "chosen": -61.91260528564453,
+    "rejected": -47.263919830322266
+  },
+  "sft-missing_after_neighbor_check-2-support_reply": {
+    "chosen": -28.99747657775879,
+    "rejected": -60.43476867675781
+  },
+  "sft-unknown_seal-1-ticket_classification": {
+    "chosen": -0.0002858435909729451,
+    "rejected": -25.815759658813477
+  },
+  "sft-damage_description_known-1-information_extraction": {
+    "chosen": -3.9047892093658447,
+    "rejected": -12.827337265014648
+  },
+  "sft-sealed_after_window-1-information_extraction": {
+    "chosen": -8.140058517456055,
+    "rejected": -16.634708404541016
+  },
+  "sft-refund_in_window-2-information_extraction": {
+    "chosen": -1.230403184890747,
+    "rejected": -20.1871337890625
+  },
+  "sft-one_charge_pending-2-policy_qa": {
+    "chosen": -7.424238681793213,
+    "rejected": -73.86787414550781
+  },
+  "sft-unknown_seal-1-policy_qa": {
+    "chosen": -3.7900028228759766,
+    "rejected": -43.28865051269531
+  },
+  "sft-one_charge_pending-1-ticket_classification": {
+    "chosen": -5.255778789520264,
+    "rejected": -32.40937423706055
+  },
+  "sft-cancel_already_shipped-2-information_extraction": {
+    "chosen": -1.4991811513900757,
+    "rejected": -18.582746505737305
+  },
+  "sft-one_charge_pending-2-ticket_classification": {
+    "chosen": -7.126545429229736,
+    "rejected": -33.5307502746582
+  },
+  "sft-refund_in_window-1-policy_qa": {
+    "chosen": -18.988929748535156,
+    "rejected": -54.64448547363281
+  },
+  "sft-sealed_after_window-2-ticket_classification": {
+    "chosen": -3.746488094329834,
+    "rejected": -24.851341247558594
+  },
+  "sft-sealed_after_window-2-support_reply": {
+    "chosen": -32.26055145263672,
+    "rejected": -41.14455795288086
+  },
+  "sft-one_charge_pending-1-policy_qa": {
+    "chosen": -7.523928165435791,
+    "rejected": -77.37255859375
+  },
+  "sft-damage_description_known-2-ticket_classification": {
+    "chosen": -0.0001547275169286877,
+    "rejected": -31.068161010742188
+  },
+  "sft-missing_after_neighbor_check-1-information_extraction": {
+    "chosen": -4.140401363372803,
+    "rejected": -11.526996612548828
+  },
+  "sft-one_charge_pending-2-support_reply": {
+    "chosen": -55.65220642089844,
+    "rejected": -59.129920959472656
+  },
+  "sft-refund_status_missing-2-policy_qa": {
+    "chosen": -19.014564514160156,
+    "rejected": -40.65688705444336
+  }
+}

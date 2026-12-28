@@ -1,4 +1,4 @@
-"""Train the full E2 adapter using Qwen3 and the reviewed Sahara dataset."""
+"""Train an all-linear or query/value-only QLoRA adapter on Sahara."""
 
 import argparse
 import gc
@@ -109,15 +109,15 @@ def measure_validation(model, examples, dtype):
             "examples": len(examples), "answer_tokens_including_eos": total_tokens}
 
 
-def train(args, train_rows, validation_rows, order, folder, summary):
+def train(args, train_rows, validation_rows, order, folder, summary, *, lora_settings, revision):
     torch.manual_seed(SEED)
     summary["stage"] = "base_load"
     print(f"Loading {MODEL_IDS[MODEL]} in {args.precision}...")
     start = perf_counter()
-    # The cache path records the resolved Hub commit even when Transformers
-    # leaves the loaded config's revision field empty.
-    config_path = Path(hf_hub_download(MODEL_IDS[MODEL], "config.json"))
-    revision = config_path.parent.name
+    if revision is None:
+        # Resolve the Hub commit for runs without a pinned comparison base.
+        config_path = Path(hf_hub_download(MODEL_IDS[MODEL], "config.json"))
+        revision = config_path.parent.name
     summary["model_revision"] = revision
     model, formatter, tokenizer, dtype = load_model(MODEL, args.precision, revision=revision)
     torch.cuda.synchronize()
@@ -144,7 +144,7 @@ def train(args, train_rows, validation_rows, order, folder, summary):
         model = prepare_model_for_kbit_training(model, activation_checkpointing_kwargs=checkpointing)
     else:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs=checkpointing)
-    config = LoraConfig(**LORA_SETTINGS, revision=revision)
+    config = LoraConfig(**lora_settings, revision=revision)
     model = get_peft_model(model, config)
     model.train()
     trainable = [(name, param) for name, param in model.named_parameters() if param.requires_grad]
@@ -237,7 +237,8 @@ def verify_reload(args, folder, summary, prompt, revision, trained):
     print(f"Adapter reload verified. Sample reply: {reply}")
 
 
-def run_sft(args, prepare_data, run_label, *, experiment=None):
+def run_sft(args, prepare_data, run_label, *, experiment=None, lora_settings=LORA_SETTINGS,
+            revision=None):
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise SystemExit("Training requires a CUDA GPU with BF16 support.")
 
@@ -250,7 +251,7 @@ def run_sft(args, prepare_data, run_label, *, experiment=None):
     summary = {
         "run_id": run_id, "started_at": started.isoformat(), "model_id": MODEL_IDS[MODEL],
         "status": "incomplete", "settings": vars(args), "seed": SEED,
-        "learning_rate": LEARNING_RATE, "optimizer": "AdamW", "lora": LORA_SETTINGS,
+        "learning_rate": LEARNING_RATE, "optimizer": "AdamW", "lora": lora_settings,
         "python": platform.python_version(), "cuda": torch.version.cuda,
         "packages": {name: version(name) for name in ("torch", "transformers", "bitsandbytes", "peft")},
         "device": torch.cuda.get_device_name(), "starting_free_gib": free / GIB,
@@ -265,7 +266,10 @@ def run_sft(args, prepare_data, run_label, *, experiment=None):
         train_rows, validation_rows, order = prepare_data(args, summary)
         if not order or len(order) % args.accumulation:
             raise ValueError("The training order must fill whole adapter updates.")
-        prompt, revision, trained = train(args, train_rows, validation_rows, order, folder, summary)
+        prompt, revision, trained = train(
+            args, train_rows, validation_rows, order, folder, summary,
+            lora_settings=lora_settings, revision=revision,
+        )
         verify_reload(args, folder, summary, prompt, revision, trained)
         summary.update(status="ok", stage="complete")
         if experiment:
@@ -287,11 +291,27 @@ def run_sft(args, prepare_data, run_label, *, experiment=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
-    # E2 uses the settings verified by the laptop pilot. Start from the
-    # original Qwen3 and create a fresh adapter for this run.
+    parser.add_argument("--query-value", action="store_true",
+                        help="Train a fresh adapter on query and value projections only.")
+    parser.add_argument("--training-run", type=Path,
+                        help="Original E2 training run that pins the base for --query-value.")
+    options = parser.parse_args()
+    if options.query_value != (options.training_run is not None):
+        parser.error("--query-value and --training-run must be used together.")
+
+    # Both full SFT runs use the same settings and start with a fresh adapter.
     args = argparse.Namespace(epochs=2, accumulation=8, precision="4bit", max_length=384)
-    run_sft(args, prepare_full_run, f"{MODEL}-4bit-e2", experiment="E2")
+    if options.query_value:
+        from evaluation.compare_e2 import load_e2_export
+
+        # Use E2's exact base revision so the comparison only changes where
+        # the new adapter is attached. The E2 adapter itself is never loaded.
+        _, revision, _ = load_e2_export(options.training_run)
+        lora_settings = {**LORA_SETTINGS, "target_modules": ["q_proj", "v_proj"]}
+        run_sft(args, prepare_full_run, f"{MODEL}-4bit-e2-qv", experiment="E2-QV",
+                lora_settings=lora_settings, revision=revision)
+    else:
+        run_sft(args, prepare_full_run, f"{MODEL}-4bit-e2", experiment="E2")
 
 
 if __name__ == "__main__":

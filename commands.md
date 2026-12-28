@@ -386,3 +386,41 @@ The summary records the training order, validation loss and preference
 scores, timings, and peak GPU memory. The same folder holds
 `reference_scores.json` and the trained E4 `adapter/`. Stage 3.4 evaluates
 the replies E4 generates on the shared development benchmark.
+
+## Phase 3.3 — Train the query/value adapter and DPO beta variants
+
+From the repository root, activate the verified environment once if needed.
+Use the same reviewed data and original E2 run as the earlier phases. Run
+these commands in order.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m training.sft --query-value --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f
+python -m training.dpo --full --beta 0.05 --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f
+python -m training.dpo --full --beta 0.5 --training-run results/training/20261227T173947-qwen3-4bit-e2-5987e03f
+```
+
+**Query/value-only SFT.** The command uses E2's exact Qwen3 base revision
+and starts with a fresh adapter targeting `q_proj` and `v_proj`. It uses
+the same 300 training examples, two passes, 75 updates, and 64 validation
+examples as E2. Look for `Update 75/75`, `Adapter reload verified`, and
+`E2-QV complete`. In the `qwen3-4bit-e2-qv` run summary, check
+`experiment: E2-QV`, `status: ok`, and `reload.adapter_weights_match: true`.
+The summary records the target layers, trainable parameter count, validation
+loss, training time, and peak GPU memory for comparison with E2.
+
+**DPO beta 0.05 and 0.5.** Each command loads the original E2 adapter and
+uses the same frozen reference, training order, 160 training pairs, 40
+updates, and 40 validation pairs as the beta 0.1 run. The first loss should
+start near `0.693`. Look for `Update 40/40`, `Adapter reload verified`,
+and `E4 beta 0.05 complete` or `E4 beta 0.5 complete`. In each
+`qwen3-dpo-e4-beta-*` run summary, check the recorded `beta`, `status: ok`,
+and that `reference.source_unchanged`, `adapter_weights_changed`, and
+`reload.adapter_weights_match` are all true. Compare preference accuracy
+and the score gap between replies across betas. Each beta scales the loss
+differently.
+
+Each command writes a new folder under `results/training/` with
+`summary.json` and `adapter/`. The DPO folders also contain
+`reference_scores.json`. Stage 3.4 scores the answers these three
+checkpoints generate on the shared development benchmark.

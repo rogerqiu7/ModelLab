@@ -1,0 +1,467 @@
+{
+  "run_id": "20261228T134700-qwen3-dpo-e4-beta-0.5-42aa6726",
+  "experiment": "E4 beta 0.5",
+  "status": "ok",
+  "started_at": "2026-12-28T13:47:00.766466+00:00",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "precision": "4bit",
+  "reference": {
+    "training_run": "results\\training\\20261227T173947-qwen3-4bit-e2-5987e03f",
+    "adapter_sha256": "0df865d656e236720a12bc4ec0409aacb4259f00574b20040c16db84e2ab7ea2",
+    "adapter_config_sha256": "9ad248141535b9b715d1267d2dd4f9437e460c6ff379901b53c76a7e3faf8f56",
+    "scores_file": "reference_scores.json",
+    "pairs": 200,
+    "scoring_seconds": 85.55573960000766,
+    "source_unchanged": true
+  },
+  "beta": 0.5,
+  "seed": 42,
+  "learning_rate": 5e-05,
+  "epochs": 1,
+  "pairs_per_update": 4,
+  "max_sequence_tokens": 384,
+  "optimizer": "AdamW",
+  "device": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "bitsandbytes": "0.51.0",
+    "peft": "0.22.0"
+  },
+  "starting_free_gib": 6.904296875,
+  "total_vram_gib": 7.95953369140625,
+  "updates": [
+    {
+      "step": 1,
+      "loss": 0.6931471824645996,
+      "seconds": 5.846119599998929
+    },
+    {
+      "step": 2,
+      "loss": 0.4042733572423458,
+      "seconds": 6.226953300007153
+    },
+    {
+      "step": 3,
+      "loss": 0.2726352196186781,
+      "seconds": 5.619361199991545
+    },
+    {
+      "step": 4,
+      "loss": 0.16252398961390213,
+      "seconds": 5.604355999996187
+    },
+    {
+      "step": 5,
+      "loss": 0.08538063103333116,
+      "seconds": 5.564774400001625
+    },
+    {
+      "step": 6,
+      "loss": 0.19744309037923813,
+      "seconds": 5.52577909998945
+    },
+    {
+      "step": 7,
+      "loss": 0.06633721094112843,
+      "seconds": 5.481250900018495
+    },
+    {
+      "step": 8,
+      "loss": 0.15102039836347103,
+      "seconds": 5.174041999998735
+    },
+    {
+      "step": 9,
+      "loss": 0.020229131070664153,
+      "seconds": 5.675782900012564
+    },
+    {
+      "step": 10,
+      "loss": 0.003244629949040956,
+      "seconds": 4.899083600001177
+    },
+    {
+      "step": 11,
+      "loss": 0.0011593517909886941,
+      "seconds": 4.908473900024546
+    },
+    {
+      "step": 12,
+      "loss": 0.10111936209432315,
+      "seconds": 5.106265000009444
+    },
+    {
+      "step": 13,
+      "loss": 0.011725750810001045,
+      "seconds": 6.298346700001275
+    },
+    {
+      "step": 14,
+      "loss": 0.00404392456084679,
+      "seconds": 5.741942399996333
+    },
+    {
+      "step": 15,
+      "loss": 0.0026805057514263098,
+      "seconds": 5.361369600024773
+    },
+    {
+      "step": 16,
+      "loss": 0.004680223857576493,
+      "seconds": 6.419876800006023
+    },
+    {
+      "step": 17,
+      "loss": 0.0028890645383570805,
+      "seconds": 5.720338700019056
+    },
+    {
+      "step": 18,
+      "loss": 0.0012215208953421097,
+      "seconds": 5.598454200022388
+    },
+    {
+      "step": 19,
+      "loss": 0.00298656936865882,
+      "seconds": 6.298116499994649
+    },
+    {
+      "step": 20,
+      "loss": 0.0009727413735163282,
+      "seconds": 5.848704100004397
+    },
+    {
+      "step": 21,
+      "loss": 0.0013215109165010536,
+      "seconds": 6.031400499981828
+    },
+    {
+      "step": 22,
+      "loss": 0.0007497039243560266,
+      "seconds": 5.271621399995638
+    },
+    {
+      "step": 23,
+      "loss": 0.0027571889892203504,
+      "seconds": 5.380151099991053
+    },
+    {
+      "step": 24,
+      "loss": 0.0002591248896210985,
+      "seconds": 5.1828545999887865
+    },
+    {
+      "step": 25,
+      "loss": 0.00039510044705854335,
+      "seconds": 5.79660739999963
+    },
+    {
+      "step": 26,
+      "loss": 6.0530888646326275e-05,
+      "seconds": 5.065764200000558
+    },
+    {
+      "step": 27,
+      "loss": 0.0003167599414299893,
+      "seconds": 5.912247800006298
+    },
+    {
+      "step": 28,
+      "loss": 0.0010582814447843703,
+      "seconds": 5.469186800008174
+    },
+    {
+      "step": 29,
+      "loss": 0.00047817174086528524,
+      "seconds": 5.712896799988812
+    },
+    {
+      "step": 30,
+      "loss": 4.729081002442373e-06,
+      "seconds": 5.624179500009632
+    },
+    {
+      "step": 31,
+      "loss": 0.0002039107205291657,
+      "seconds": 6.216145999991568
+    },
+    {
+      "step": 32,
+      "loss": 0.0003469667835815926,
+      "seconds": 5.951316099992255
+    },
+    {
+      "step": 33,
+      "loss": 0.0001661843043684711,
+      "seconds": 5.849039900000207
+    },
+    {
+      "step": 34,
+      "loss": 3.4475154460784845e-05,
+      "seconds": 5.405047999985982
+    },
+    {
+      "step": 35,
+      "loss": 0.00031258989704952,
+      "seconds": 5.305402900004992
+    },
+    {
+      "step": 36,
+      "loss": 3.5042309136201766e-05,
+      "seconds": 5.362715800001752
+    },
+    {
+      "step": 37,
+      "loss": 0.0005673509822585743,
+      "seconds": 5.085653100017225
+    },
+    {
+      "step": 38,
+      "loss": 0.00018862326396629214,
+      "seconds": 5.897146400006022
+    },
+    {
+      "step": 39,
+      "loss": 7.629841558332018e-05,
+      "seconds": 5.291575799987186
+    },
+    {
+      "step": 40,
+      "loss": 6.810206152611797e-05,
+      "seconds": 5.7015892999770585
+    }
+  ],
+  "stage": "complete",
+  "datasets": {
+    "prompt_version": "1.0",
+    "train": {
+      "file": "dpo_train.jsonl",
+      "sha256": "0acb5d2c075060c79174bc10f58ba575e474c45b8294a215112fd00771263840",
+      "count": 160,
+      "by_task": {
+        "support_reply": 40,
+        "ticket_classification": 40,
+        "policy_qa": 40,
+        "information_extraction": 40
+      }
+    },
+    "validation": {
+      "file": "dpo_validation.jsonl",
+      "sha256": "5b9306cc3a73970cd07fbe95be53287d5d125acfcb885f2e6051290ea7ab3529",
+      "count": 40,
+      "by_task": {
+        "information_extraction": 10,
+        "ticket_classification": 10,
+        "support_reply": 10,
+        "policy_qa": 10
+      }
+    }
+  },
+  "training_order": [
+    "sft-cancel_no_shipping_status-2-policy_qa",
+    "sft-cancel_no_shipping_status-3-policy_qa",
+    "sft-wrong_item_known-1-support_reply",
+    "sft-charges_unknown-4-policy_qa",
+    "sft-missing_after_search-2-ticket_classification",
+    "sft-return_missing_date-3-policy_qa",
+    "sft-return_awaits_inspection-1-policy_qa",
+    "sft-damage_details_missing-3-policy_qa",
+    "sft-opened_return-2-support_reply",
+    "sft-damage_details_missing-4-policy_qa",
+    "sft-missing_after_search-1-policy_qa",
+    "sft-cancel_no_shipping_status-3-ticket_classification",
+    "sft-refund_aging-1-support_reply",
+    "sft-charges_unknown-2-policy_qa",
+    "sft-cancel_unshipped-1-information_extraction",
+    "sft-wrong_item_known-5-ticket_classification",
+    "sft-damage_details_missing-2-support_reply",
+    "sft-return_awaits_inspection-1-information_extraction",
+    "sft-late_with_estimate-2-ticket_classification",
+    "sft-late_without_estimate-3-ticket_classification",
+    "sft-refund_aging-4-policy_qa",
+    "sft-two_posted-4-policy_qa",
+    "sft-damage_details_missing-2-information_extraction",
+    "sft-late_without_estimate-3-support_reply",
+    "sft-cancel_unshipped-3-ticket_classification",
+    "sft-cancel_unshipped-2-support_reply",
+    "sft-missing_first_check-1-support_reply",
+    "sft-missing_first_check-4-ticket_classification",
+    "sft-late_with_estimate-5-support_reply",
+    "sft-return_missing_date-3-support_reply",
+    "sft-return_last_day-1-support_reply",
+    "sft-missing_after_search-5-ticket_classification",
+    "sft-return_last_day-5-ticket_classification",
+    "sft-cancel_unshipped-3-policy_qa",
+    "sft-wrong_item_known-4-ticket_classification",
+    "sft-refund_aging-5-information_extraction",
+    "sft-damage_details_missing-1-policy_qa",
+    "sft-late_with_estimate-3-support_reply",
+    "sft-return_missing_date-2-ticket_classification",
+    "sft-missing_first_check-3-policy_qa",
+    "sft-return_awaits_inspection-4-support_reply",
+    "sft-late_with_estimate-2-policy_qa",
+    "sft-charges_unknown-5-support_reply",
+    "sft-cancel_unshipped-5-ticket_classification",
+    "sft-return_missing_date-4-support_reply",
+    "sft-late_without_estimate-2-ticket_classification",
+    "sft-opened_return-4-policy_qa",
+    "sft-refund_aging-2-ticket_classification",
+    "sft-cancel_unshipped-5-policy_qa",
+    "sft-return_last_day-3-information_extraction",
+    "sft-return_last_day-5-information_extraction",
+    "sft-refund_aging-4-information_extraction",
+    "sft-missing_first_check-5-information_extraction",
+    "sft-damage_details_missing-3-ticket_classification",
+    "sft-opened_return-4-ticket_classification",
+    "sft-late_without_estimate-5-support_reply",
+    "sft-return_awaits_inspection-2-policy_qa",
+    "sft-late_with_estimate-4-information_extraction",
+    "sft-charges_unknown-2-support_reply",
+    "sft-return_awaits_inspection-5-support_reply",
+    "sft-return_missing_date-1-ticket_classification",
+    "sft-return_missing_date-2-information_extraction",
+    "sft-return_awaits_inspection-4-information_extraction",
+    "sft-missing_first_check-3-information_extraction",
+    "sft-return_awaits_inspection-3-information_extraction",
+    "sft-late_with_estimate-3-policy_qa",
+    "sft-cancel_no_shipping_status-1-support_reply",
+    "sft-missing_after_search-5-information_extraction",
+    "sft-charges_unknown-5-information_extraction",
+    "sft-return_last_day-2-ticket_classification",
+    "sft-cancel_unshipped-2-policy_qa",
+    "sft-cancel_no_shipping_status-1-ticket_classification",
+    "sft-refund_aging-5-ticket_classification",
+    "sft-cancel_no_shipping_status-4-information_extraction",
+    "sft-two_posted-3-ticket_classification",
+    "sft-missing_first_check-4-information_extraction",
+    "sft-late_with_estimate-3-ticket_classification",
+    "sft-missing_first_check-2-information_extraction",
+    "sft-return_missing_date-1-information_extraction",
+    "sft-opened_return-1-ticket_classification",
+    "sft-opened_return-3-support_reply",
+    "sft-opened_return-1-support_reply",
+    "sft-opened_return-5-information_extraction",
+    "sft-charges_unknown-4-information_extraction",
+    "sft-return_missing_date-4-policy_qa",
+    "sft-missing_first_check-5-support_reply",
+    "sft-missing_after_search-3-information_extraction",
+    "sft-refund_aging-1-policy_qa",
+    "sft-late_with_estimate-5-ticket_classification",
+    "sft-charges_unknown-5-policy_qa",
+    "sft-two_posted-3-support_reply",
+    "sft-two_posted-4-information_extraction",
+    "sft-opened_return-5-ticket_classification",
+    "sft-charges_unknown-4-support_reply",
+    "sft-late_without_estimate-5-information_extraction",
+    "sft-missing_after_search-2-policy_qa",
+    "sft-cancel_no_shipping_status-4-support_reply",
+    "sft-wrong_item_known-2-policy_qa",
+    "sft-charges_unknown-2-information_extraction",
+    "sft-cancel_no_shipping_status-5-information_extraction",
+    "sft-late_without_estimate-4-policy_qa",
+    "sft-missing_first_check-1-ticket_classification",
+    "sft-return_last_day-1-ticket_classification",
+    "sft-return_missing_date-2-support_reply",
+    "sft-damage_details_missing-4-support_reply",
+    "sft-cancel_no_shipping_status-5-ticket_classification",
+    "sft-cancel_no_shipping_status-4-ticket_classification",
+    "sft-damage_details_missing-5-information_extraction",
+    "sft-return_last_day-5-policy_qa",
+    "sft-two_posted-4-support_reply",
+    "sft-opened_return-1-information_extraction",
+    "sft-damage_details_missing-1-information_extraction",
+    "sft-late_with_estimate-5-information_extraction",
+    "sft-wrong_item_known-3-policy_qa",
+    "sft-damage_details_missing-4-information_extraction",
+    "sft-cancel_unshipped-1-support_reply",
+    "sft-late_without_estimate-3-policy_qa",
+    "sft-charges_unknown-1-information_extraction",
+    "sft-refund_aging-2-support_reply",
+    "sft-cancel_no_shipping_status-4-policy_qa",
+    "sft-opened_return-3-ticket_classification",
+    "sft-two_posted-2-policy_qa",
+    "sft-opened_return-4-information_extraction",
+    "sft-missing_after_search-1-information_extraction",
+    "sft-missing_first_check-3-ticket_classification",
+    "sft-damage_details_missing-1-ticket_classification",
+    "sft-return_awaits_inspection-3-ticket_classification",
+    "sft-cancel_unshipped-3-information_extraction",
+    "sft-cancel_no_shipping_status-5-support_reply",
+    "sft-cancel_unshipped-4-ticket_classification",
+    "sft-cancel_no_shipping_status-1-information_extraction",
+    "sft-cancel_unshipped-4-information_extraction",
+    "sft-cancel_no_shipping_status-3-support_reply",
+    "sft-two_posted-2-ticket_classification",
+    "sft-late_without_estimate-4-ticket_classification",
+    "sft-missing_first_check-1-policy_qa",
+    "sft-missing_after_search-3-ticket_classification",
+    "sft-late_without_estimate-5-policy_qa",
+    "sft-opened_return-5-policy_qa",
+    "sft-missing_after_search-2-support_reply",
+    "sft-wrong_item_known-5-support_reply",
+    "sft-late_with_estimate-5-policy_qa",
+    "sft-return_missing_date-5-ticket_classification",
+    "sft-missing_first_check-2-policy_qa",
+    "sft-late_without_estimate-1-policy_qa",
+    "sft-return_missing_date-5-policy_qa",
+    "sft-two_posted-5-support_reply",
+    "sft-charges_unknown-1-support_reply",
+    "sft-opened_return-3-information_extraction",
+    "sft-return_awaits_inspection-3-support_reply",
+    "sft-opened_return-2-ticket_classification",
+    "sft-return_awaits_inspection-2-support_reply",
+    "sft-missing_after_search-4-support_reply",
+    "sft-return_last_day-4-ticket_classification",
+    "sft-damage_details_missing-5-support_reply",
+    "sft-missing_after_search-3-policy_qa",
+    "sft-opened_return-5-support_reply",
+    "sft-refund_aging-3-information_extraction",
+    "sft-two_posted-1-information_extraction",
+    "sft-wrong_item_known-5-policy_qa"
+  ],
+  "training_pairs_by_task": {
+    "policy_qa": 40,
+    "support_reply": 40,
+    "ticket_classification": 40,
+    "information_extraction": 40
+  },
+  "compute_dtype": "torch.bfloat16",
+  "longest_sequence_tokens": 343,
+  "trainable_parameters": 16515072,
+  "total_parameters": 4038983168,
+  "validation": {
+    "before": {
+      "pairs": 40,
+      "loss": 0.6931471824645996,
+      "mean_log_probability_margin": 20.181349539756773,
+      "mean_margin_improvement_over_e2": 0.0,
+      "max_absolute_margin_change": 0.0,
+      "preference_accuracy": 0.875
+    },
+    "after": {
+      "pairs": 40,
+      "loss": 0.008248870626385773,
+      "mean_log_probability_margin": 37.08855290412903,
+      "mean_margin_improvement_over_e2": 16.907203209400176,
+      "max_absolute_margin_change": 33.6954345703125,
+      "preference_accuracy": 0.95
+    }
+  },
+  "training_memory": {
+    "peak_allocated_gib": 5.240044116973877,
+    "peak_reserved_gib": 5.765625
+  },
+  "training_seconds": 224.4319343000534,
+  "adapter_weights_changed": true,
+  "reload": {
+    "adapter_weights_match": true,
+    "reply": "need_info \u2014 Has the order shipped?",
+    "peak_allocated_gib": 2.6489968299865723,
+    "peak_reserved_gib": 2.73828125
+  },
+  "finished_at": "2026-12-28T13:53:10.830094+00:00",
+  "elapsed_seconds": 370.063628
+}

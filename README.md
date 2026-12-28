@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. The 
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Qwen3-4B-Instruct-2507 is the selected student. E2 and E4 training are complete. E2 has been evaluated against E0 on the development benchmark. Next, train the query/value-only SFT variant and the two additional DPO variants. [E2 development findings](results.md#stage-26--what-changed-in-the-replies) · [E4 training results](results.md#stage-32--full-e4-training)
+**Project status:** Qwen3-4B-Instruct-2507 is the selected student. All five planned checkpoints have been trained. E2 has been evaluated against E0, and the next step is to evaluate the four new checkpoints on the same 75 development questions. [E2 development findings](results.md#stage-26--what-changed-in-the-replies) · [Variant training results](results.md#stage-33--queryvalue-adapter-and-dpo-beta-variants)
 
 ## 1. Research objectives
 
@@ -65,7 +65,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 1. Validate DPO preferences and frozen reference behavior in a four-update pilot. [DPO pilot command](commands.md#phase-31--check-the-preference-pairs-and-pilot-dpo)
 2. Continue the standard E2 adapter with DPO at beta 0.1 to produce E4. Use the frozen E2 checkpoint as the DPO reference. [E4 training command](commands.md#phase-32--train-e4-with-dpo)
-3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5.
+3. Run a query/value-only SFT variant from E0 and two additional DPO runs from the standard E2 adapter at beta 0.05 and 0.5. [Variant training commands](commands.md#phase-33--train-the-queryvalue-adapter-and-dpo-beta-variants)
 4. Compare all five trained checkpoints with E0 on the same development cases, prompts, and scoring rules. Use validation results to check training progress. [Stage 3 selection scorecard](results.md#before-and-after-development-comparison)
 5. Analyze errors, general-capability regressions, uncertainty, and selected model internals.
 6. Select the deployable student using predefined quality, efficiency, and feasibility criteria. Run the student locally and call Luna through its API on the same development cases. Give both models the same case facts, current policy excerpts, and output requirements. Use independently scored student results to configure the student. Finalize the quality comparison protocol before opening the held-out sets.

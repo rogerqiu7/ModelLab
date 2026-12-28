@@ -456,6 +456,41 @@ the same validation set are the clearer comparison. These scores measure
 how E4 ranks two supplied replies. The shared development benchmark in
 Stage 3.4 measures what E4 generates on its own.
 
+### Stage 3.3 — Query/value adapter and DPO beta variants
+
+All three variants completed training and reloaded with matching weights.
+E2-QV used the same base revision, data, training order, and settings as
+E2, with adapters on `q_proj` and `v_proj` only. Both runs completed 75
+updates and started at a validation loss of 2.880 on the same 64 held-back
+examples. [Run commands](commands.md#phase-33--train-the-queryvalue-adapter-and-dpo-beta-variants)
+
+| SFT checkpoint | Trainable weights | Adapter weights file | Final validation loss | Training time | Peak allocated VRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [E2, all linear layers](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) | 16.52M | 66.13 MB | 0.741 | 7 min 29 sec | 4.92 GiB |
+| [E2-QV, query and value only](results/training/20261228T133128-qwen3-4bit-e2-qv-23a225aa/summary.json) | 2.95M | 11.82 MB | 0.790 | 6 min 1 sec | 4.72 GiB |
+
+E2-QV used 82% fewer trainable weights and took about 20% less training
+time. Its validation loss was slightly higher, meaning it predicted the
+held-back reference answers a little less closely on average.
+
+The three DPO runs each trained for 40 updates on the same 160 pairs in the
+same order. Their saved scores for the frozen E2 reference were identical,
+and the original E2 adapter checksum still matched. E2 favored the preferred
+reply on 35 of 40 validation pairs with a mean score gap of 20.18.
+
+| DPO beta | Preferred reply scored higher | Mean preferred–rejected score gap | Validation DPO loss | Training time | Total time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [0.05](results/training/20261228T134017-qwen3-dpo-e4-beta-0.05-7ca44201/summary.json) | 40/40 | 96.42 | 0.0553 | 3 min 40 sec | 6 min 5 sec |
+| [0.1](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) | 40/40 | 62.06 | 0.0376 | 3 min 39 sec | 6 min 4 sec |
+| [0.5](results/training/20261228T134700-qwen3-dpo-e4-beta-0.5-42aa6726/summary.json) | 38/40 | 37.09 | 0.0082 | 3 min 44 sec | 6 min 10 sec |
+
+All three peaked at 5.24 GiB allocated during training. Beta 0.05 tied
+0.1 on the preference count and separated the supplied replies by a wider
+average score gap. Beta 0.5 ranked 38 of 40 pairs correctly despite having
+the lowest DPO loss. Each beta scales that loss differently. Stage 3.4 will
+compare the answers all four new checkpoints generate on the same 75
+development questions.
+
 ### Before-and-after development comparison
 
 Question marks indicate pending scores. Both QLoRA fine-tuning runs start from

@@ -1,4 +1,4 @@
-"""Run the Sahara DPO pilot or train E4 from the saved E2 adapter."""
+"""Run the Sahara DPO pilot or train an E4 checkpoint from the saved E2 adapter."""
 
 import argparse
 from collections import Counter
@@ -120,10 +120,10 @@ def reply_log_probability(model, example, dtype):
     return -F.cross_entropy(answer_logits, answer_ids, reduction="sum")
 
 
-def preference_loss(chosen, rejected, reference_chosen, reference_rejected):
+def preference_loss(chosen, rejected, reference_chosen, reference_rejected, *, beta):
     # DPO rewards an increase in the chosen-versus-rejected gap relative to E2.
     improvement = (chosen - reference_chosen) - (rejected - reference_rejected)
-    return -F.logsigmoid(BETA * improvement), improvement
+    return -F.logsigmoid(beta * improvement), improvement
 
 
 @torch.no_grad()
@@ -138,12 +138,12 @@ def cache_reference(model, examples, ids, dtype):
 
 
 @torch.no_grad()
-def measure_validation(model, examples, ids, dtype, reference):
+def measure_validation(model, examples, ids, dtype, reference, *, beta):
     losses, gaps, improvements = [], [], []
     for identifier in ids:
         chosen, rejected = (reply_log_probability(model, example, dtype)
                             for example in examples[identifier])
-        loss, improvement = preference_loss(chosen, rejected, *reference[identifier])
+        loss, improvement = preference_loss(chosen, rejected, *reference[identifier], beta=beta)
         losses.append(loss.item())
         gaps.append((chosen - rejected).item())
         improvements.append(improvement.item())
@@ -154,7 +154,7 @@ def measure_validation(model, examples, ids, dtype, reference):
             "preference_accuracy": mean(gap > 0 for gap in gaps)}
 
 
-def train_dpo(adapter, revision, folder, summary, *, pilot):
+def train_dpo(adapter, revision, folder, summary, *, pilot, beta):
     torch.manual_seed(SEED)
     summary["stage"] = "dataset"
     splits, summary["datasets"] = load_pairs()
@@ -213,7 +213,8 @@ def train_dpo(adapter, revision, folder, summary, *, pilot):
     }, indent=2) + "\n", encoding="utf-8")
     summary["reference"].update(scores_file=reference_path.name, pairs=len(reference),
                                 scoring_seconds=perf_counter() - start)
-    validation_before = measure_validation(model, examples, validation_ids, dtype, reference)
+    validation_before = measure_validation(model, examples, validation_ids, dtype, reference,
+                                           beta=beta)
     summary["validation"] = {"before": validation_before}
     require(validation_before["max_absolute_margin_change"] < 0.01,
             "The starting adapter does not match its cached E2 reference scores.")
@@ -232,7 +233,7 @@ def train_dpo(adapter, revision, folder, summary, *, pilot):
         for identifier in train_ids[batch_start:batch_start + ACCUMULATION]:
             chosen, rejected = (reply_log_probability(model, example, dtype)
                                 for example in examples[identifier])
-            loss, improvement = preference_loss(chosen, rejected, *reference[identifier])
+            loss, improvement = preference_loss(chosen, rejected, *reference[identifier], beta=beta)
             value = loss.item()
             require(isfinite(value), f"Non-finite DPO loss: {identifier}")
             if step == 0:
@@ -250,7 +251,7 @@ def train_dpo(adapter, revision, folder, summary, *, pilot):
     summary["training_seconds"] = sum(update["seconds"] for update in summary["updates"])
     summary["stage"] = "validation_after"
     optimizer.zero_grad(set_to_none=True)
-    validation_after = measure_validation(model, examples, validation_ids, dtype, reference)
+    validation_after = measure_validation(model, examples, validation_ids, dtype, reference, beta=beta)
     summary["validation"]["after"] = validation_after
     print(f"Validation after training | loss {validation_after['loss']:.4f}", flush=True)
 
@@ -272,7 +273,11 @@ def main():
     mode.add_argument("--pilot", action="store_true", help="Run four DPO updates.")
     mode.add_argument("--full", action="store_true", help="Train E4 on all 160 preference pairs.")
     parser.add_argument("--training-run", type=Path, required=True, help="Completed Stage 2 E2 run.")
+    parser.add_argument("--beta", type=float, choices=(0.05, BETA, 0.5), default=BETA,
+                        help="Set DPO beta for a full run (default: %(default)s).")
     args = parser.parse_args()
+    if args.pilot and args.beta != BETA:
+        parser.error("The pilot uses beta 0.1. Use --full for the beta variants.")
     args.precision = PRECISION
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise SystemExit("DPO training requires a CUDA GPU with BF16 support.")
@@ -282,6 +287,8 @@ def main():
 
     started = datetime.now(timezone.utc)
     experiment, suffix = ("DPO pilot", "pilot") if args.pilot else ("E4", "e4")
+    if args.beta != BETA:
+        experiment, suffix = f"E4 beta {args.beta:g}", f"e4-beta-{args.beta:g}"
     run_id = f"{started:%Y%m%dT%H%M%S}-{MODEL}-dpo-{suffix}-{uuid4().hex[:8]}"
     folder = ROOT / "results" / "training" / run_id
     folder.mkdir(parents=True)
@@ -293,7 +300,7 @@ def main():
         "model_revision": revision, "precision": PRECISION,
         "reference": {"training_run": str(args.training_run), "adapter_sha256": digest,
                       "adapter_config_sha256": config_digest},
-        "beta": BETA, "seed": SEED, "learning_rate": LEARNING_RATE, "epochs": 1,
+        "beta": args.beta, "seed": SEED, "learning_rate": LEARNING_RATE, "epochs": 1,
         "pairs_per_update": ACCUMULATION, "max_sequence_tokens": MAX_LENGTH, "optimizer": "AdamW",
         "device": torch.cuda.get_device_name(), "cuda": torch.version.cuda,
         "packages": {name: version(name) for name in ("torch", "transformers", "bitsandbytes", "peft")},
@@ -301,7 +308,8 @@ def main():
     }
     print(f"Recording {experiment} in {folder}", flush=True)
     try:
-        prompt, trained = train_dpo(adapter, revision, folder, summary, pilot=args.pilot)
+        prompt, trained = train_dpo(adapter, revision, folder, summary,
+                                    pilot=args.pilot, beta=args.beta)
         verify_reload(args, folder, summary, prompt, revision, trained)
         summary["stage"] = "reference_check"
         _, _, final_digest = load_e2_export(args.training_run)
