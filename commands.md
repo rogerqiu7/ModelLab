@@ -479,18 +479,9 @@ model IDs, locked fingerprints, and run paths. Each suite folder contains
 Use those replies to record representative errors by task and put the
 completed scorecard at the end of Stage 3.7 in `results.md`.
 
-## Phase 4.1 — Verify AWS access in the CLI and Console
+## Phase 4.1 — Verify AWS access
 
-Use PowerShell on the RTX 5050 laptop with AWS CLI v2 and an authenticated
-AWS profile for the pilot account. No Python environment is needed. These
-checks are read-only and create no AWS resources or local files. The examples
-use `us-east-1`, the region in the README cost estimate. If the pilot uses a
-different region, replace `us-east-1` in both regional commands and select
-that same region in the Console. If you use a named profile, add
-`--profile YOUR_PROFILE` to each command after `aws --version`, replacing
-`YOUR_PROFILE` with its name.
-
-### Check the CLI identity
+Run in PowerShell with AWS CLI v2. Use the authenticated pilot account.
 
 ```powershell
 aws --version
@@ -498,49 +489,24 @@ aws configure list
 aws sts get-caller-identity --output json --no-cli-pager
 ```
 
-Expect `aws-cli/2.x`, the active profile and configured region (if any),
-and an identity response with `Account`, `Arn`, and `UserId`. In the AWS
-Console, compare the account ID in the account menu with `Account` and
-select the pilot region in the region picker. Resolve any account mismatch
-before continuing. The explicit `--region` below selects the pilot region
-even if the CLI default is different or unset.
-
-If the CLI says the session expired and prompts you to run `aws login`,
-complete that browser sign-in and rerun `aws configure list` and
-`aws sts get-caller-identity --output json --no-cli-pager`.
-
-### Check the instance offering and quota
+Expect CLI v2, the configured profile and region, and an identity in the
+intended account. If the session expired, run `aws login` and retry.
 
 ```powershell
 aws ec2 describe-instance-type-offerings --region us-east-1 --location-type availability-zone --filters "Name=instance-type,Values=g6.xlarge" --query 'InstanceTypeOfferings[].Location' --output json --no-cli-pager
 aws service-quotas get-service-quota --region us-east-1 --service-code ec2 --quota-code L-DB2E81BA --query 'Quota.{Name:QuotaName,AppliedValue:Value}' --output json --no-cli-pager
 ```
 
-- The first command lists Availability Zones where `g6.xlarge` is offered.
-  Expect at least one zone. Live capacity is checked at launch.
-- The second command displays the applied **Running On-Demand G and VT
-  instances** quota. In the Console, open **Service Quotas → Amazon Elastic
-  Compute Cloud (Amazon EC2)** and open that quota in the same region. Check
-  the applied value and current utilization. One `g6.xlarge` needs at least
-  **4 unused vCPUs**. If utilization is unavailable, record it as unknown.
-  A quota below 4 vCPUs blocks the planned launch.
-
-### Check billing access and report the result
-
-In the Console, open **Billing and Cost Management → Bills** and check
-whether the current month's billing view loads. Report the pilot region,
-whether the CLI and Console accounts matched, the offered zones, the applied
-quota and current usage if shown, and whether the billing view loaded. Include
-any AWS error codes. Keep credentials and full account or role identifiers
-out of shared results. Record the verified findings in [results.md](results.md).
+Expect at least one offered zone and a quota of at least 4 vCPUs for one
+`g6.xlarge`. Confirm billing access in the Console. These checks create no
+resources or files. [Preflight results](results.md#stage-41--aws-preflight)
 
 ## Phase 4.2 — Prepare the E4 deployment
 
 ### Verify the checkpoint on the laptop
 
-From the repository root with the verified virtual environment active, run
-the Stage 3.7 lock check. It verifies the evaluation files and both adapter
-hashes. It uses existing local files and writes no run artifacts.
+From the repo root with the venv active, check the Stage 3.7 files and
+adapter hashes before copying the adapter. This creates no files.
 
 ```powershell
 python -c "from evaluation.compare_final import QWEN_REVISION, verify_protocol; adapter, _ = verify_protocol(); print('Stage 3.7 lock verified'); print('Qwen3 revision:', QWEN_REVISION); print('E4 adapter:', adapter)"
@@ -549,17 +515,12 @@ python -c "from evaluation.compare_final import QWEN_REVISION, verify_protocol; 
 Expect `Stage 3.7 lock verified`, revision
 `cdbee75f17c01a7cc42f958dc650907174af0554`, and the adapter path under
 `results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/`.
-This establishes which files and model revision to use on EC2.
 
 ### Check and start the deployment on EC2 in Phase 4.4
 
-After Phase 4.3, put [serve_e4.sh](deployment/serve_e4.sh) in `~/modellab`
-on the Linux host and copy `adapter_config.json` and
-`adapter_model.safetensors` from the verified laptop adapter into
-`~/modellab/e4-adapter`. The host needs Docker with NVIDIA GPU access and
-a driver compatible with the container's CUDA runtime. Use current Docker
-Engine (28 or newer) for loopback port publishing. Keep port 8000 closed in
-the EC2 security group and access it through Session Manager.
+Place [serve_e4.sh](deployment/serve_e4.sh) in `~/modellab` and the two
+verified adapter files in `~/modellab/e4-adapter`. The host needs Docker
+Engine 28 or newer and NVIDIA GPU access. Keep inbound port 8000 closed.
 [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
 
 ```bash
@@ -568,17 +529,131 @@ bash serve_e4.sh --check ./e4-adapter
 bash serve_e4.sh ./e4-adapter
 ```
 
-`--check` should report `OK` for both files, the Qwen3 revision, and the
-vLLM image tag. This confirms the adapter copy arrived intact. The next
-command rechecks the files and starts the container in the foreground.
-Docker pulls the image if needed, and vLLM caches the pinned Hugging Face
-base in the `modellab-huggingface` volume on the host. The container is
-removed when it exits. The cache stays on disk for a retry.
+Expect both hashes to pass, then logs showing bitsandbytes, BF16, and
+`e4`. Docker caches base weights in the `modellab-huggingface` volume and
+removes the container on exit. Through Session Manager, check that
+`/v1/models` lists `e4`. Use `temperature: 0` and `max_tokens: 128` for the
+smoke requests. Record the image digest and results in [results.md](results.md).
 
-On a successful start, expect the vLLM logs to show bitsandbytes loading,
-BF16, registration of the `e4` adapter, and the listening server. From the
-laptop through the tunnel, `/v1/models` should include `e4`. Phase 4.4
-requests must target `e4` with `temperature: 0` and `max_tokens: 128`.
-A successful reply and two overlapping streams are the runtime checks.
-The 4,096-token context limit is the starting point for the pilot. Record
-the pulled image digest, loaded settings, and smoke results in [results.md](results.md).
+## Phase 4.3 — Prepare and launch the EC2 pilot
+
+### Sign in as the operator
+
+Switch to `ModelLabEC2Operator` in the Console. From the laptop, save the
+session to the `modellab` profile and verify the role before using AWS.
+
+```powershell
+aws login --profile modellab --region us-east-1
+aws sts get-caller-identity --profile modellab --region us-east-1 --output json --no-cli-pager
+```
+
+Expect an updated profile and an ARN containing
+`:assumed-role/ModelLabEC2Operator/`. This creates no AWS resources.
+
+### Check load balancer access
+
+List Application and Network Load Balancers to verify read access.
+Expect a list or `[]` if there are none. This creates no resources or files.
+
+```powershell
+aws elbv2 describe-load-balancers --profile modellab --region us-east-1 --query 'LoadBalancers[].{Name:LoadBalancerName,Type:Type}' --output json --no-cli-pager
+```
+
+### Create the server's firewall
+
+Find the default VPC for the firewall. Expect a `vpc-...` ID.
+
+```powershell
+aws ec2 describe-vpcs --profile modellab --region us-east-1 --filters 'Name=is-default,Values=true' --query 'Vpcs[].VpcId' --output json --no-cli-pager
+```
+
+Replace `VPC_ID` with that ID. Create the tagged firewall with no inbound
+rules. Save the returned `sg-...` ID for launch.
+
+```powershell
+aws ec2 create-security-group --profile modellab --region us-east-1 --group-name modellab-ec2 --description 'ModelLab EC2 firewall for Session Manager access' --vpc-id VPC_ID --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=ModelLab}]' --query GroupId --output text --no-cli-pager
+```
+
+Replace `SECURITY_GROUP_ID` with the group ID. Verify the VPC, empty
+`Inbound` list, outbound rule, and `Project=ModelLab` tag before launch.
+These commands create no local files.
+
+```powershell
+aws ec2 describe-security-groups --profile modellab --region us-east-1 --group-ids SECURITY_GROUP_ID --query 'SecurityGroups[0].{Name:GroupName,Vpc:VpcId,Inbound:IpPermissions,Outbound:IpPermissionsEgress,Tags:Tags}' --output json --no-cli-pager
+```
+
+### Select a subnet and check launch permissions
+
+Replace `VPC_ID` with the default VPC ID. Find an available default subnet
+in `us-east-1a` for the first launch attempt. This creates no resources.
+
+```powershell
+aws ec2 describe-subnets --profile modellab --region us-east-1 --filters 'Name=vpc-id,Values=VPC_ID' 'Name=default-for-az,Values=true' 'Name=state,Values=available' --query 'Subnets[].{Zone:AvailabilityZone,SubnetId:SubnetId}' --output table --no-cli-pager
+```
+
+From the repo root, replace `SUBNET_ID` and `SECURITY_GROUP_ID`. This checks
+permission to launch the pilot with its instance profile, encrypted 75 GiB
+disk, and [SSM startup script](deployment/enable_ssm.sh). Expect
+`DryRunOperation` as the success response. No instance or files are created.
+
+```powershell
+aws ec2 run-instances --dry-run --profile modellab --region us-east-1 `
+  --image-id ami-0896a8cfebd57b87e --instance-type g6.xlarge --count 1 `
+  --subnet-id SUBNET_ID --security-group-ids SECURITY_GROUP_ID --associate-public-ip-address `
+  --iam-instance-profile Name=ModelLabEC2SessionRole --metadata-options HttpTokens=required `
+  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=75,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' `
+  --user-data file://deployment/enable_ssm.sh `
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=modellab-e4},{Key=Project,Value=ModelLab}]' 'ResourceType=volume,Tags=[{Key=Project,Value=ModelLab}]' `
+  --no-cli-pager
+```
+
+### Launch the instance
+
+From the repo root, replace `SECURITY_GROUP_ID`. EC2 chooses the subnet in
+the default VPC. Use a fresh client token for a new launch and reuse it for
+retries of that launch. Expect an `i-...` ID, `pending`, and the selected
+zone and subnet. This starts the paid pilot.
+
+```powershell
+aws ec2 run-instances --profile modellab --region us-east-1 --image-id ami-0896a8cfebd57b87e --instance-type g6.xlarge --count 1 --security-group-ids SECURITY_GROUP_ID --associate-public-ip-address --iam-instance-profile Name=ModelLabEC2SessionRole --metadata-options HttpTokens=required --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=75,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' --user-data file://deployment/enable_ssm.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=modellab-e4},{Key=Project,Value=ModelLab}]' 'ResourceType=volume,Tags=[{Key=Project,Value=ModelLab}]' --client-token CLIENT_TOKEN --query 'Instances[0].{InstanceId:InstanceId,State:State.Name,Zone:Placement.AvailabilityZone,SubnetId:SubnetId}' --output json --no-cli-pager
+```
+
+### Verify readiness
+
+Replace `INSTANCE_ID` with the returned ID. The commands check power state,
+EC2 health, and Systems Manager registration. Expect `running`, `ok` for
+the reported EC2 checks, and `Online` for Systems Manager. Repeat any checks
+still pending. Console: **EC2 → Instances → modellab-e4 → Status checks**.
+These checks create no files.
+
+```powershell
+aws ec2 describe-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'Reservations[0].Instances[0].State.Name' --output text --no-cli-pager
+aws ec2 describe-instance-status --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'InstanceStatuses[0].{System:SystemStatus.Status,Instance:InstanceStatus.Status,Disk:AttachedEbsStatus.Status}' --output json --no-cli-pager
+aws ssm describe-instance-information --profile modellab --region us-east-1 --filters 'Key=InstanceIds,Values=INSTANCE_ID' --query 'InstanceInformationList[].{Ping:PingStatus,Platform:PlatformName}' --output table --no-cli-pager
+```
+
+### Smoke-test Linux and Python
+
+Open **EC2 → Instances → modellab-e4 → Connect → Session Manager**.
+Verify the L4 and create `~/modellab/hello_world.py` on EBS. Expect
+`NVIDIA L4` and `Hello from ModelLab on EC2!`.
+
+```bash
+nvidia-smi
+mkdir -p ~/modellab
+printf '%s\n' 'print("Hello from ModelLab on EC2!")' > ~/modellab/hello_world.py
+python3 ~/modellab/hello_world.py
+```
+
+### Stop and restart the pilot
+
+From laptop PowerShell, stop to pause compute charges while keeping EBS.
+Expect `stopping`, then `stopped` in the state check above. Start to resume
+the same instance. Expect `pending`, then `running`, and reconnect once
+Systems Manager is `Online`. Neither command creates local files.
+Console: **EC2 → Instances → Instance state → Stop instance / Start instance**.
+
+```powershell
+aws ec2 stop-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'StoppingInstances[0].CurrentState.Name' --output text --no-cli-pager
+aws ec2 start-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'StartingInstances[0].CurrentState.Name' --output text --no-cli-pager
+```
