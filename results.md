@@ -137,7 +137,7 @@ Median full-reply time comes from `inference.elapsed_seconds`. Local measurement
 | Luna | 1.02 s | 0.91 s | — |
 | DeepSeek | 1.56 s | 1.24 s | — |
 
-Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. The AWS deployment comparison will measure both endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Deployment plan](README.md#stage-4--cloud-inference-and-economic-evaluation)
+Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. The AWS deployment comparison will measure both endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Deployment plan](roadmap.md#stage-4--cloud-inference-and-economic-evaluation)
 
 ## Stage 2 training data and pilots
 
@@ -255,7 +255,7 @@ Qwen3-4B-Instruct-2507
 The pilot used BF16 for computation in the 4-bit layers. At rank 8, it trained
 **16,515,072 parameters**, or about **0.41%** of the model's parameters.
 The planned query/value-only experiment attaches adapters to `q_proj` and
-`v_proj` in each block. [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Experiment plan](README.md#9-controlled-experiments-and-ablations)
+`v_proj` in each block. [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Experiment plan](roadmap.md#9-controlled-experiments-and-ablations)
 
 ## Selected student and next experiment
 
@@ -396,7 +396,7 @@ The party came and went without the present. Where is it?<|im_end|>
 
 The five trained checkpoints answered the same 75 development questions using
 the same prompts and scoring rules. E4 at beta `0.1` was selected for the
-frozen final evaluation. [Experiment plan](README.md#9-controlled-experiments-and-ablations) · [Selection and locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
+frozen final evaluation. [Experiment plan](roadmap.md#9-controlled-experiments-and-ablations) · [Selection and locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
 
 ### Stage 3.1 — DPO pilot with the frozen E2 reference
 
@@ -833,7 +833,7 @@ across the store. To estimate the total customer base, we need one more
 assumption. For example, if 1% of registered customers are online at that
 peak, the store would have roughly **1.65–8.24 million registered customers**.
 These are illustrative figures for fictional Sahara. We did not measure
-Amazon's traffic or customer base. [Sahara traffic assumptions](README.md#sizing-saharas-traffic-with-littles-law)
+Amazon's traffic or customer base. [Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
 
 For example, the first row represents about **2,169 short questions in
 one hour**, or one new question every **1.66 seconds**. Those requests use
