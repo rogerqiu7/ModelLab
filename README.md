@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. It u
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** Our fine-tuned Qwen3 model completed the frozen final evaluation against GPT-6 Luna. The Oregon EC2 pilot served one reply and two overlapping streams through Session Manager. The next step is to compare hosted replies with the saved local development results. [Final evaluation results](results.md#stage-37--frozen-final-evaluation) · [vLLM smoke test](results.md#stage-44--vllm-deployment-smoke-test)
+**Project status:** The Oregon EC2 pilot completed the 100-case held-out Sahara evaluation. Hosted Qwen3 scored 47/50 on ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The next step is to measure speed and capacity under load. [Hosted final evaluation](results.md#stage-46--hosted-held-out-sahara-evaluation)
 
 ## 1. Research objectives
 

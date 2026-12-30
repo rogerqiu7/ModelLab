@@ -691,3 +691,36 @@ and a 128-token reply cap. Use the held-out Sahara cases and the same
 scoring protocol for the final quality comparison.
 
 [Disk recovery commands](commands.md#recover-from-a-full-docker-disk)
+
+### Stage 4.6 — Hosted held-out Sahara evaluation
+
+EC2 E4 completed all 100 frozen Sahara cases with zero request errors and
+50 completed Terra reviews, including 38 cache hits. The case IDs, prompts,
+and answer keys matched both saved Stage 3.7 runs. All 100 hosted replies
+ended normally. Median laptop-observed request time through the tunnel was
+0.479 s and the slowest was 1.751 s in this sequential quality run.
+[Saved comparison](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/comparison.md) · [Run summary](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/summary.json) · [Case records](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/cases.jsonl)
+
+| Measure | Laptop E4 | EC2 E4 | GPT-6 Luna |
+| --- | ---: | ---: | ---: |
+| Ticket labels | 24/25 | 25/25 | 25/25 |
+| Information extraction | 22/25 | 22/25 | 21/25 |
+| **Ticket labels and extraction combined** | **46/50** | **47/50** | **46/50** |
+| Policy decisions | 17/25 | 17/25 | 18/25 |
+| Terra policy correctness | 3.80/5 | 3.76/5 | 4.08/5 |
+| Terra support correctness | 4.04/5 | 4.08/5 | 4.68/5 |
+
+EC2 E4 matched 87 laptop replies exactly. It fixed one ticket label, routing
+a product question to `product_inquiry` instead of `needs_review`. Five
+Terra correctness grades changed. The largest improvement was a refund
+reply that stopped asking for new card details, rising from 2/5 to 4/5.
+Another refund reply fell from 4/5 to 3/5 after it suggested that inspection
+might still be pending after issuance. The three automatic Sahara tasks
+totaled 64/75 for both EC2 E4 and Luna. Luna led on policy explanations and
+customer-facing support replies.
+
+Use ticket labeling and extraction for the primary cost-per-correct-answer
+comparison. The one-case edge for EC2 E4 on these 50 cases supports
+testing comparable workloads in Stage 4.7. Measure latency, throughput,
+and failures under load before calculating break-even in Stage 4.8.
+[Held-out evaluation command](commands.md#phase-46--compare-hosted-e4-on-the-frozen-sahara-set)

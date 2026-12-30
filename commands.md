@@ -741,3 +741,20 @@ records`. The new folder under `results/evaluation/` contains `cases.jsonl`,
 `summary.json`, and `comparison.md`. Check `errors` in `summary.json`
 before interpreting scores. Omit `--examples-per-task 1` to run all 50 after
 the four-case check passes.
+
+## Phase 4.6 — Compare hosted E4 on the frozen Sahara set
+
+With the Stage 4.5 vLLM settings, the Oregon tunnel open, and the venv
+active, run from the repo root. This verifies the Stage 3.7 lock, sends
+all 100 Sahara cases to EC2, and compares the scores with saved laptop E4
+and Luna results. `--allow-api` permits up to 50 Terra reviews on cache
+misses using `OPENAI_API_KEY` from `.env`.
+
+```powershell
+python -m evaluation.compare_hosted --dataset sahara_final --allow-api
+```
+
+Expect `Evaluating 100 Sahara held-out cases on e4` and `Saved 100/100
+case records`. The new `results/evaluation/…-ec2-e4-sahara_final-…/` folder
+contains the hosted `cases.jsonl`, `summary.json`, and three-model
+`comparison.md`. Check that `summary.json` shows `errors: []`.
