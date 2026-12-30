@@ -804,9 +804,11 @@ requests in progress corresponded to **75.31 completed replies per second**
 in the short sweep. We scale that rate in proportion to the number of
 requests in progress. These are traffic estimates. The number in progress
 on Luna can differ because it finishes replies at a different speed.
+For fleet size, we assume up to **125 concurrent requests per EC2 server**;
+above that, we add servers and round the count up.
 [Stage 4.7 capacity test](#stage-47--hosted-speed-and-capacity)
 
-| Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
+| Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour (up to 125 concurrent requests per server) | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 1 | $0.80 | 0.59 million | $0.07 | −$0.73 |
 | 10 | 1 | $0.80 | 5.90 million | $0.71 | −$0.10 |

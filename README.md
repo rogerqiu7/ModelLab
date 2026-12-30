@@ -111,9 +111,9 @@ This table shows how our EC2 hosted LLM performed as more requests arrived at on
 
 ### Inference cost and break-even
 
-This table estimates hourly API and EC2 GPU-compute costs for the tested labeling and extraction workload. The difference is Luna's estimated cost minus EC2 compute cost, so a positive number means EC2 compute is cheaper. It does not include other cloud costs such as storage or operations.
+This table estimates hourly API and EC2 GPU-compute costs for the tested labeling and extraction workload. For the EC2 estimate, we assume up to 125 concurrent requests per server and add another server above that. The difference is Luna's estimated cost minus EC2 compute cost, so a positive number means EC2 compute is cheaper. It does not include other cloud costs such as storage or operations.
 
-| Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
+| Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour (up to 125 concurrent requests per server) | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 1 | $0.80 | 0.59 million | $0.07 | −$0.73 |
 | 10 | 1 | $0.80 | 5.90 million | $0.71 | −$0.10 |
