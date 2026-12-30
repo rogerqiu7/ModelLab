@@ -36,6 +36,7 @@ fi
 # This vLLM release quantizes the base to double-quantized NF4 as it loads.
 # The pinned tokenizer provides the chat template. Keep the model's stop tokens
 # while setting greedy defaults and the 128-token reply cap for the pilot.
+# Leave GPU memory for CUDA graph capture and temporary bitsandbytes buffers.
 exec docker run --rm --name modellab-e4 \
     --gpus device=0 --shm-size 2g \
     --publish 127.0.0.1:8000:8000 \
@@ -46,5 +47,5 @@ exec docker run --rm --name modellab-e4 \
     --host 0.0.0.0 --port 8000 \
     --quantization bitsandbytes --load-format bitsandbytes --dtype bfloat16 \
     --enable-lora --max-lora-rank 8 --lora-modules e4=/models/e4 \
-    --max-model-len 4096 \
+    --max-model-len 4096 --gpu-memory-utilization 0.75 \
     --generation-config auto --override-generation-config '{"temperature":0,"max_new_tokens":128}'

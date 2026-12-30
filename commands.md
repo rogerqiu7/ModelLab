@@ -593,6 +593,41 @@ sudo docker image inspect docker.io/vllm/vllm-openai:v0.24.0 --format '{{index .
 sudo docker run --rm --gpus device=0 --entrypoint nvidia-smi docker.io/vllm/vllm-openai:v0.24.0
 ```
 
+### Recover from a full Docker disk
+
+On EC2, check free blocks and file entries, and identify the root device.
+Use the resize below if `/var/lib/containerd` is on the full EBS root disk.
+
+```bash
+df -hT /var/lib/containerd /
+df -i /var/lib/containerd
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS
+```
+
+In PowerShell, find the root `Volume` ID for `RootDevice`. Replace
+`VOLUME_ID` in the next two commands. Increase the disk to 150 GiB, then
+wait for `optimizing` or `completed` before growing the Linux filesystem.
+This increases storage billing and creates no local files.
+
+```powershell
+aws ec2 describe-instances --profile modellab --region us-west-2 --instance-ids i-0bca969f612aea13e --query 'Reservations[0].Instances[0].{RootDevice:RootDeviceName,Disks:BlockDeviceMappings[].{Device:DeviceName,Volume:Ebs.VolumeId}}' --output json --no-cli-pager
+aws ec2 modify-volume --profile modellab --region us-west-2 --volume-id VOLUME_ID --size 150 --query 'VolumeModification.{State:ModificationState,TargetGiB:TargetSize}' --output json --no-cli-pager
+aws ec2 describe-volumes-modifications --profile modellab --region us-west-2 --volume-ids VOLUME_ID --query 'VolumesModifications[0].{State:ModificationState,TargetGiB:TargetSize}' --output json --no-cli-pager
+```
+
+If `lsblk` shows a 150 GiB `/dev/nvme0n1` with `/` on its smaller ext4
+partition `/dev/nvme0n1p1`, grow the partition and filesystem. Expect
+`CHANGED` and a larger filesystem with free space. Retry the image pull
+before inspecting the digest or running the container GPU check.
+
+```bash
+sudo env TMPDIR=/dev/shm growpart /dev/nvme0n1 1
+sudo resize2fs /dev/nvme0n1p1
+df -hT /var/lib/containerd
+```
+
+[AWS EBS filesystem resize](https://docs.aws.amazon.com/ebs/latest/userguide/recognize-expanded-volume-linux.html)
+
 ### Open the private tunnel from the laptop
 
 Install the [Windows Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-windows.html)
@@ -665,6 +700,17 @@ cd ~/modellab
 tar -xzf e4.tar.gz --strip-components=1 deployment/serve_e4.sh
 tar -xzf e4.tar.gz -C e4-adapter adapter_config.json adapter_model.safetensors
 bash serve_e4.sh --check ./e4-adapter
+sudo bash serve_e4.sh ./e4-adapter
+```
+
+If an earlier copy of the script ran out of GPU memory during CUDA graph
+capture, update that copy on EC2 and retry with a smaller cache budget.
+Expect `gpu_memory_utilization: 0.75` in the startup arguments.
+
+```bash
+cd ~/modellab
+sed -i '/--gpu-memory-utilization/! s/--max-model-len 4096/--max-model-len 4096 --gpu-memory-utilization 0.75/' serve_e4.sh
+grep -n -- '--gpu-memory-utilization' serve_e4.sh
 sudo bash serve_e4.sh ./e4-adapter
 ```
 

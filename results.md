@@ -633,7 +633,7 @@ capacity errors.
 | Startup script | Bash syntax and `--check` passed with the saved adapter. The check exited with an error when the adapter files were missing. [Startup script](deployment/serve_e4.sh) |
 | vLLM candidate | `docker.io/vllm/vllm-openai:v0.24.0`. The release source shows that its in-flight 4-bit loader uses NF4 and compresses quantization statistics (double quantization). The 4-bit linear path uses BF16. Qwen3 supports LoRA, and the LoRA linear wrapper applies the base layer's quantization method before adding the adapter output. [NF4 loader](https://docs.vllm.ai/en/v0.24.0/api/vllm/model_executor/model_loader/bitsandbytes_loader/) · [BF16 linear path](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/layers/quantization/bitsandbytes.py) · [Qwen3 model](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/models/qwen3.py) · [LoRA wrapper](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/lora/layers/base_linear.py) |
 | Pilot context | The recorded E4 inputs reached 283 tokens on Sahara development and 285 on the frozen Sahara suite. The initial 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
-| Runtime verification | Pending Stage 4.4. Local Docker registry lookup failed in the sandbox, so the image digest was not verified. Capture it on EC2 and confirm the exact base, adapter, and quantization load before the streaming checks. |
+| Runtime verification | Stage 4.4 verified the image digest, GPU visibility in Docker, and serving through Session Manager. See the startup and streaming results below. |
 
 [Preparation and startup commands](commands.md#phase-42--prepare-the-e4-deployment)
 
@@ -649,3 +649,18 @@ capacity errors.
 | Python smoke test | `/home/ssm-user/modellab/hello_world.py` ran and printed `Hello from ModelLab on EC2!`. |
 
 [Oregon launch commands](commands.md#phase-43--prepare-and-launch-the-ec2-pilot) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
+
+### Stage 4.4 — vLLM deployment smoke test
+
+| Check | Observed result |
+| --- | --- |
+| Docker Engine | The Oregon server reported `29.10.2`. |
+| Initial image pulls | Both attempts to unpack `vllm/vllm-openai:v0.24.0` failed with `no space left on device` under `/var/lib/containerd`. |
+| Disk recovery | The user expanded the Oregon boot disk to 150 GiB and grew its ext4 root partition and filesystem online. Before retrying the pull, `df` reported 145 GiB total, 51 GiB used, and 94 GiB available on the filesystem containing `/var/lib/containerd`, up from 22 GiB available before the resize. |
+| Image digest | The retry succeeded. Docker reported `vllm/vllm-openai@sha256:251eba5cc7c12fed0b75da22a9240e582b1c9e39f6fbc064f86781b963bd814f`. |
+| GPU inside Docker | At 12:30 UTC on December 30, 2026, `nvidia-smi` inside the vLLM image detected the NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, and CUDA UMD `13.5`. |
+| First vLLM startup | Both copied adapter files passed their hash checks. The pinned base loaded with bitsandbytes and BF16, and vLLM reported 2.75 GiB for model loading and 16.72 GiB available for the KV cache. CUDA graph capture then hit a GPU out-of-memory error during a bitsandbytes operation. The server did not finish starting. |
+| Startup retry | The server came up with `--gpu-memory-utilization 0.75`, leaving more room for graph capture and temporary buffers. |
+| Endpoint smoke test | From the laptop through the Oregon Session Manager tunnel, `python -m checks.check_ec2_endpoint` found `e4`, received `ModelLab OK` from one request, and observed **6.688 s** of overlap between text chunks from two concurrent streams. Both streams ended with `length` at the 128-token cap. This was a functional check. |
+
+[Disk recovery commands](commands.md#recover-from-a-full-docker-disk)
