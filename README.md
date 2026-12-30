@@ -78,6 +78,21 @@ This table compares the original Qwen3, its fine-tuned versions, and GPT-6 Luna 
 
 **Takeaway:** SFT raised Qwen3's automatic Sahara score from 27/38 to 37/38, and E4 with DPO at beta 0.1 raised it to 38/38. E4 was the strongest overall Qwen3 option on these development results, but E2 had a slightly better support rating, and Luna scored higher on general questions and customer replies. [Development comparison](results.md#before-and-after-development-comparison)
 
+### EC2 Hosted post-trained Qwen3 Qwen3 comparison vs Luna
+
+This table compares our post-trained Qwen3 model on the laptop, the same model hosted on EC2, and GPT-6 Luna on 100 Sahara cases.
+
+| Measure | Laptop Qwen3 | EC2 Qwen3 | GPT-6 Luna |
+| --- | ---: | ---: | ---: |
+| Ticket labels | 24/25 | 25/25 | 25/25 |
+| Information extraction | 22/25 | 22/25 | 21/25 |
+| Ticket labels and extraction combined | 46/50 | 47/50 | 46/50 |
+| Policy decisions | 17/25 | 17/25 | 18/25 |
+| Terra policy correctness | 3.80/5 | 3.76/5 | 4.08/5 |
+| Terra support correctness | 4.04/5 | 4.08/5 | 4.68/5 |
+
+**Takeaway:** EC2 Qwen3 slightly led on ticket labels and extraction combined (47/50 vs. Luna's 46/50) and matched laptop Qwen3 on policy decisions. Luna scored higher on policy and support quality, so EC2 Qwen3 was competitive on structured tasks but weaker on customer replies.
+
 ### Hosted speed and capacity comparison
 
 This table shows how our EC2 hosted LLM performed as more requests arrived at once. The delay columns show the 95th-percentile time to first and final text; lower is faster. Replies per second shows how many answers the service completed.
