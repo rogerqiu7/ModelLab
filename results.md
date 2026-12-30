@@ -781,3 +781,102 @@ not isolate which factor caused the gap.
 [EC2 200–500](results/benchmarks/20261230T142303-hosted-serving-3d6ac801/summary.json) ·
 [Sustained EC2 at 100](results/benchmarks/20261230T140942-hosted-serving-ed906d8e/summary.json) ·
 [Benchmark commands](commands.md#phase-47--benchmark-hosted-e4-and-luna-under-load)
+
+### Stage 4.8 — Inference cost and break-even
+
+The estimate uses the same short Sahara ticket-labeling and extraction
+workload on both services. The Luna benchmark averaged **258.84 input
+tokens and 13.32 output tokens per request**, with zero cached input
+reported. At Standard API rates of $0.10 per million uncached input tokens
+and $0.50 per million output tokens, that is about **$32.54 per million
+requests**. [Measured Luna usage](results/benchmarks/20261230T150730-hosted-serving-18c6867f/summary.json) · [Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
+
+One Oregon `g6.xlarge` costs **$0.8048 per hour for compute**. The 150 GiB
+gp3 boot disk adds about **$12 per month** at $0.08 per GB-month, and the
+pilot's public IPv4 address adds **$0.005 per hour** while assigned. That
+works out to about **$0.83 per running hour** when the disk is spread over
+a 730-hour month. The estimates below exclude load balancing, data
+transfer, taxes, and spare capacity. [Oregon EC2 price](https://comparecloudservices.com/providers/aws/services/amazon-ec2/pricing/g6-xlarge) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [IPv4 pricing](https://aws.amazon.com/vpc/pricing/)
+
+Each row is a full hour at the stated load. To price the **same number of
+questions** on both services, we use the EC2 test as a reference: 125
+requests in progress corresponded to **75.31 completed replies per second**
+in the short sweep. We scale that rate in proportion to the number of
+requests in progress. These are traffic estimates. The number in progress
+on Luna can differ because it finishes replies at a different speed.
+[Stage 4.7 capacity test](#stage-47--hosted-speed-and-capacity)
+
+| Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | $0.80 | 0.59 million | $0.07 | −$0.73 |
+| 10 | 1 | $0.80 | 5.90 million | $0.71 | −$0.10 |
+| **11.4 (break-even)** | **1** | **$0.80** | **6.73 million** | **$0.80** | **$0.00** |
+| 100 | 1 | $0.80 | 59.03 million | $7.06 | +$6.25 |
+| 200 | 2 | $1.61 | 118.07 million | $14.12 | +$12.51 |
+| 500 | 4 | $3.22 | 295.17 million | $35.29 | +$32.08 |
+| 1,000 | 8 | $6.44 | 590.33 million | $70.59 | +$64.15 |
+
+A positive difference means Luna costs more than EC2 compute for the
+same work. Differences are calculated before rounding to cents. The
+fleet estimates assume even routing across servers.
+
+The **compute break-even** is about **11.4 requests in progress on average**,
+or **24,730 questions per hour**. That is where Luna matches the $0.8048 hourly
+compute charge for one EC2 server. Including disk and IP moves break-even
+slightly higher.
+
+**What might that look like at peak hour?** If each shopper in support chat
+sends one message every two minutes, 24,730 questions per hour works out to
+about **825 shoppers active in chat** at a time. If 1–5% of online shoppers
+are in support chat, that implies roughly **16,500–82,400 shoppers online**
+across the store. To estimate the total customer base, we need one more
+assumption. For example, if 1% of registered customers are online at that
+peak, the store would have roughly **1.65–8.24 million registered customers**.
+These are illustrative figures for fictional Sahara. We did not measure
+Amazon's traffic or customer base. [Sahara traffic assumptions](README.md#sizing-saharas-traffic-with-littles-law)
+
+For example, the first row represents about **2,169 short questions in
+one hour**, or one new question every **1.66 seconds**. Those requests use
+about **561,000 input tokens** and **29,000 output tokens**, for about
+**590,000 total tokens**. Most of that is prompt text sent with each
+question.
+
+If a customer sends the next question as soon as Luna finishes, our
+one-at-a-time benchmark measured **1.25 replies per second**. At that
+pace for an hour, Luna would handle about **4,500 questions** and use
+about **1.23 million total tokens**. The cost table holds traffic volume
+fixed so both services are priced for the same number of questions.
+[One-at-a-time benchmark](results/benchmarks/20261230T135830-hosted-serving-e7577c7b/summary.json)
+
+**How to read this.** At 10 requests in progress, Luna is cheaper in this
+example. At 100, one EC2 server still has enough measured capacity for
+the estimated **60 questions per second**. With the disk and IP included,
+the server costs about **$0.83 for the hour**, while the same questions
+cost about **$7.06** on Luna. At 1,000 in progress, eight servers is the
+estimate using the short test at 125. Using the longer test's **67.59
+replies per second per server** would size the same traffic at **nine**
+servers before spare capacity. Longer prompts or replies can change both
+the API cost and how much work each GPU can handle. [Sustained EC2 test](results/benchmarks/20261230T140942-hosted-serving-ed906d8e/summary.json)
+
+**Break-even for one always-on server** is about **25,400 requests per
+hour on average**, or **18.5 million per 730-hour month**, at the measured
+token mix and about **$603/month** for compute, disk, and IP. For example,
+110,000 of these requests in a month would cost about **$3.58** on Luna.
+The monthly total drives the API bill. How busy the busiest hour gets
+determines how many EC2 servers need to be available.
+
+At the 100-request load in the table, dividing the cost by the expected
+number of correct answers gives about **$4.05 per million correct answers
+on EC2** and **$35.37 on Luna**. This uses the frozen ticket-labeling and
+extraction scores of **47/50** and **46/50**, respectively. The estimate
+applies to those structured tasks. Luna scored higher on customer-facing
+support replies. [Held-out quality comparison](#stage-46--hosted-held-out-sahara-evaluation)
+
+### Stage 4.9 — Pilot closeout
+
+Stage 4 is complete. The serving settings, evaluation runs, benchmark
+summaries, and cost assumptions are recorded above. We are keeping
+`modellab-e4-oregon` for future tests. The owner plans to stop the instance
+between sessions. Its EBS disk keeps the deployment files and continues
+to incur storage charges while retained.
+[Stop and restart commands](commands.md#stop-and-restart-the-pilot)

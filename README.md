@@ -8,7 +8,7 @@ The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. It u
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Open-Weight LLMs*
 
-**Project status:** The Oregon EC2 pilot completed the 100-case held-out Sahara evaluation. Hosted Qwen3 scored 47/50 on ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The next step is to measure speed and capacity under load. [Hosted final evaluation](results.md#stage-46--hosted-held-out-sahara-evaluation)
+**Project status:** Stage 4 is complete. Hosted Qwen3 scored 47/50 on held-out Sahara ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon pilot measured serving capacity and estimated break-even for the structured tasks. [Hosted final evaluation](results.md#stage-46--hosted-held-out-sahara-evaluation) · [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
 
 ## 1. Research objectives
 
@@ -83,11 +83,11 @@ Use AWS CLI commands documented in [commands.md](commands.md) to create and remo
 4. **Stage 4.4 — Start and smoke-test the endpoint.** Serve our Qwen3 model and connect from the laptop through AWS Systems Manager Session Manager. Keep the model port closed to public inbound traffic and use synthetic data. Verify and record the loaded quantization settings and adapter. Check that one request returns a reply and that two overlapping requests can both stream replies.
 5. **Stage 4.5 — Check development quality.** Run the 50 Sahara development cases through the hosted Qwen3 model and compare with its saved local replies. Investigate differences and lock the serving configuration. Set acceptable quality, latency, and failure thresholds before the final tests.
 6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen Sahara cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
-7. **Stage 4.7 — Measure speed and concurrent capacity.** Send the same case mix to our hosted Qwen3 model and Luna from the laptop. Start at 1, 2, 4, 8, and 16 concurrent requests, then keep increasing concurrency until replies slow down or requests start to queue. Run sustained traffic near that point and record typical and slow response times, requests completed per second, and failures. Use the highest load one EC2 server can sustain within our targets to estimate when we’d need more servers and what that would cost. For example, at our current planning assumption of **50 concurrent requests per server**, **80 concurrent requests** would call for **two servers**. [System design](#11-cloud-llm-inference-system-design)
-8. **Stage 4.8 — Calculate break-even.** Compare EC2 costs with Luna's measured token usage at the same workload volumes. Check whether one instance can serve the break-even workload within the quality and speed targets. [Inference economics](#12-cloud-llm-inference-economics)
-9. **Stage 4.9 — Save results and clean up.** Save the benchmark records, serving configuration, and cost assumptions. Terminate the pilot instance and remove remaining paid pilot resources when the measurement window ends. Record the teardown in `results.md`.
+7. **Stage 4.7 — Measure speed and concurrent capacity.** Compared both endpoints on the same Sahara case mix and measured first-text and completion times, throughput, and failures under load. Use **125 concurrent requests per EC2 server** for planning, with the sustained run at 100 as a more conservative throughput estimate. [Serving benchmark](results.md#stage-47--hosted-speed-and-capacity)
+8. **Stage 4.8 — Calculate break-even.** Compared Oregon EC2 costs with Luna’s measured token usage at the same request volumes, including cost per correct structured answer. [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
+9. **Stage 4.9 — Save results and retain the pilot.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the Oregon instance for follow-up testing and stop it between sessions. [Pilot closeout](results.md#stage-49--pilot-closeout)
 
-**Completion gate:** Our fine-tuned Qwen3 model serves overlapping requests from one GPU EC2 instance. The hosted quality comparison, measured capacity, and break-even analysis establish whether one server can meet the pilot's quality and performance targets at a lower cost. The pilot resources are cleaned up.
+**Complete:** The fine-tuned Qwen3 model served overlapping requests from one GPU EC2 instance. The hosted quality comparison, measured capacity, and break-even analysis document when self-hosting can meet the pilot's quality and performance targets at a lower cost.
 
 ### Stage 5 — Visualizations and research publication
 
@@ -439,29 +439,19 @@ Chat share and message frequency are planning assumptions for fictional Sahara. 
 
 ## 12. Cloud LLM inference economics
 
-**Self-hosting costs money while the server is running, even when it’s idle.** The EC2 pricing example is about **$177 per month** for 220 hours or **$588 per month** around the clock, before storage and networking. With **GPT-6 Luna**, the bill depends on how much text we send and receive, including any discounted cached input. [AWS pricing snapshot](https://github.com/aws-samples/sample-rfm-simulation-on-aws/blob/main/docs/cost.md#hourly-price-per-instance-type) · [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
+Stage 4.8 compares the same number of Sahara ticket-labeling and extraction
+requests on Oregon EC2 and GPT-6 Luna. EC2 costs money while the server is
+available, and Luna charges for the text it processes. The pilot uses
+**125 requests in progress per server** as its planning limit. The longer
+test at 100 verified **67.59 replies/sec** as a more conservative capacity
+estimate. [Stage 4.7 measurements](results.md#stage-47--hosted-speed-and-capacity)
 
-### Rough cost comparison to validate in Stage 4
-
-For a 4-bit Qwen3-4B deployment, assume a typical Sahara request uses **1,000–2,000 tokens** across the conversation context and reply. This planning example assumes one `g6.xlarge` can handle **50–60 overlapping requests** with smooth streaming and little queueing. The table sizes the fleet from that assumption. Stage 4 will measure how much traffic one instance actually handles within our speed and quality targets.
-
-| Estimated Sahara shoppers online | Simultaneous Sahara requests | Estimated `g6.xlarge` servers | Estimated EC2 compute per hour | Streaming under these assumptions | Estimated input + output tokens per hour | Estimated GPT-6 Luna cost per hour |
-|---:|---:|---:|---:|---|---:|---:|
-| 8,000–40,000 | 10 | 1 | $0.80 | All 10 can stream together, with room for more requests. | 13.2 million | $1.80 |
-| 80,000–400,000 | 100 | 2 behind a load balancer | $1.61 | About 50 requests share each GPU. | 132 million | $18.00 |
-| 800,000–4 million | 1,000 | 17–20 behind a load balancer | $13.68–$16.10 | About 50–59 requests share each GPU with balanced traffic. | 1.32 billion | $180.00 |
-
-**How to read this table.** If Sahara has **8,000–40,000 shoppers online at a time**, it could average about **10 LLM requests in progress**. At the assumed capacity of about **50 concurrent requests per `g6.xlarge`**, one EC2 instance would be enough and would cost about **$0.80 per hour**. Keeping 10 requests in progress for a full hour would use about **13.2 million tokens** and cost about **$1.80** with GPT-6 Luna.
-
-The estimate assumes replies finish in **3 seconds on average** and a new request starts each time one finishes. Each request uses **1,000 uncached input tokens and 100 billable output tokens**. Luna’s example rates are $0.10 per million input tokens and $0.50 per million output tokens. A shorter burst uses fewer tokens. [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
-
-These estimates use **$0.8048 per instance-hour** for Linux On-Demand in `us-east-1`. A peak of 1,000 concurrent requests can be brief. Estimate the bill from how long each fleet size runs as traffic rises and falls, plus storage, networking, and any load balancer. Production sizing also needs room for uneven traffic and server outages. [AWS pricing snapshot](https://github.com/aws-samples/sample-rfm-simulation-on-aws/blob/main/docs/cost.md#hourly-price-per-instance-type)
-
-**Longer conversations change the estimate.** A 4-bit model can leave more of the L4’s 24 GB of GPU memory available for active requests. The serving runtime also needs memory, so the available conversation cache depends on the format and settings. A 10,000-token request can use about five times as much cache as a 2,000-token request at the same cache precision. Long requests can also take longer to start streaming. The pilot starts with NF4. Any change in quantization format needs its own quality and load checks with the selected checkpoint. [NVIDIA L4 specifications](https://www.nvidia.com/en-us/data-center/l4/) · [vLLM quantization support](https://docs.vllm.ai/en/stable/features/quantization/) · [vLLM KV-cache settings](https://docs.vllm.ai/en/stable/features/quantization/quantized_kvcache/)
-
-**Compare the same work.** If Sahara customers send 110,000 support requests in a month, at 1,000 uncached input tokens and 100 output tokens per request, Luna would cost about **$16.50** at the published rates used for this example. Keeping the EC2 instance running 24/7 would match Luna’s bill at roughly **3.9 million requests per month** on compute alone, assuming the same request lengths and prices. The monthly total drives the Luna bill. The busiest moments determine how many requests our Qwen3 model must handle at once. [AWS pricing snapshot](https://github.com/aws-samples/sample-rfm-simulation-on-aws/blob/main/docs/cost.md#hourly-price-per-instance-type) · [GPT-6 Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
-
-**Break-even also depends on speed and quality.** If one server can’t handle peak traffic at that volume, added capacity changes the math. We’ll compare monthly cost and **cost per correct answer** using measured traffic limits, token usage, and answer quality. We’ll record the assumptions and measurements in [results.md](results.md).
+At the 100-request load in the cost example, one EC2 instance is estimated
+at **$0.83 per hour**, including compute, disk, and IP, versus **$7.06**
+for the same request volume on Luna. The comparison uses measured token
+usage on the short structured tasks. Longer conversations, idle server
+time, and changes in peak traffic affect break-even.
+[Cost table, assumptions, and cost per correct answer](results.md#stage-48--inference-cost-and-break-even)
 
 ## 13. Lightweight model internals analysis
 
