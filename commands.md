@@ -723,3 +723,21 @@ text chunks. This creates no run files. Record the output in [results.md](result
 ```powershell
 python -m checks.check_ec2_endpoint
 ```
+
+## Phase 4.5 — Compare hosted E4 with the laptop development run
+
+With vLLM serving `e4`, the Oregon tunnel open, and the venv active, run
+from the repo root. This sends the first case from each of the four Sahara
+tasks using the saved prompts and scores them against the same answer keys.
+`--allow-api` permits up to two Terra reviews on a cache miss. Set
+`OPENAI_API_KEY` in `.env` if required.
+
+```powershell
+python -m evaluation.compare_hosted --examples-per-task 1 --allow-api
+```
+
+Expect `Evaluating 4 Sahara development cases on e4` and `Saved 4/4 case
+records`. The new folder under `results/evaluation/` contains `cases.jsonl`,
+`summary.json`, and `comparison.md`. Check `errors` in `summary.json`
+before interpreting scores. Omit `--examples-per-task 1` to run all 50 after
+the four-case check passes.

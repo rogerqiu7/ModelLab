@@ -663,4 +663,31 @@ capacity errors.
 | Startup retry | The server came up with `--gpu-memory-utilization 0.75`, leaving more room for graph capture and temporary buffers. |
 | Endpoint smoke test | From the laptop through the Oregon Session Manager tunnel, `python -m checks.check_ec2_endpoint` found `e4`, received `ModelLab OK` from one request, and observed **6.688 s** of overlap between text chunks from two concurrent streams. Both streams ended with `length` at the 128-token cap. This was a functional check. |
 
+### Stage 4.5 — Hosted development comparison
+
+The four-case check completed one case per Sahara task with zero errors.
+All four hosted replies matched the saved laptop replies exactly. The
+automatic checks passed on all three applicable cases, and the two Terra
+reviews were served from the cache. Laptop-observed request time was
+0.581 s at the median and 0.744 s at the slowest of the four.
+[Saved comparison](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/comparison.md) · [Run summary](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/summary.json)
+
+The full Oregon run completed 50 of 50 cases with zero request errors and
+24 completed Terra reviews, including 18 cache hits. The case IDs, prompts,
+and answer keys matched the saved laptop run. All 38 automatic checks
+passed on both systems. The replies matched exactly on 44 cases, including
+all ticket labels and extractions. The other six were three policy and
+three support replies. One damaged-item policy explanation rose from 4/5
+to 5/5 for Terra correctness. Both versions reached the same decision and
+offered a review. The comments show a grading difference on similar wording.
+Support correctness stayed at 4.42/5. Median request time was 0.460 s from
+the laptop through the tunnel, versus 2.333 s in the saved local run.
+[Saved comparison](results/evaluation/20261230T133317-ec2-e4-sahara_dev-1a709658/comparison.md) · [Run summary](results/evaluation/20261230T133317-ec2-e4-sahara_dev-1a709658/summary.json)
+
+Carry the development-tested configuration into Stage 4.6: vLLM `v0.24.0`
+at the image digest above, the pinned Qwen3 base and E4 adapter, bitsandbytes
+with BF16, a 4,096-token context, a 75% GPU memory budget, temperature 0,
+and a 128-token reply cap. Use the held-out Sahara cases and the same
+scoring protocol for the final quality comparison.
+
 [Disk recovery commands](commands.md#recover-from-a-full-docker-disk)
