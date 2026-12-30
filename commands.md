@@ -481,25 +481,20 @@ completed scorecard at the end of Stage 3.7 in `results.md`.
 
 ## Phase 4.1 — Verify AWS access
 
-Run in PowerShell with AWS CLI v2. Use the authenticated pilot account.
+From laptop PowerShell, switch to `ModelLabEC2Operator` in the AWS Console
+and select **US West (Oregon)**. Refresh the `modellab` profile when its
+session expires. Expect an assumed-role ARN for `ModelLabEC2Operator`,
+four offered zones, and at least 4 On-Demand G/VT vCPUs for one
+`g6.xlarge`. These commands create no AWS resources.
 
 ```powershell
-aws --version
-aws configure list
-aws sts get-caller-identity --output json --no-cli-pager
+aws login --profile modellab --region us-west-2
+aws sts get-caller-identity --profile modellab --region us-west-2 --output json --no-cli-pager
+aws ec2 describe-instance-type-offerings --profile modellab --region us-west-2 --location-type availability-zone --filters Name=instance-type,Values=g6.xlarge --query 'sort(InstanceTypeOfferings[].Location)' --output json --no-cli-pager
+aws service-quotas get-service-quota --profile modellab --region us-west-2 --service-code ec2 --quota-code L-DB2E81BA --query Quota.Value --output text --no-cli-pager
 ```
 
-Expect CLI v2, the configured profile and region, and an identity in the
-intended account. If the session expired, run `aws login` and retry.
-
-```powershell
-aws ec2 describe-instance-type-offerings --region us-east-1 --location-type availability-zone --filters "Name=instance-type,Values=g6.xlarge" --query 'InstanceTypeOfferings[].Location' --output json --no-cli-pager
-aws service-quotas get-service-quota --region us-east-1 --service-code ec2 --quota-code L-DB2E81BA --query 'Quota.{Name:QuotaName,AppliedValue:Value}' --output json --no-cli-pager
-```
-
-Expect at least one offered zone and a quota of at least 4 vCPUs for one
-`g6.xlarge`. Confirm billing access in the Console. These checks create no
-resources or files. [Preflight results](results.md#stage-41--aws-preflight)
+[Preflight results](results.md#stage-41--aws-preflight)
 
 ## Phase 4.2 — Prepare the E4 deployment
 
@@ -516,125 +511,50 @@ Expect `Stage 3.7 lock verified`, revision
 `cdbee75f17c01a7cc42f958dc650907174af0554`, and the adapter path under
 `results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/`.
 
-### Check and start the deployment on EC2 in Phase 4.4
-
-Place [serve_e4.sh](deployment/serve_e4.sh) in `~/modellab` and the two
-verified adapter files in `~/modellab/e4-adapter`. The host needs Docker
-Engine 28 or newer and NVIDIA GPU access. Keep inbound port 8000 closed.
-[Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
-
-```bash
-cd ~/modellab
-bash serve_e4.sh --check ./e4-adapter
-bash serve_e4.sh ./e4-adapter
-```
-
-Expect both hashes to pass, then logs showing bitsandbytes, BF16, and
-`e4`. Docker caches base weights in the `modellab-huggingface` volume and
-removes the container on exit. Through Session Manager, check that
-`/v1/models` lists `e4`. Use `temperature: 0` and `max_tokens: 128` for the
-smoke requests. Record the image digest and results in [results.md](results.md).
-
 ## Phase 4.3 — Prepare and launch the EC2 pilot
 
-### Sign in as the operator
+### Check the server's firewall
 
-Switch to `ModelLabEC2Operator` in the Console. From the laptop, save the
-session to the `modellab` profile and verify the role before using AWS.
-
-```powershell
-aws login --profile modellab --region us-east-1
-aws sts get-caller-identity --profile modellab --region us-east-1 --output json --no-cli-pager
-```
-
-Expect an updated profile and an ARN containing
-`:assumed-role/ModelLabEC2Operator/`. This creates no AWS resources.
-
-### Check load balancer access
-
-List Application and Network Load Balancers to verify read access.
-Expect a list or `[]` if there are none. This creates no resources or files.
+Oregon's `modellab-ec2` security group is `sg-0639022424962838a` in
+default VPC `vpc-043de650f45030017`. Expect no inbound rules, IPv4
+outbound access, and the `Project=ModelLab` tag. The operator uses the
+[project IAM policy](deployment/ec2-operator-policy.json). This check
+creates no resources or files.
 
 ```powershell
-aws elbv2 describe-load-balancers --profile modellab --region us-east-1 --query 'LoadBalancers[].{Name:LoadBalancerName,Type:Type}' --output json --no-cli-pager
-```
-
-### Create the server's firewall
-
-Find the default VPC for the firewall. Expect a `vpc-...` ID.
-
-```powershell
-aws ec2 describe-vpcs --profile modellab --region us-east-1 --filters 'Name=is-default,Values=true' --query 'Vpcs[].VpcId' --output json --no-cli-pager
-```
-
-Replace `VPC_ID` with that ID. Create the tagged firewall with no inbound
-rules. Save the returned `sg-...` ID for launch.
-
-```powershell
-aws ec2 create-security-group --profile modellab --region us-east-1 --group-name modellab-ec2 --description 'ModelLab EC2 firewall for Session Manager access' --vpc-id VPC_ID --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=ModelLab}]' --query GroupId --output text --no-cli-pager
-```
-
-Replace `SECURITY_GROUP_ID` with the group ID. Verify the VPC, empty
-`Inbound` list, outbound rule, and `Project=ModelLab` tag before launch.
-These commands create no local files.
-
-```powershell
-aws ec2 describe-security-groups --profile modellab --region us-east-1 --group-ids SECURITY_GROUP_ID --query 'SecurityGroups[0].{Name:GroupName,Vpc:VpcId,Inbound:IpPermissions,Outbound:IpPermissionsEgress,Tags:Tags}' --output json --no-cli-pager
-```
-
-### Select a subnet and check launch permissions
-
-Replace `VPC_ID` with the default VPC ID. Find an available default subnet
-in `us-east-1a` for the first launch attempt. This creates no resources.
-
-```powershell
-aws ec2 describe-subnets --profile modellab --region us-east-1 --filters 'Name=vpc-id,Values=VPC_ID' 'Name=default-for-az,Values=true' 'Name=state,Values=available' --query 'Subnets[].{Zone:AvailabilityZone,SubnetId:SubnetId}' --output table --no-cli-pager
-```
-
-From the repo root, replace `SUBNET_ID` and `SECURITY_GROUP_ID`. This checks
-permission to launch the pilot with its instance profile, encrypted 75 GiB
-disk, and [SSM startup script](deployment/enable_ssm.sh). Expect
-`DryRunOperation` as the success response. No instance or files are created.
-
-```powershell
-aws ec2 run-instances --dry-run --profile modellab --region us-east-1 `
-  --image-id ami-0896a8cfebd57b87e --instance-type g6.xlarge --count 1 `
-  --subnet-id SUBNET_ID --security-group-ids SECURITY_GROUP_ID --associate-public-ip-address `
-  --iam-instance-profile Name=ModelLabEC2SessionRole --metadata-options HttpTokens=required `
-  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=75,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' `
-  --user-data file://deployment/enable_ssm.sh `
-  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=modellab-e4},{Key=Project,Value=ModelLab}]' 'ResourceType=volume,Tags=[{Key=Project,Value=ModelLab}]' `
-  --no-cli-pager
+aws ec2 describe-security-groups --profile modellab --region us-west-2 --group-ids sg-0639022424962838a --query 'SecurityGroups[0].{Id:GroupId,Vpc:VpcId,Inbound:IpPermissions,Outbound:IpPermissionsEgress,Tags:Tags}' --output json --no-cli-pager
 ```
 
 ### Launch the instance
 
-From the repo root, replace `SECURITY_GROUP_ID`. EC2 chooses the subnet in
-the default VPC. Use a fresh client token for a new launch and reuse it for
-retries of that launch. Expect an `i-...` ID, `pending`, and the selected
-zone and subnet. This starts the paid pilot.
+This command records how the Oregon pilot was launched. The current pilot
+is `i-0bca969f612aea13e` in `us-west-2c`. For a fresh launch, confirm at
+least 4 unused On-Demand G/VT vCPUs, run from the repo root, and use a new
+client token. Reuse the token when retrying that same request. The launch
+creates one paid `g6.xlarge` and an encrypted 75 GiB gp3 boot volume.
+Expect an instance ID, `pending`, and the zone EC2 chose.
 
 ```powershell
-aws ec2 run-instances --profile modellab --region us-east-1 --image-id ami-0896a8cfebd57b87e --instance-type g6.xlarge --count 1 --security-group-ids SECURITY_GROUP_ID --associate-public-ip-address --iam-instance-profile Name=ModelLabEC2SessionRole --metadata-options HttpTokens=required --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=75,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' --user-data file://deployment/enable_ssm.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=modellab-e4},{Key=Project,Value=ModelLab}]' 'ResourceType=volume,Tags=[{Key=Project,Value=ModelLab}]' --client-token CLIENT_TOKEN --query 'Instances[0].{InstanceId:InstanceId,State:State.Name,Zone:Placement.AvailabilityZone,SubnetId:SubnetId}' --output json --no-cli-pager
+aws ec2 run-instances --profile modellab --region us-west-2 --image-id ami-02840b44c5fe7bfae --instance-type g6.xlarge --count 1 --security-group-ids sg-0639022424962838a --associate-public-ip-address --iam-instance-profile Name=ModelLabEC2SessionRole --metadata-options HttpTokens=required --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=75,VolumeType=gp3,Encrypted=true,DeleteOnTermination=true}' --user-data file://deployment/enable_ssm.sh --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=modellab-e4-oregon},{Key=Project,Value=ModelLab}]' 'ResourceType=volume,Tags=[{Key=Project,Value=ModelLab}]' --client-token modellab-e4-oregon-01 --query 'Instances[0].{InstanceId:InstanceId,State:State.Name,Zone:Placement.AvailabilityZone}' --output json --no-cli-pager
 ```
 
 ### Verify readiness
 
-Replace `INSTANCE_ID` with the returned ID. The commands check power state,
+The commands use the current Oregon instance ID. The commands check power state,
 EC2 health, and Systems Manager registration. Expect `running`, `ok` for
 the reported EC2 checks, and `Online` for Systems Manager. Repeat any checks
-still pending. Console: **EC2 → Instances → modellab-e4 → Status checks**.
+still pending. Console: **EC2 → Instances → modellab-e4-oregon → Status checks**.
 These checks create no files.
 
 ```powershell
-aws ec2 describe-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'Reservations[0].Instances[0].State.Name' --output text --no-cli-pager
-aws ec2 describe-instance-status --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'InstanceStatuses[0].{System:SystemStatus.Status,Instance:InstanceStatus.Status,Disk:AttachedEbsStatus.Status}' --output json --no-cli-pager
-aws ssm describe-instance-information --profile modellab --region us-east-1 --filters 'Key=InstanceIds,Values=INSTANCE_ID' --query 'InstanceInformationList[].{Ping:PingStatus,Platform:PlatformName}' --output table --no-cli-pager
+aws ec2 describe-instances --profile modellab --region us-west-2 --instance-ids i-0bca969f612aea13e --query 'Reservations[0].Instances[0].State.Name' --output text --no-cli-pager
+aws ec2 describe-instance-status --profile modellab --region us-west-2 --instance-ids i-0bca969f612aea13e --query 'InstanceStatuses[0].{System:SystemStatus.Status,Instance:InstanceStatus.Status,Disk:AttachedEbsStatus.Status}' --output json --no-cli-pager
+aws ssm describe-instance-information --profile modellab --region us-west-2 --filters 'Key=InstanceIds,Values=i-0bca969f612aea13e' --query 'InstanceInformationList[].{Ping:PingStatus,Platform:PlatformName}' --output table --no-cli-pager
 ```
 
 ### Smoke-test Linux and Python
 
-Open **EC2 → Instances → modellab-e4 → Connect → Session Manager**.
+Open **EC2 → Instances → modellab-e4-oregon → Connect → Session Manager**.
 Verify the L4 and create `~/modellab/hello_world.py` on EBS. Expect
 `NVIDIA L4` and `Hello from ModelLab on EC2!`.
 
@@ -654,6 +574,106 @@ Systems Manager is `Online`. Neither command creates local files.
 Console: **EC2 → Instances → Instance state → Stop instance / Start instance**.
 
 ```powershell
-aws ec2 stop-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'StoppingInstances[0].CurrentState.Name' --output text --no-cli-pager
-aws ec2 start-instances --profile modellab --region us-east-1 --instance-ids INSTANCE_ID --query 'StartingInstances[0].CurrentState.Name' --output text --no-cli-pager
+aws ec2 stop-instances --profile modellab --region us-west-2 --instance-ids i-0bca969f612aea13e --query 'StoppingInstances[0].CurrentState.Name' --output text --no-cli-pager
+aws ec2 start-instances --profile modellab --region us-west-2 --instance-ids i-0bca969f612aea13e --query 'StartingInstances[0].CurrentState.Name' --output text --no-cli-pager
+```
+
+## Phase 4.4 — Start vLLM and smoke-test the endpoint
+
+### Check Docker on EC2
+
+In the EC2 Session Manager shell, expect a running Docker Engine 28 or newer.
+The pull caches the image on EBS. Record the repository digest and expect
+the GPU probe inside the container to show `NVIDIA L4`.
+
+```bash
+sudo docker version --format '{{.Server.Version}}'
+sudo docker pull docker.io/vllm/vllm-openai:v0.24.0
+sudo docker image inspect docker.io/vllm/vllm-openai:v0.24.0 --format '{{index .RepoDigests 0}}'
+sudo docker run --rm --gpus device=0 --entrypoint nvidia-smi docker.io/vllm/vllm-openai:v0.24.0
+```
+
+### Open the private tunnel from the laptop
+
+Install the [Windows Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-windows.html)
+if needed. From laptop PowerShell, check its version and open the tunnel.
+The command targets the Oregon pilot. Expect `Port 8000
+opened` or `Waiting for connections`. Leave this terminal open.
+
+```powershell
+session-manager-plugin --version
+aws ssm start-session --profile modellab --region us-west-2 --target i-0bca969f612aea13e --document-name AWS-StartPortForwardingSession --parameters 'portNumber=8000,localPortNumber=8000'
+```
+
+### Copy the script and verified adapter through the tunnel
+
+In a second laptop PowerShell at the repo root, package the Stage 4.2 files
+into `%TEMP%\modellab-e4.tar.gz`. The archive has the serving script and
+two adapter files.
+
+```powershell
+tar.exe -czf "$env:TEMP/modellab-e4.tar.gz" deployment/serve_e4.sh -C results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter adapter_config.json adapter_model.safetensors
+```
+
+In the EC2 shell, start a one-upload receiver on loopback. Expect
+`Waiting for adapter archive`. The receiver saves `~/modellab/e4.tar.gz`
+and exits after the transfer.
+
+```bash
+mkdir -p ~/modellab/e4-adapter
+cd ~/modellab
+python3 - <<'PY'
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+class Upload(BaseHTTPRequestHandler):
+    def do_POST(self):
+        size = int(self.headers.get('Content-Length', '0'))
+        if not 0 < size <= 128 * 1024**2:
+            self.send_error(413)
+            return
+        archive = self.rfile.read(size)
+        if len(archive) != size:
+            self.send_error(400)
+            return
+        Path('e4.tar.gz').write_bytes(archive)
+        self.send_response(201)
+        self.end_headers()
+        self.wfile.write(b'Archive received\n')
+
+with HTTPServer(('127.0.0.1', 8000), Upload) as server:
+    print('Waiting for adapter archive', flush=True)
+    server.handle_request()
+PY
+```
+
+From the second PowerShell, send the archive through the tunnel. Expect
+`Archive received`.
+
+```powershell
+curl.exe --fail --show-error --data-binary "@$env:TEMP/modellab-e4.tar.gz" http://127.0.0.1:8000/
+```
+
+### Start vLLM on EC2
+
+Extract the three files and verify both adapter hashes. Start vLLM after
+both show `OK`. Docker creates `modellab-huggingface` for the base-model
+cache. Expect the logs to show bitsandbytes, BF16, `e4`, and readiness.
+
+```bash
+cd ~/modellab
+tar -xzf e4.tar.gz --strip-components=1 deployment/serve_e4.sh
+tar -xzf e4.tar.gz -C e4-adapter adapter_config.json adapter_model.safetensors
+bash serve_e4.sh --check ./e4-adapter
+sudo bash serve_e4.sh ./e4-adapter
+```
+
+### Smoke-test from the laptop
+
+From the second PowerShell at the repo root with the venv active, check that
+`e4` is listed, one request returns text, and two streams produce overlapping
+text chunks. This creates no run files. Record the output in [results.md](results.md).
+
+```powershell
+python -m checks.check_ec2_endpoint
 ```

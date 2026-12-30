@@ -2,7 +2,7 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "ReadPilotRegion",
+      "Sid": "ReadPilotResources",
       "Effect": "Allow",
       "Action": [
         "ec2:Describe*",
@@ -12,14 +12,13 @@
         "ssm:DescribeSessions",
         "ssm:GetConnectionStatus"
       ],
-      "Resource": "*",
-      "Condition": {"StringEquals": {"aws:RequestedRegion": "us-east-1"}}
+      "Resource": "*"
     },
     {
       "Sid": "LaunchTaggedGPU",
       "Effect": "Allow",
       "Action": "ec2:RunInstances",
-      "Resource": "arn:aws:ec2:us-east-1:751127636912:instance/*",
+      "Resource": "arn:aws:ec2:*:751127636912:instance/*",
       "Condition": {
         "StringEquals": {
           "ec2:InstanceType": "g6.xlarge",
@@ -28,38 +27,44 @@
       }
     },
     {
+      "Sid": "UseAmazonOwnedImages",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": "arn:aws:ec2:*::image/ami-*",
+      "Condition": {"StringEquals": {"ec2:Owner": "amazon"}}
+    },
+    {
       "Sid": "UseLaunchResources",
       "Effect": "Allow",
       "Action": "ec2:RunInstances",
       "Resource": [
-        "arn:aws:ec2:us-east-1::image/ami-0896a8cfebd57b87e",
-        "arn:aws:ec2:us-east-1:751127636912:network-interface/*",
-        "arn:aws:ec2:us-east-1:751127636912:security-group/*",
-        "arn:aws:ec2:us-east-1:751127636912:subnet/*",
-        "arn:aws:ec2:us-east-1:751127636912:volume/*"
+        "arn:aws:ec2:*:751127636912:network-interface/*",
+        "arn:aws:ec2:*:751127636912:security-group/*",
+        "arn:aws:ec2:*:751127636912:subnet/*",
+        "arn:aws:ec2:*:751127636912:volume/*"
       ]
     },
     {
       "Sid": "CreateTaggedFirewall",
       "Effect": "Allow",
       "Action": "ec2:CreateSecurityGroup",
-      "Resource": "arn:aws:ec2:us-east-1:751127636912:security-group/*",
+      "Resource": "arn:aws:ec2:*:751127636912:security-group/*",
       "Condition": {"StringEquals": {"aws:RequestTag/Project": "ModelLab"}}
     },
     {
       "Sid": "ChooseFirewallNetwork",
       "Effect": "Allow",
       "Action": "ec2:CreateSecurityGroup",
-      "Resource": "arn:aws:ec2:us-east-1:751127636912:vpc/*"
+      "Resource": "arn:aws:ec2:*:751127636912:vpc/*"
     },
     {
       "Sid": "TagPilotResourcesAtCreation",
       "Effect": "Allow",
       "Action": "ec2:CreateTags",
       "Resource": [
-        "arn:aws:ec2:us-east-1:751127636912:instance/*",
-        "arn:aws:ec2:us-east-1:751127636912:security-group/*",
-        "arn:aws:ec2:us-east-1:751127636912:volume/*"
+        "arn:aws:ec2:*:751127636912:instance/*",
+        "arn:aws:ec2:*:751127636912:security-group/*",
+        "arn:aws:ec2:*:751127636912:volume/*"
       ],
       "Condition": {
         "StringEquals": {
@@ -79,9 +84,9 @@
         "ec2:DeleteVolume"
       ],
       "Resource": [
-        "arn:aws:ec2:us-east-1:751127636912:instance/*",
-        "arn:aws:ec2:us-east-1:751127636912:security-group/*",
-        "arn:aws:ec2:us-east-1:751127636912:volume/*"
+        "arn:aws:ec2:*:751127636912:instance/*",
+        "arn:aws:ec2:*:751127636912:security-group/*",
+        "arn:aws:ec2:*:751127636912:volume/*"
       ],
       "Condition": {"StringEquals": {"ec2:ResourceTag/Project": "ModelLab"}}
     },
@@ -96,7 +101,7 @@
       "Sid": "ConnectToTaggedPilotInstance",
       "Effect": "Allow",
       "Action": "ssm:StartSession",
-      "Resource": "arn:aws:ec2:us-east-1:751127636912:instance/*",
+      "Resource": "arn:aws:ec2:*:751127636912:instance/*",
       "Condition": {"StringEquals": {"ssm:resourceTag/Project": "ModelLab"}}
     },
     {
@@ -104,15 +109,15 @@
       "Effect": "Allow",
       "Action": ["ssm:GetDocument", "ssm:StartSession"],
       "Resource": [
-        "arn:aws:ssm:us-east-1:751127636912:document/SSM-SessionManagerRunShell",
-        "arn:aws:ssm:us-east-1::document/AWS-StartPortForwardingSession"
+        "arn:aws:ssm:*:751127636912:document/SSM-SessionManagerRunShell",
+        "arn:aws:ssm:*::document/AWS-StartPortForwardingSession"
       ]
     },
     {
       "Sid": "ManageOwnSessions",
       "Effect": "Allow",
       "Action": ["ssm:ResumeSession", "ssm:TerminateSession", "ssmmessages:OpenDataChannel"],
-      "Resource": "arn:aws:ssm:us-east-1:751127636912:session/*",
+      "Resource": "arn:aws:ssm:*:751127636912:session/*",
       "Condition": {"StringEquals": {"ssm:resourceTag/aws:ssmmessages:session-id": "${aws:userid}"}}
     }
   ]

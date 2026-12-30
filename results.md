@@ -614,16 +614,15 @@ Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145
 
 ### Stage 4.1 — AWS preflight
 
+The pilot moved from `us-east-1` to Oregon (`us-west-2`) after EC2
+capacity errors.
+
 | Check | Observed result |
 | --- | --- |
-| Laptop CLI | AWS CLI `2.36.14`. The initial session had expired. After `aws login`, the default profile resolved to an IAM user and the identity check succeeded. |
-| Region | `us-east-1` in the CLI configuration and in both EC2 and Service Quotas queries. CLI-to-Console account match still needs confirmation. |
-| `g6.xlarge` offering | `us-east-1a`, `us-east-1b`, `us-east-1c`, `us-east-1d`, and `us-east-1f`. |
-| Running On-Demand G and VT instances | Applied regional quota `0` vCPUs. The planned launch requires at least `4` unused vCPUs. |
-| Billing access | User confirmed the AWS billing view was accessible. |
+| Operator | The laptop's `modellab` CLI profile authenticated as `ModelLabEC2Operator`. |
+| Placement | `g6.xlarge` offered in `us-west-2a`, `us-west-2b`, `us-west-2c`, and `us-west-2d`. Default VPC `vpc-043de650f45030017` had an available subnet in each zone. |
+| Regional quota | The applied On-Demand G/VT quota increased from 0 to 4 vCPUs, enough for one `g6.xlarge`. |
 
-The initial zero quota blocked the launch. Stage 4.3 records the approved
-increase and the successful operator sign-in.
 [Preflight commands](commands.md#phase-41--verify-aws-access)
 
 ### Stage 4.2 — E4 deployment preparation
@@ -642,16 +641,11 @@ increase and the successful operator sign-in.
 
 | Check | Observed result |
 | --- | --- |
-| Regional quota | `4.0` On-Demand G/VT vCPUs in `us-east-1`. No pending or running G/VT instances were returned by the regional EC2 query. |
-| Placement | `g6.xlarge` is offered in `us-east-1a`, `us-east-1b`, `us-east-1c`, `us-east-1d`, and `us-east-1f`. All five zones have an available default subnet. This confirms offerings, with live capacity to be checked at launch. |
-| Candidate Linux image | AWS-owned Deep Learning Base OSS Nvidia Driver GPU AMI (Ubuntu 24.04), release `20261225`, `ami-0896a8cfebd57b87e` in `us-east-1`. Its root volume mapping is 75 GiB. |
-| Pilot access | The initial CLI checks used root. The user then created and switched to `ModelLabEC2Operator`. The laptop's `modellab` CLI profile authenticated as that role, as confirmed by `get-caller-identity`. The server's Session Manager access still needs verification after launch. |
-| Firewall | The user created `modellab-ec2` in the default VPC and verified an empty inbound rule list, the default outbound IPv4 rule, and the `Project=ModelLab` tag. |
-| Launch dry run | The user ran `RunInstances` with `--dry-run` from the laptop using `modellab` and the `us-east-1a` subnet. EC2 returned `DryRunOperation`, confirming launch permission without creating an instance. |
-| Launch | Attempts pinned to `us-east-1a` and `us-east-1b` returned `InsufficientInstanceCapacity`. The next request let EC2 choose the subnet and returned one `g6.xlarge` named `modellab-e4` in `pending` in `us-east-1b`. The request selected the Ubuntu GPU AMI above, an encrypted 75 GiB `gp3` boot volume, `modellab-ec2`, and the `ModelLabEC2SessionRole` instance profile. |
-| Session Manager | The laptop opened a browser terminal on EC2 as `ssm-user`. The user's home directory was `/home/ssm-user`. |
-| GPU | At 20:29 UTC on December 29, 2026, `nvidia-smi` reported one NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, CUDA UMD `13.5`, and 0 MiB in use. |
-| Python smoke test | The user created `/home/ssm-user/modellab/hello_world.py` on the instance. Both the full-path and working-directory runs printed `Hello from ModelLab on EC2!`. |
-| EC2 status checks | The user confirmed the shell, GPU, and Python worked. Separate EC2 system, instance, and EBS status check output was not supplied. |
+| Firewall | `modellab-ec2` (`sg-0639022424962838a`) had no inbound rules, default IPv4 outbound access, and the `Project=ModelLab` tag. |
+| Launch settings | `g6.xlarge`, AWS Deep Learning Base OSS NVIDIA Driver GPU AMI (Ubuntu 24.04, release `20261225`, `ami-02840b44c5fe7bfae`), encrypted 75 GiB gp3 boot volume, and `ModelLabEC2SessionRole` instance profile. The launch dry run returned `DryRunOperation`. |
+| Launch | EC2 selected `us-west-2c` and returned `i-0bca969f612aea13e` for `modellab-e4-oregon`. |
+| EC2 and Session Manager | The instance reached `running`. System, instance, and EBS checks reported `ok`. Systems Manager reported `Online` on Ubuntu, and the browser session opened as `ssm-user`. |
+| GPU | `nvidia-smi` reported one NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, CUDA UMD `13.5`, and 0 MiB in use. |
+| Python smoke test | `/home/ssm-user/modellab/hello_world.py` ran and printed `Hello from ModelLab on EC2!`. |
 
-[Preflight walkthrough](commands.md#phase-43--prepare-and-launch-the-ec2-pilot)
+[Oregon launch commands](commands.md#phase-43--prepare-and-launch-the-ec2-pilot) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
