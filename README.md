@@ -62,6 +62,26 @@ flowchart LR
 
 Hosted Qwen3 and Luna scored within one case of each other on ticket labeling and extraction. Self-hosting cost less in our estimates at sustained traffic above the break-even point. Luna gave better customer-facing replies and finished responses faster in the 125-concurrent-request test. [Evaluation and cost results](results.md#stage-46--hosted-held-out-sahara-evaluation)
 
+### Post-Training comparison
+
+This table compares the original Qwen3, its fine-tuned versions, and GPT-6 Luna on the development questions. SFT teaches from reviewed example answers; DPO further trains the model to prefer better replies. The number columns count correct answers, while Terra's last two columns are average ratings from 1 to 5.
+
+| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
+| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
+| E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
+| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
+| E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
+| E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
+
+**Takeaway:** SFT raised Qwen3's automatic Sahara score from 27/38 to 37/38, and E4 with DPO at beta 0.1 raised it to 38/38. E4 was the strongest overall Qwen3 option on these development results, but E2 had a slightly better support rating, and Luna scored higher on general questions and customer replies. [Development comparison](results.md#before-and-after-development-comparison)
+
+### Hosted speed and capacity comparison
+
+This table shows how our EC2 hosted LLM performed as more requests arrived at once. The delay columns show the 95th-percentile time to first and final text; lower is faster. Replies per second shows how many answers the service completed.
+
 | Concurrent requests | EC2 first / last text p95 (s) | Luna first / last text p95 (s) | EC2 replies/s | Luna replies/s |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 0.220 / 0.587 | 1.288 / 1.400 | 2.67 | 1.25 |
@@ -71,6 +91,12 @@ Hosted Qwen3 and Luna scored within one case of each other on ticket labeling an
 | 125 | 0.462 / 2.802 | 1.070 / 1.135 | 75.31 | 116.86 |
 | 150 | 0.508 / 3.166 | 1.754 / 1.907 | 80.76 | 79.31 |
 | 200 | 0.716 / 3.870 | — | 87.91 | — |
+
+**Takeaway:** At 125 concurrent requests, EC2 started replying sooner, but Luna finished replies sooner and handled more replies per second. EC2 still met our 3-second final-text target in that short test; in a longer test at 100 requests, it sustained 67.59 replies per second with no failures. So EC2 showed useful capacity, but it was not faster in every comparison. [Capacity measurements](results.md#stage-47--hosted-speed-and-capacity)
+
+### Inference cost and break-even
+
+This table estimates hourly API and EC2 GPU-compute costs for the tested labeling and extraction workload. The difference is Luna's estimated cost minus EC2 compute cost, so a positive number means EC2 compute is cheaper. It does not include other cloud costs such as storage or operations.
 
 | Simultaneous LLM requests | `g6.xlarge` servers | EC2 compute / hour | Luna input + output tokens / hour | Luna cost / hour | Cost difference / hour (Luna minus EC2 compute) |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -82,27 +108,7 @@ Hosted Qwen3 and Luna scored within one case of each other on ticket labeling an
 | 500 | 4 | $3.22 | 295.17 million | $35.29 | +$32.08 |
 | 1,000 | 8 | $6.44 | 590.33 million | $70.59 | +$64.15 |
 
-| Measure | Qwen3 E4 on EC2 | GPT-6 Luna |
-| --- | ---: | ---: |
-| Held-out ticket labeling and extraction | 47/50 | 46/50 |
-| Held-out support reply correctness (Terra judge) | 4.08/5 | 4.68/5 |
-| Time to first text at 125 concurrent requests (95th percentile) | 0.46 s | 1.07 s |
-| Time to full reply at 125 concurrent requests (95th percentile) | 2.80 s | 1.14 s |
-| Estimated hourly cost for equal traffic at the 100-request EC2 load | $0.83 with disk and IP | $7.06 |
-
-On the development set, Qwen3 improved from **27/38** to **37/38** on automatic Sahara checks after SFT and to **38/38** after DPO. In the held-out tests, Luna led on general questions and customer-facing support replies. [Development comparison](results.md#before-and-after-development-comparison) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-sahara-evaluation)
-
-One EC2 server met the pilot’s 3-second target for 95% of replies at **125 concurrent requests** in a short test. In a longer test at 100, it sustained **67.59 replies per second** with zero failures. For the same short labeling and extraction tasks, the estimated compute break-even was **about 24,730 requests per hour**, equivalent to **11.4 requests in progress on average** on EC2. These estimates use synthetic cases and depend on request length, traffic, and server uptime. [Capacity measurements](results.md#stage-47--hosted-speed-and-capacity) · [Cost assumptions](results.md#stage-48--inference-cost-and-break-even)
-
-## Quick start
-
-From the repository root in PowerShell, create and activate the Python 3.12 environment using the [setup guide](commands.md#create-and-activate-the-environment). Start by checking the included evaluation data. This step uses local files and needs only Python.
-
-```powershell
-python -m checks.check_evaluation_data
-```
-
-Expect four `cases OK` lines followed by `Evaluation data version 1.0: OK`. For local inference and training, follow the guide to install the CUDA build of PyTorch and project dependencies, then run the GPU and model smoke checks. Hosted API runs use keys configured through [`.env.example`](.env.example). [GPU setup and smoke checks](commands.md#phase-11--setup-and-smoke-test)
+**Takeaway:** The estimated break-even point is about 11.4 requests in progress on average, or roughly 24,730 requests per hour for this workload. Below that, Luna's API estimate is cheaper; above it, EC2 compute alone is estimated to cost less. This is a workload-specific estimate based on synthetic cases and depends on request length, sustained traffic, and server uptime. [Cost assumptions](results.md#stage-48--inference-cost-and-break-even) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-sahara-evaluation)
 
 ## Reproduce the experiments
 
