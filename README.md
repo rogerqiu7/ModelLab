@@ -125,6 +125,17 @@ This table estimates hourly API and EC2 GPU-compute costs for the tested labelin
 
 **Takeaway:** The estimated break-even point is about 11.4 requests in progress on average, or roughly 24,730 requests per hour for this workload. Below that, Luna's API estimate is cheaper; above it, EC2 compute alone is estimated to cost less. This is a workload-specific estimate based on synthetic cases and depends on request length, sustained traffic, and server uptime. [Cost assumptions](results.md#stage-48--inference-cost-and-break-even) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-sahara-evaluation)
 
+### What break-even could mean for a company
+
+If each customer sends one message every 30 seconds, this break-even volume
+is equivalent to about **206 ongoing support chats**. Because each chat would generate
+120 questions per hour (3,600 seconds ÷ 30 seconds), so 24,730 (our break-even requests per hour) ÷ 120 ≈ 206
+chats. Assuming those chats represent **3% of online shoppers**, that
+implies about **6,900 shoppers online** across the store. 
+These are illustrative figures for fictional
+Sahara; we did not measure Amazon's traffic or customer base.
+[Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
+
 ## Reproduce the experiments
 
 - [Roadmap](roadmap.md) covers the research design, completed stages, and publication plan.

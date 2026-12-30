@@ -425,8 +425,8 @@ Concurrency counts requests that are waiting or receiving a reply. Under steady 
 | Metric | Baseline planning estimate | How it’s derived |
 |---|---:|---|
 | Simultaneous requests | **10** | 200 questions per minute (about 3.33 per second) × 3 seconds per reply |
-| Shoppers active in support chat | **400** | 200 questions per minute, with each shopper sending one question every 2 minutes |
-| Total shoppers online | **8,000–40,000** | 400 active chat users make up an assumed 1–5% of online shoppers |
+| Shoppers active in support chat | **100** | 200 questions per minute, with each shopper sending one question every 30 seconds |
+| Total shoppers online | **3,333** | 100 active chat users make up an assumed 3% of online shoppers |
 
 Chat share and message frequency are planning assumptions for fictional Sahara. Replace them with observed usage when available. [Cost comparison](#12-cloud-llm-inference-economics)
 

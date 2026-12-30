@@ -827,15 +827,13 @@ or **24,730 questions per hour**. That is where Luna matches the $0.8048 hourly
 compute charge for one EC2 server. Including disk and IP moves break-even
 slightly higher.
 
-**What might that look like at peak hour?** If each shopper in support chat
-sends one message every two minutes, 24,730 questions per hour works out to
-about **825 shoppers active in chat** at a time. If 1–5% of online shoppers
-are in support chat, that implies roughly **16,500–82,400 shoppers online**
-across the store. To estimate the total customer base, we need one more
-assumption. For example, if 1% of registered customers are online at that
-peak, the store would have roughly **1.65–8.24 million registered customers**.
-These are illustrative figures for fictional Sahara. We did not measure
-Amazon's traffic or customer base. [Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
+**What might that look like at peak hour?** If each customer sends one
+message every 30 seconds, this break-even volume is equivalent to about
+**206 ongoing support chats**. Each chat generates 120 questions per hour
+(3,600 seconds ÷ 30 seconds), so 24,730 ÷ 120 ≈ 206 chats. If those chats
+represent **3% of online shoppers**, that implies roughly **6,900 shoppers
+online**. We did not measure Amazon's traffic or customer base.
+[Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
 
 For example, the first row represents about **2,169 short questions in
 one hour**, or one new question every **1.66 seconds**. Those requests use
