@@ -1,0 +1,148 @@
+{
+  "started_at": "2026-12-30T14:09:42.844599+00:00",
+  "workload": {
+    "dataset": "sahara_final",
+    "dataset_version": "1.0",
+    "dataset_sha256": "29481b7a43629db83a9078cc7050e47d128e537b83c019c0ff9b92eded9349cc",
+    "prompt_version": "1.0",
+    "case_ids": [
+      "sahara-final-class-01",
+      "sahara-final-extract-01",
+      "sahara-final-class-02",
+      "sahara-final-extract-02",
+      "sahara-final-class-03",
+      "sahara-final-extract-03",
+      "sahara-final-class-04",
+      "sahara-final-extract-04",
+      "sahara-final-class-05",
+      "sahara-final-extract-05",
+      "sahara-final-class-06",
+      "sahara-final-extract-06",
+      "sahara-final-class-07",
+      "sahara-final-extract-07",
+      "sahara-final-class-08",
+      "sahara-final-extract-08",
+      "sahara-final-class-09",
+      "sahara-final-extract-09",
+      "sahara-final-class-10",
+      "sahara-final-extract-10",
+      "sahara-final-class-11",
+      "sahara-final-extract-11",
+      "sahara-final-class-12",
+      "sahara-final-extract-12",
+      "sahara-final-class-13",
+      "sahara-final-extract-13",
+      "sahara-final-class-14",
+      "sahara-final-extract-14",
+      "sahara-final-class-15",
+      "sahara-final-extract-15",
+      "sahara-final-class-16",
+      "sahara-final-extract-16",
+      "sahara-final-class-17",
+      "sahara-final-extract-17",
+      "sahara-final-class-18",
+      "sahara-final-extract-18",
+      "sahara-final-class-19",
+      "sahara-final-extract-19",
+      "sahara-final-class-20",
+      "sahara-final-extract-20",
+      "sahara-final-class-21",
+      "sahara-final-extract-21",
+      "sahara-final-class-22",
+      "sahara-final-extract-22",
+      "sahara-final-class-23",
+      "sahara-final-extract-23",
+      "sahara-final-class-24",
+      "sahara-final-extract-24",
+      "sahara-final-class-25",
+      "sahara-final-extract-25"
+    ]
+  },
+  "thresholds": {
+    "p95_first_text_seconds": 1.0,
+    "p95_last_text_seconds": 3.0,
+    "failure_rate": 0.01
+  },
+  "passes_per_level": 150,
+  "concurrency_levels": [
+    100
+  ],
+  "request_settings": {
+    "ec2": {
+      "model": "e4",
+      "temperature": 0,
+      "max_tokens": 128
+    }
+  },
+  "endpoints": {
+    "ec2": "http://127.0.0.1:8000/v1"
+  },
+  "timeout_seconds": 60,
+  "warmups": [
+    {
+      "provider": "ec2",
+      "concurrency": 1,
+      "requests": 2,
+      "completed": 2,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 0.9035560000338592,
+      "first_text_seconds": {
+        "p50": 0.2557342000072822,
+        "p95": 0.3771909000352025
+      },
+      "last_text_seconds": {
+        "p50": 0.4325313500012271,
+        "p95": 0.476401399995666
+      },
+      "completed_requests_per_second": 2.213476530425401,
+      "correct": 2,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 2,
+        "prompt_tokens": 520,
+        "completion_tokens": 25,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "levels": [
+    {
+      "provider": "ec2",
+      "concurrency": 100,
+      "requests": 7500,
+      "completed": 7500,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 100,
+      "elapsed_seconds": 110.95585399999982,
+      "first_text_seconds": {
+        "p50": 0.3173119499988388,
+        "p95": 0.4144790999707766
+      },
+      "last_text_seconds": {
+        "p50": 1.0573939500027336,
+        "p95": 2.556657399982214
+      },
+      "completed_requests_per_second": 67.59445067224675,
+      "correct": 6953,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 7500,
+        "prompt_tokens": 1965300,
+        "completion_tokens": 88853,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "providers_with_failed_warmup": []
+}

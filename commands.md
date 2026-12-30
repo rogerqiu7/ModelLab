@@ -758,3 +758,70 @@ Expect `Evaluating 100 Sahara held-out cases on e4` and `Saved 100/100
 case records`. The new `results/evaluation/…-ec2-e4-sahara_final-…/` folder
 contains the hosted `cases.jsonl`, `summary.json`, and three-model
 `comparison.md`. Check that `summary.json` shows `errors: []`.
+
+## Phase 4.7 — Benchmark hosted E4 and Luna under load
+
+Run in laptop PowerShell from the repo root with the venv active, vLLM
+serving `e4`, the Oregon tunnel open, and `OPENAI_API_KEY` in `.env` for
+Luna. The benchmark streams identical ticket-label and extraction prompts
+to both endpoints, checks replies automatically, and saves token usage.
+It makes no Terra requests.
+
+Start with four prompts per level at concurrency 1 and 2. Expect four
+measured replies per endpoint per level. `--allow-api` permits up to
+10 Luna calls including two warm-ups. Use this run to verify the setup.
+
+```powershell
+python -m benchmarks.compare_serving --cases-per-task 2 --concurrency 1 2 --allow-api
+```
+
+Run the full 50-prompt workload at concurrency 1, 2, 4, 8, and 16. Expect
+50 measured requests per endpoint per level and up to 252 Luna calls
+including warm-ups. The pilot targets are p95 first text within 1 s, p95
+last text within 3 s, and at most 1% failed replies.
+Repeated passes reuse prompts and can benefit from cached input.
+
+```powershell
+python -m benchmarks.compare_serving --allow-api
+```
+
+To probe higher EC2 loads, use the sweep below. It sends 500 measured
+requests per level. Use the results to bracket the load where EC2 misses
+the targets.
+
+```powershell
+python -m benchmarks.compare_serving --provider ec2 --concurrency 50 75 100 --passes 10
+```
+
+Confirm the highest passing load with a longer run. Replace
+`PASSING_CONCURRENCY` and `PASSES` with the chosen level and enough 50-case
+passes for the measured rate to keep the server busy for about two minutes.
+Check actual duration and targets in the summary.
+
+```powershell
+python -m benchmarks.compare_serving --provider ec2 --concurrency PASSING_CONCURRENCY --passes PASSES
+```
+
+Each run creates `requests.jsonl`, `summary.json`, and `comparison.md`
+under `results/benchmarks/`. Expect first- and last-text p50/p95, completed
+replies per second, failures, correct replies, and token totals. Warm-ups
+are recorded separately. Record the sustained result in [results.md](results.md).
+
+Probe 200, 300, and 500 concurrent EC2 requests with a 30-second submission
+window per level, then let outstanding replies finish. This saves only
+`summary.json` and `comparison.md`. The runner saves the active level before
+starting it and skips higher loads if an endpoint check fails. A latency
+target miss alone is recorded without stopping the sweep.
+
+```powershell
+python -m benchmarks.compare_serving --provider ec2 --concurrency 200 300 500 --duration-seconds 30 --summary-only
+```
+
+Compare EC2 and Luna at 125, 150, and 175 concurrent requests. Each level
+runs EC2 first, then Luna, with 30 seconds of submissions per provider.
+Expect six summary rows and no per-request file. Luna calls are paid.
+Check for HTTP `429` in `summary.json` if Luna reports failures.
+
+```powershell
+python -m benchmarks.compare_serving --provider both --concurrency 125 150 175 --duration-seconds 30 --summary-only --allow-api
+```

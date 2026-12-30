@@ -1,0 +1,212 @@
+{
+  "started_at": "2026-12-30T14:07:01.189443+00:00",
+  "workload": {
+    "dataset": "sahara_final",
+    "dataset_version": "1.0",
+    "dataset_sha256": "29481b7a43629db83a9078cc7050e47d128e537b83c019c0ff9b92eded9349cc",
+    "prompt_version": "1.0",
+    "case_ids": [
+      "sahara-final-class-01",
+      "sahara-final-extract-01",
+      "sahara-final-class-02",
+      "sahara-final-extract-02",
+      "sahara-final-class-03",
+      "sahara-final-extract-03",
+      "sahara-final-class-04",
+      "sahara-final-extract-04",
+      "sahara-final-class-05",
+      "sahara-final-extract-05",
+      "sahara-final-class-06",
+      "sahara-final-extract-06",
+      "sahara-final-class-07",
+      "sahara-final-extract-07",
+      "sahara-final-class-08",
+      "sahara-final-extract-08",
+      "sahara-final-class-09",
+      "sahara-final-extract-09",
+      "sahara-final-class-10",
+      "sahara-final-extract-10",
+      "sahara-final-class-11",
+      "sahara-final-extract-11",
+      "sahara-final-class-12",
+      "sahara-final-extract-12",
+      "sahara-final-class-13",
+      "sahara-final-extract-13",
+      "sahara-final-class-14",
+      "sahara-final-extract-14",
+      "sahara-final-class-15",
+      "sahara-final-extract-15",
+      "sahara-final-class-16",
+      "sahara-final-extract-16",
+      "sahara-final-class-17",
+      "sahara-final-extract-17",
+      "sahara-final-class-18",
+      "sahara-final-extract-18",
+      "sahara-final-class-19",
+      "sahara-final-extract-19",
+      "sahara-final-class-20",
+      "sahara-final-extract-20",
+      "sahara-final-class-21",
+      "sahara-final-extract-21",
+      "sahara-final-class-22",
+      "sahara-final-extract-22",
+      "sahara-final-class-23",
+      "sahara-final-extract-23",
+      "sahara-final-class-24",
+      "sahara-final-extract-24",
+      "sahara-final-class-25",
+      "sahara-final-extract-25"
+    ]
+  },
+  "thresholds": {
+    "p95_first_text_seconds": 1.0,
+    "p95_last_text_seconds": 3.0,
+    "failure_rate": 0.01
+  },
+  "passes_per_level": 10,
+  "concurrency_levels": [
+    50,
+    75,
+    100
+  ],
+  "request_settings": {
+    "ec2": {
+      "model": "e4",
+      "temperature": 0,
+      "max_tokens": 128
+    }
+  },
+  "endpoints": {
+    "ec2": "http://127.0.0.1:8000/v1"
+  },
+  "timeout_seconds": 60,
+  "warmups": [
+    {
+      "provider": "ec2",
+      "concurrency": 1,
+      "requests": 2,
+      "completed": 2,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 0.8874371999991126,
+      "first_text_seconds": {
+        "p50": 0.24748915000236593,
+        "p95": 0.3739930000156164
+      },
+      "last_text_seconds": {
+        "p50": 0.42507969998405315,
+        "p95": 0.46350600000005215
+      },
+      "completed_requests_per_second": 2.253680598471644,
+      "correct": 2,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 2,
+        "prompt_tokens": 520,
+        "completion_tokens": 25,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "levels": [
+    {
+      "provider": "ec2",
+      "concurrency": 50,
+      "requests": 500,
+      "completed": 500,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 50,
+      "elapsed_seconds": 12.643683800008148,
+      "first_text_seconds": {
+        "p50": 0.37488724998547696,
+        "p95": 0.7996694999746978
+      },
+      "last_text_seconds": {
+        "p50": 1.1614989999798127,
+        "p95": 1.9756132999900728
+      },
+      "completed_requests_per_second": 39.5454369081642,
+      "correct": 467,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 500,
+        "prompt_tokens": 131020,
+        "completion_tokens": 5927,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 75,
+      "requests": 500,
+      "completed": 500,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 75,
+      "elapsed_seconds": 9.537853200046811,
+      "first_text_seconds": {
+        "p50": 0.39119449999998324,
+        "p95": 0.48905189998913556
+      },
+      "last_text_seconds": {
+        "p50": 0.9739623499917798,
+        "p95": 2.2129175000009127
+      },
+      "completed_requests_per_second": 52.422698222860674,
+      "correct": 466,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 500,
+        "prompt_tokens": 131020,
+        "completion_tokens": 5926,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 100,
+      "requests": 500,
+      "completed": 500,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 100,
+      "elapsed_seconds": 8.033330100006424,
+      "first_text_seconds": {
+        "p50": 0.32207935000769794,
+        "p95": 0.5293384999968112
+      },
+      "last_text_seconds": {
+        "p50": 1.0425628000230063,
+        "p95": 2.493317299988121
+      },
+      "completed_requests_per_second": 62.240688951596816,
+      "correct": 463,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 500,
+        "prompt_tokens": 131020,
+        "completion_tokens": 5923,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "providers_with_failed_warmup": []
+}

@@ -1,0 +1,214 @@
+{
+  "started_at": "2026-12-30T14:23:03.907125+00:00",
+  "workload": {
+    "dataset": "sahara_final",
+    "dataset_version": "1.0",
+    "dataset_sha256": "29481b7a43629db83a9078cc7050e47d128e537b83c019c0ff9b92eded9349cc",
+    "prompt_version": "1.0",
+    "case_ids": [
+      "sahara-final-class-01",
+      "sahara-final-extract-01",
+      "sahara-final-class-02",
+      "sahara-final-extract-02",
+      "sahara-final-class-03",
+      "sahara-final-extract-03",
+      "sahara-final-class-04",
+      "sahara-final-extract-04",
+      "sahara-final-class-05",
+      "sahara-final-extract-05",
+      "sahara-final-class-06",
+      "sahara-final-extract-06",
+      "sahara-final-class-07",
+      "sahara-final-extract-07",
+      "sahara-final-class-08",
+      "sahara-final-extract-08",
+      "sahara-final-class-09",
+      "sahara-final-extract-09",
+      "sahara-final-class-10",
+      "sahara-final-extract-10",
+      "sahara-final-class-11",
+      "sahara-final-extract-11",
+      "sahara-final-class-12",
+      "sahara-final-extract-12",
+      "sahara-final-class-13",
+      "sahara-final-extract-13",
+      "sahara-final-class-14",
+      "sahara-final-extract-14",
+      "sahara-final-class-15",
+      "sahara-final-extract-15",
+      "sahara-final-class-16",
+      "sahara-final-extract-16",
+      "sahara-final-class-17",
+      "sahara-final-extract-17",
+      "sahara-final-class-18",
+      "sahara-final-extract-18",
+      "sahara-final-class-19",
+      "sahara-final-extract-19",
+      "sahara-final-class-20",
+      "sahara-final-extract-20",
+      "sahara-final-class-21",
+      "sahara-final-extract-21",
+      "sahara-final-class-22",
+      "sahara-final-extract-22",
+      "sahara-final-class-23",
+      "sahara-final-extract-23",
+      "sahara-final-class-24",
+      "sahara-final-extract-24",
+      "sahara-final-class-25",
+      "sahara-final-extract-25"
+    ]
+  },
+  "thresholds": {
+    "p95_first_text_seconds": 1.0,
+    "p95_last_text_seconds": 3.0,
+    "failure_rate": 0.01
+  },
+  "passes_per_level": null,
+  "seconds_per_level": 30.0,
+  "concurrency_levels": [
+    200,
+    300,
+    500
+  ],
+  "request_settings": {
+    "ec2": {
+      "model": "e4",
+      "temperature": 0,
+      "max_tokens": 128
+    }
+  },
+  "endpoints": {
+    "ec2": "http://127.0.0.1:8000/v1"
+  },
+  "timeout_seconds": 60,
+  "warmups": [
+    {
+      "provider": "ec2",
+      "concurrency": 1,
+      "requests": 2,
+      "completed": 2,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 0.8721419000066817,
+      "first_text_seconds": {
+        "p50": 0.2384666999860201,
+        "p95": 0.35602949996246025
+      },
+      "last_text_seconds": {
+        "p50": 0.4157439999980852,
+        "p95": 0.4653097999980673
+      },
+      "completed_requests_per_second": 2.2932048098877917,
+      "correct": 2,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 2,
+        "prompt_tokens": 520,
+        "completion_tokens": 25,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "levels": [
+    {
+      "provider": "ec2",
+      "concurrency": 200,
+      "requests": 2811,
+      "completed": 2811,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 200,
+      "elapsed_seconds": 31.977477000036743,
+      "first_text_seconds": {
+        "p50": 0.47767669998575,
+        "p95": 0.7157181999646127
+      },
+      "last_text_seconds": {
+        "p50": 2.1638758000335656,
+        "p95": 3.870215900009498
+      },
+      "completed_requests_per_second": 87.90562182240863,
+      "correct": 2625,
+      "meets_targets": false,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 2811,
+        "prompt_tokens": 736599,
+        "completion_tokens": 33318,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 300,
+      "requests": 3219,
+      "completed": 3219,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 300,
+      "elapsed_seconds": 32.53538709995337,
+      "first_text_seconds": {
+        "p50": 0.8192365000140853,
+        "p95": 1.099548100028187
+      },
+      "last_text_seconds": {
+        "p50": 1.8471155000152066,
+        "p95": 4.969786299974658
+      },
+      "completed_requests_per_second": 98.9384263390127,
+      "correct": 2975,
+      "meets_targets": false,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 3219,
+        "prompt_tokens": 843515,
+        "completion_tokens": 38118,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 500,
+      "requests": 3390,
+      "completed": 3390,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 500,
+      "elapsed_seconds": 34.53101370000513,
+      "first_text_seconds": {
+        "p50": 2.8232866000034846,
+        "p95": 3.4017190000158735
+      },
+      "last_text_seconds": {
+        "p50": 3.8855720999999903,
+        "p95": 7.109292000008281
+      },
+      "completed_requests_per_second": 98.17261750411619,
+      "correct": 3134,
+      "meets_targets": false,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 3390,
+        "prompt_tokens": 888312,
+        "completion_tokens": 40144,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    }
+  ],
+  "providers_with_failed_warmup": [],
+  "active_level": null
+}

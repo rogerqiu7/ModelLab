@@ -724,3 +724,60 @@ comparison. The one-case edge for EC2 E4 on these 50 cases supports
 testing comparable workloads in Stage 4.7. Measure latency, throughput,
 and failures under load before calculating break-even in Stage 4.8.
 [Held-out evaluation command](commands.md#phase-46--compare-hosted-e4-on-the-frozen-sahara-set)
+
+### Stage 4.7 — Hosted speed and capacity
+
+The laptop sent the same 50 Sahara ticket-labeling and extraction prompts
+to EC2 through Session Manager and to Luna through its API. The table
+shows selected short runs. Luna was untested at concurrency 200.
+
+| Concurrent requests | EC2 first / last text p95 (s) | Luna first / last text p95 (s) | EC2 replies/s | Luna replies/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.220 / 0.587 | 1.288 / 1.400 | 2.67 | 1.25 |
+| 50 | 0.800 / 1.976 | 1.234 / 1.292 | 39.55 | 19.54 |
+| 75 | 0.489 / 2.213 | 0.967 / 1.030 | 52.42 | 90.69 |
+| 100 | 0.529 / 2.493 | 0.863 / 0.978 | 62.24 | 103.28 |
+| 125 | 0.462 / 2.802 | 1.070 / 1.135 | 75.31 | 116.86 |
+| 150 | 0.508 / 3.166 | 1.754 / 1.907 | 80.76 | 79.31 |
+| 200 | 0.716 / 3.870 | — | 87.91 | — |
+
+A **service-level objective (SLO)** is a target for what users experience.
+We chose a pilot target of finishing **95% of completed replies within
+3 seconds**. The table gives that slow-end timing as **p95**. We also set
+a 1-second p95 target for first text and a failure limit of 1%.
+
+**Plan for 125 requests in progress per EC2 server.** At 125, EC2
+completed all 2,387 requests at **75.31 replies/sec** with a p95 full
+reply of **2.802 seconds**, within the 3-second target. At 150, EC2
+exceeded that target. Use 75.31 replies/sec as the short-run planning
+estimate for Stage 4.8. The longer test at 100 sustained **67.59
+replies/sec** for 111 seconds with zero failures. That gives us a
+conservative comparison point until we confirm the rate at 125 over a
+longer run.
+
+**What the 1.67-second gap means.** At 125 concurrent requests, EC2 started
+showing text sooner at p95 (0.462 s versus Luna’s 1.070 s), and Luna
+finished sooner (1.135 s versus EC2’s 2.802 s). For example, if Sahara’s
+support app is waiting for the full JSON reply to fill in an order number
+and product name, that step can take about **2.8 seconds on EC2 versus
+1.1 seconds on Luna** at the slow end. We accepted that difference for this
+pilot because EC2 still met the 3-second completion objective.
+
+Starting a reply and finishing it are two different parts of the job.
+Before the first text appears, the request has to reach the server, wait
+for a turn, and have its prompt processed. After that, the model writes
+the rest of the answer in small pieces. At this load, EC2 got the first
+piece back to the laptop sooner, while Luna delivered the complete answer
+sooner. One possibility is that our server starts work quickly and then
+shares its GPU across many replies in progress. Differences in network
+time, scheduling, hardware, and reply length can also affect what the
+laptop sees. The benchmark measures what the caller experiences and does
+not isolate which factor caused the gap.
+
+[Initial sweep](results/benchmarks/20261230T135830-hosted-serving-e7577c7b/summary.json) ·
+[EC2 50–100](results/benchmarks/20261230T140701-hosted-serving-d5f542fe/summary.json) ·
+[Luna 50–100](results/benchmarks/20261230T150730-hosted-serving-18c6867f/summary.json) ·
+[Matched 125–175](results/benchmarks/20261230T143700-hosted-serving-20989efd/summary.json) ·
+[EC2 200–500](results/benchmarks/20261230T142303-hosted-serving-3d6ac801/summary.json) ·
+[Sustained EC2 at 100](results/benchmarks/20261230T140942-hosted-serving-ed906d8e/summary.json) ·
+[Benchmark commands](commands.md#phase-47--benchmark-hosted-e4-and-luna-under-load)

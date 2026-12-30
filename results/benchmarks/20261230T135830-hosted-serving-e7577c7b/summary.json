@@ -1,0 +1,468 @@
+{
+  "started_at": "2026-12-30T13:58:30.839616+00:00",
+  "workload": {
+    "dataset": "sahara_final",
+    "dataset_version": "1.0",
+    "dataset_sha256": "29481b7a43629db83a9078cc7050e47d128e537b83c019c0ff9b92eded9349cc",
+    "prompt_version": "1.0",
+    "case_ids": [
+      "sahara-final-class-01",
+      "sahara-final-extract-01",
+      "sahara-final-class-02",
+      "sahara-final-extract-02",
+      "sahara-final-class-03",
+      "sahara-final-extract-03",
+      "sahara-final-class-04",
+      "sahara-final-extract-04",
+      "sahara-final-class-05",
+      "sahara-final-extract-05",
+      "sahara-final-class-06",
+      "sahara-final-extract-06",
+      "sahara-final-class-07",
+      "sahara-final-extract-07",
+      "sahara-final-class-08",
+      "sahara-final-extract-08",
+      "sahara-final-class-09",
+      "sahara-final-extract-09",
+      "sahara-final-class-10",
+      "sahara-final-extract-10",
+      "sahara-final-class-11",
+      "sahara-final-extract-11",
+      "sahara-final-class-12",
+      "sahara-final-extract-12",
+      "sahara-final-class-13",
+      "sahara-final-extract-13",
+      "sahara-final-class-14",
+      "sahara-final-extract-14",
+      "sahara-final-class-15",
+      "sahara-final-extract-15",
+      "sahara-final-class-16",
+      "sahara-final-extract-16",
+      "sahara-final-class-17",
+      "sahara-final-extract-17",
+      "sahara-final-class-18",
+      "sahara-final-extract-18",
+      "sahara-final-class-19",
+      "sahara-final-extract-19",
+      "sahara-final-class-20",
+      "sahara-final-extract-20",
+      "sahara-final-class-21",
+      "sahara-final-extract-21",
+      "sahara-final-class-22",
+      "sahara-final-extract-22",
+      "sahara-final-class-23",
+      "sahara-final-extract-23",
+      "sahara-final-class-24",
+      "sahara-final-extract-24",
+      "sahara-final-class-25",
+      "sahara-final-extract-25"
+    ]
+  },
+  "thresholds": {
+    "p95_first_text_seconds": 1.0,
+    "p95_last_text_seconds": 3.0,
+    "failure_rate": 0.01
+  },
+  "passes_per_level": 1,
+  "concurrency_levels": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "request_settings": {
+    "ec2": {
+      "model": "e4",
+      "temperature": 0,
+      "max_tokens": 128
+    },
+    "luna": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "none",
+      "max_completion_tokens": 128
+    }
+  },
+  "endpoints": {
+    "ec2": "http://127.0.0.1:8000/v1",
+    "luna": "https://api.openai.com/v1"
+  },
+  "timeout_seconds": 60,
+  "warmups": [
+    {
+      "provider": "ec2",
+      "concurrency": 1,
+      "requests": 2,
+      "completed": 2,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 0.8859910000464879,
+      "first_text_seconds": {
+        "p50": 0.24629985002684407,
+        "p95": 0.3601837000460364
+      },
+      "last_text_seconds": {
+        "p50": 0.4235471500142012,
+        "p95": 0.4770476000267081
+      },
+      "completed_requests_per_second": 2.2573592732827534,
+      "correct": 2,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 2,
+        "prompt_tokens": 520,
+        "completion_tokens": 25,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 1,
+      "requests": 2,
+      "completed": 2,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 2.555109800014179,
+      "first_text_seconds": {
+        "p50": 1.197234400024172,
+        "p95": 1.8634702000417747
+      },
+      "last_text_seconds": {
+        "p50": 1.2446720500010997,
+        "p95": 1.9581698999973014
+      },
+      "completed_requests_per_second": 0.7827452268348316,
+      "correct": 2,
+      "meets_targets": false,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 2,
+        "prompt_tokens": 517,
+        "completion_tokens": 30,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 2
+      }
+    }
+  ],
+  "levels": [
+    {
+      "provider": "ec2",
+      "concurrency": 1,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 18.732783499988727,
+      "first_text_seconds": {
+        "p50": 0.19070380000630394,
+        "p95": 0.21982719999505207
+      },
+      "last_text_seconds": {
+        "p50": 0.3439191000070423,
+        "p95": 0.5870357999810949
+      },
+      "completed_requests_per_second": 2.6691174859320874,
+      "correct": 47,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 13102,
+        "completion_tokens": 593,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 1,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 1,
+      "elapsed_seconds": 39.97821720002685,
+      "first_text_seconds": {
+        "p50": 0.622267649974674,
+        "p95": 1.2878006999962963
+      },
+      "last_text_seconds": {
+        "p50": 0.6954692999715917,
+        "p95": 1.3999897000030614
+      },
+      "completed_requests_per_second": 1.2506810833967459,
+      "correct": 47,
+      "meets_targets": false,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 12942,
+        "completion_tokens": 666,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 50
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 2,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 2,
+      "elapsed_seconds": 16.40812769997865,
+      "first_text_seconds": {
+        "p50": 0.1630705000134185,
+        "p95": 0.17553930002031848
+      },
+      "last_text_seconds": {
+        "p50": 0.4754642999905627,
+        "p95": 1.113236200006213
+      },
+      "completed_requests_per_second": 3.047270286668055,
+      "correct": 47,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 13102,
+        "completion_tokens": 593,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 2,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 2,
+      "elapsed_seconds": 16.962448200036306,
+      "first_text_seconds": {
+        "p50": 0.5437206500209868,
+        "p95": 0.8491533999913372
+      },
+      "last_text_seconds": {
+        "p50": 0.6040466499980539,
+        "p95": 0.88033950002864
+      },
+      "completed_requests_per_second": 2.9476877046494376,
+      "correct": 48,
+      "meets_targets": true,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 12942,
+        "completion_tokens": 668,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 50
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 4,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 4,
+      "elapsed_seconds": 11.194965900038369,
+      "first_text_seconds": {
+        "p50": 0.2193097499839496,
+        "p95": 0.22832080000080168
+      },
+      "last_text_seconds": {
+        "p50": 0.9368717000179458,
+        "p95": 1.4280288000009023
+      },
+      "completed_requests_per_second": 4.466293193428006,
+      "correct": 47,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 13102,
+        "completion_tokens": 593,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 4,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 4,
+      "elapsed_seconds": 8.760196099989116,
+      "first_text_seconds": {
+        "p50": 0.5598688000172842,
+        "p95": 0.836799000040628
+      },
+      "last_text_seconds": {
+        "p50": 0.6239329000236467,
+        "p95": 0.9226091000018641
+      },
+      "completed_requests_per_second": 5.707634786858495,
+      "correct": 46,
+      "meets_targets": true,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 12942,
+        "completion_tokens": 665,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 50
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 8,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 8,
+      "elapsed_seconds": 5.792154099966865,
+      "first_text_seconds": {
+        "p50": 0.2259845500229858,
+        "p95": 0.2420503000030294
+      },
+      "last_text_seconds": {
+        "p50": 0.6771985499945004,
+        "p95": 1.407621200021822
+      },
+      "completed_requests_per_second": 8.6323670152847,
+      "correct": 47,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 13102,
+        "completion_tokens": 593,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 8,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 8,
+      "elapsed_seconds": 4.484779199992772,
+      "first_text_seconds": {
+        "p50": 0.5809697000076994,
+        "p95": 0.9227041000267491
+      },
+      "last_text_seconds": {
+        "p50": 0.6292609000229277,
+        "p95": 0.9991866999771446
+      },
+      "completed_requests_per_second": 11.148820882883282,
+      "correct": 48,
+      "meets_targets": true,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 12942,
+        "completion_tokens": 668,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 50
+      }
+    },
+    {
+      "provider": "ec2",
+      "concurrency": 16,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 16,
+      "elapsed_seconds": 3.3600363999721594,
+      "first_text_seconds": {
+        "p50": 0.2380478499981109,
+        "p95": 0.25002919998951256
+      },
+      "last_text_seconds": {
+        "p50": 0.7132129500096198,
+        "p95": 1.4300727999652736
+      },
+      "completed_requests_per_second": 14.880791172504646,
+      "correct": 46,
+      "meets_targets": true,
+      "returned_models": [
+        "e4"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 13102,
+        "completion_tokens": 592,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 0
+      }
+    },
+    {
+      "provider": "luna",
+      "concurrency": 16,
+      "requests": 50,
+      "completed": 50,
+      "failure_rate": 0.0,
+      "errors": {},
+      "peak_in_flight": 16,
+      "elapsed_seconds": 4.169599199958611,
+      "first_text_seconds": {
+        "p50": 0.6053952999936882,
+        "p95": 0.9598100999719463
+      },
+      "last_text_seconds": {
+        "p50": 0.6742546500172466,
+        "p95": 1.0047796000144444
+      },
+      "completed_requests_per_second": 11.991560244086845,
+      "correct": 48,
+      "meets_targets": true,
+      "returned_models": [
+        "gpt-6-luna"
+      ],
+      "usage": {
+        "reported_requests": 50,
+        "prompt_tokens": 12942,
+        "completion_tokens": 668,
+        "cached_prompt_tokens": 0,
+        "cache_tokens_reported_requests": 50
+      }
+    }
+  ],
+  "providers_with_failed_warmup": []
+}
