@@ -4,13 +4,13 @@
 
 ModelLab is a local-first research and engineering project investigating whether very small open-weight language models can be specialized for realistic business tasks and become competitive alternatives to proprietary LLM APIs in quality, latency, and cost.
 
-The project uses Python, PyTorch, Hugging Face Transformers, PEFT, and TRL. It uses hosted APIs for external benchmarking and teacher-generated training data, then tests the selected student on a single GPU instance on AWS EC2.
+The ModelLab study uses Python, PyTorch, Hugging Face Transformers, PEFT, and bitsandbytes. It uses hosted APIs for external benchmarking and teacher-generated training data, then tests the selected student on a single GPU instance on AWS EC2.
 
 **Independent research paper:** *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Cloud-Hosted Open-Weight LLMs*
 
 [Project overview](README.md) · [Results](results.md) · [Commands](commands.md)
 
-**Project status:** Stage 4 is complete. Hosted Qwen3 scored 47/50 on held-out Sahara ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon pilot measured serving capacity and estimated break-even for the structured tasks. [Hosted final evaluation](results.md#stage-46--hosted-held-out-sahara-evaluation) · [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
+**Project status.** The Stage 4 cloud inference evaluation and Stage 5.1 results review are complete. Hosted Qwen3 scored 47/50 on held-out Sahara ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon deployment measured serving capacity and provided the data for the break-even estimate. [Results review](results.md#stage-51--research-results-review)
 
 ## 1. Research objectives
 
@@ -28,7 +28,7 @@ The business motivations are:
 | Does fine-tuning on reviewed teacher answers improve specialized performance? | Compare the original student with the teacher-response SFT checkpoints. |
 | What does preference optimization add? | Continue the standard QLoRA checkpoint with DPO and compare with its starting checkpoint. |
 | Which adaptation choices matter? | Compare QLoRA adapter layers and DPO beta while holding the 4-bit setup fixed. |
-| Does specialization cause regressions? | Evaluate checkpoints on general capabilities and new or modified retailer policies. |
+| Does specialization cause regressions? | Compare checkpoints on shared general development questions. Use the frozen final sets to compare selected E4 with Luna on general questions and supplied policy changes. |
 | When is self-hosting more economical? | Compare the cost and capacity of one GPU EC2 instance with Luna API usage across request volumes and concurrency levels. |
 
 These are research hypotheses, not assumed benefits or universal claims. Report negative results, trade-offs, limitations, and the conditions under which each approach works.
@@ -48,13 +48,13 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 Sahara and 25 general development cases, and freeze 100 Sahara and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
 5. **Stage 1.5 — Evaluate candidate replies.** Build shared prompts and score local and hosted replies against the same answer keys. Save per-case results and support optional GPT-6.1 Terra review for open-ended answers. [Evaluation commands](commands.md#phase-15--evaluation-runner)
 6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. The local development results led to the selection of Qwen3-4B-Instruct-2507. Luna results are for evaluation only.
-7. Export per-example results, comparison tables, and charts. Reserve final held-out benchmarks for locked configurations.
+7. Export per-example results and comparison tables. Reserve final held-out benchmarks for locked configurations and generate publication charts in Stage 5.3.
 
 **Completion gate:** Local checks and both paid API smoke tests pass or documented blockers are resolved. All eight models have inspectable development results, and the final test sets are frozen.
 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
-1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for all training experiments. Use the Stage 1 scorecard for 4-bit E0 and record the exact model revision for the matched checkpoint comparison. [Adapter training pilot results](results.md#stage-21--adapter-training-pilot)
+1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for the full training experiments. Use Stage 1 to select the student and rerun the original 4-bit Qwen3 as E0 at the pinned revision for the matched checkpoint comparison. [Adapter training pilot results](results.md#stage-21--adapter-training-pilot) · [Matched E0 run](results.md#stage-25--e0-versus-e2-development-comparison)
 2. Prepare the Sahara training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--sahara-training-data)
 3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
 4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
@@ -77,23 +77,23 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 
 ### Stage 4 — Cloud inference and economic evaluation
 
-Use AWS CLI commands documented in [commands.md](commands.md) to create and remove the pilot resources. Use Python to run the benchmarks and calculate costs. Record verified checks and measurements in [results.md](results.md) and link them to the saved run files.
+The [command guide](commands.md#phase-43--prepare-and-launch-the-ec2-deployment) documents the single-GPU EC2 deployment and how to stop and restart it. Python ran the load tests. The cost comparison applies documented prices to the saved throughput and token usage. [Cloud inference evaluation](results.md#stage-4--cloud-inference-and-economic-evaluation)
 
 1. **Stage 4.1 — Verify AWS access in the CLI and Console.** From the RTX 5050 laptop, check the active CLI profile, AWS identity, account, and intended region. Confirm the same account and region in the Console. Use read-only checks to verify `g6.xlarge` is offered in the region, review the regional On-Demand GPU quota, and confirm access to billing information.
 2. **Stage 4.2 — Prepare our fine-tuned Qwen3 model for serving.** Verify the adapter selected in Stage 3 (E4 at beta `0.1`) and the pinned Qwen3 base revision. Match the Stage 3.7 setup with 4-bit bitsandbytes NF4 base weights, double quantization, BF16 compute, the original chat template, greedy decoding, and a cap of 128 new tokens. The prebuilt vLLM container on EC2 is a cloud-only exception to the project's Triton and optional kernel guidance. The deployment uses vLLM `v0.24.0` as the candidate. Verify the combined NF4 and E4 load in Stage 4.4. [Preparation commands](commands.md#phase-42--prepare-the-e4-deployment) · [Compatibility findings](results.md#stage-42--e4-deployment-preparation)
 3. **Stage 4.3 — Launch one GPU instance.** Use the AWS CLI to launch one Linux `g6.xlarge` On-Demand instance with EBS storage and restricted access. Record the region, instance type, storage size, and launch settings.
 4. **Stage 4.4 — Start and smoke-test the endpoint.** Serve our Qwen3 model and connect from the laptop through AWS Systems Manager Session Manager. Keep the model port closed to public inbound traffic and use synthetic data. Verify and record the loaded quantization settings and adapter. Check that one request returns a reply and that two overlapping requests can both stream replies.
-5. **Stage 4.5 — Check development quality.** Run the 50 Sahara development cases through the hosted Qwen3 model and compare with its saved local replies. Investigate differences and lock the serving configuration. Set acceptable quality, latency, and failure thresholds before the final tests.
+5. **Stage 4.5 — Check development quality.** Ran the 50 Sahara development cases through hosted Qwen3, compared them with the saved local replies, and carried the tested serving configuration into the final run. The benchmark recorded latency and failure targets. Quality was compared by task. [Hosted development comparison](results.md#stage-45--hosted-development-comparison)
 6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen Sahara cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
 7. **Stage 4.7 — Measure speed and concurrent capacity.** Compared both endpoints on the same Sahara case mix and measured first-text and completion times, throughput, and failures under load. Use **125 concurrent requests per EC2 server** for planning, with the sustained run at 100 as a more conservative throughput estimate. [Serving benchmark](results.md#stage-47--hosted-speed-and-capacity)
 8. **Stage 4.8 — Calculate break-even.** Compared Oregon EC2 costs with Luna’s measured token usage at the same request volumes, including cost per correct structured answer. [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
-9. **Stage 4.9 — Save results and retain the pilot.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the Oregon instance for follow-up testing and stop it between sessions. [Pilot closeout](results.md#stage-49--pilot-closeout)
+9. **Stage 4.9 — Save results and retain the EC2 deployment.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the Oregon instance for follow-up testing and stop it between sessions. [EC2 deployment closeout](results.md#stage-49--ec2-deployment-closeout)
 
-**Complete:** The fine-tuned Qwen3 model served overlapping requests from one GPU EC2 instance. The hosted quality comparison, measured capacity, and break-even analysis document when self-hosting can meet the pilot's quality and performance targets at a lower cost.
+**Complete.** The cloud inference evaluation measured quality and serving capacity on one GPU. The cost analysis estimates when the tested structured workload can cost less to self-host.
 
 ### Stage 5 — Visualizations and research publication
 
-1. **Stage 5.1 — Review and complete the research results.** Review the experiments and saved runs from Stages 1–4 against `results.md`. Add any missing measurements, findings, failures, or limitations that matter for the paper. Link each addition to the supporting runs and label estimates and evidence gaps clearly.
+1. **Stage 5.1 — Review and complete the research results.** Checked the Stage 1–4 claims against saved runs, recalculated cost estimates, and documented omitted outcomes, uncertainty, and evidence gaps for the paper. [Research results review](results.md#stage-51--research-results-review)
 2. **Stage 5.2 — Set up reproducible visuals.** Create `visuals/` for Python plotting scripts and figure exports. Use Matplotlib for charts and a diagramming tool where it makes the system design clearer. Set a consistent visual style with readable labels, units, and colors. Read the data from saved run files and document how to regenerate the figures in `commands.md`.
 3. **Stage 5.3 — Build and review the paper figures.** Create charts for model quality, training, and ablations, plus the Stage 4 quality, latency, concurrency, and cost comparisons. Draw a system diagram showing how requests reach our Qwen3 model on EC2 and the Luna API. Review the figures at paper size, export them as vector files where practical, and link each figure to its source runs in `results.md`. Label cost projections and capacity estimates as such.
 4. **Stage 5.4 — Review related work and outline the paper.** Begin once `README.md` documents the project and its findings, `results.md` links the measured outcomes to saved runs, and `commands.md` explains how to reproduce the experiments and figures. Use those finished documents and figures as the basis for the paper. Review related work on distillation, small-model fine-tuning, quantization, preference optimization, and inference economics.
@@ -107,14 +107,14 @@ Use AWS CLI commands documented in [commands.md](commands.md) to create and remo
 | Item | Plan |
 |---|---|
 | Language | Python |
-| Frameworks | PyTorch, Hugging Face Transformers, Datasets, PEFT, TRL |
+| Frameworks | PyTorch, Hugging Face Transformers, PEFT |
 | Quantization | bitsandbytes, including NF4 where compatible |
 | External APIs | OpenAI and DeepSeek via the OpenAI Python SDK |
-| Evaluation | Python, scikit-learn, deterministic scorers, independent LLM-as-a-Judge |
-| Results | JSON/JSONL/CSV, charts, loss and profiling logs |
+| Evaluation | Python task scorers and GPT-6.1 Terra reviews |
+| Results | JSON/JSONL run records and Markdown scorecards, with publication charts planned for Stage 5 |
 | Development environment | Windows, CUDA |
 | Cloud inference | AWS CLI, GPU EC2, EBS, Systems Manager Session Manager, Docker, vLLM |
-| Experiment tracking | Local files first; Weights & Biases optional |
+| Experiment tracking | Local run files |
 
 ### Local development computer
 
@@ -353,7 +353,7 @@ Save adapters and run metadata separately. Verify reloading reproduces intended 
 | E2 vs. E4 | How does continuing E2 with DPO change performance? |
 | Q/V vs. all-linear adapters | Do extra adapter target modules justify their computational cost? |
 | DPO beta 0.05 vs. 0.1 vs. 0.5 | How does preference optimization strength affect quality and regressions? |
-| Selected student vs. DeepSeek | How much teacher performance is retained on the business domain? |
+| Qwen3 vs. DeepSeek on development cases | How do the student before and after training and the teacher compare on the shared development set? A direct held-out E4 versus DeepSeek comparison remains untested. [Development comparison](results.md#before-and-after-development-comparison) |
 | Selected student vs. Luna | Is the specialized student competitive on quality, latency, and cost? |
 
 Compare the two SFT runs with adapter layers as the only changed setting. Compare the three DPO runs with beta as the only changed setting. Use the standard E2 adapter as the starting point for each DPO run.
@@ -372,7 +372,7 @@ Report E2 versus E4 as the observed effect of adding the DPO training stage. A s
 
 ## 10. Cloud LLM inference basics with EC2 and vLLM
 
-A Sahara shopper asks, “Can I return my headphones?” The app sends the question, the delivery date, and the current return policy to our model. Using a trained model to generate an answer is called **inference**. In our cloud pilot, a computer we rent from AWS does that work.
+A Sahara shopper asks, “Can I return my headphones?” The app sends the question, the delivery date, and the current return policy to our model. Using a trained model to generate an answer is called **inference**. In our single-GPU EC2 deployment, a computer rented from AWS does that work.
 
 ### What runs where?
 
@@ -387,7 +387,7 @@ A Sahara shopper asks, “Can I return my headphones?” The app sends the quest
 
 We copy the startup script and the adapter, a small file containing what Qwen3 learned during Sahara training, to EC2. The script starts the Docker container. Inside it, vLLM loads Qwen3 and its adapter onto the GPU so the fine-tuned model is ready for each question. [Startup script](deployment/serve_e4.sh)
 
-For the pilot, our laptop plays the role of the Sahara app. It sends questions through a private connection to EC2 and receives the replies over that same connection.
+In the cloud inference evaluation, our laptop played the role of the Sahara app. It sent questions through a Session Manager tunnel to EC2 and received replies over the same connection.
 
 ```mermaid
 flowchart LR
@@ -406,11 +406,11 @@ If a second shopper asks about a missing package while the first reply is still 
 
 ## 11. Cloud LLM Inference System Design
 
-How many shoppers can share one GPU before replies start to slow down? We’ll measure that on one server, then use the result to estimate how many servers Sahara would need at peak times.
+How many requests can share one GPU before replies slow down? We measured one server and used the result to estimate fleet size under hypothetical peak loads. [Capacity measurements](results.md#stage-47--hosted-speed-and-capacity)
 
 ### Baseline Setup: One `g6.xlarge` Server
 
-We start with one **AWS `g6.xlarge`** with an NVIDIA L4 and **24 GB of GPU memory**, triple the laptop’s 8 GB. It runs the same 4-bit NF4 base weights and fine-tuned adapter used in our local evaluation. The extra memory leaves room for active conversations. Stage 4 will measure how many requests one server can handle within our response-time targets. [AWS G6 specifications](https://aws.amazon.com/ec2/instance-types/g6/) · [Stage 3.7 settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
+We deployed one **AWS `g6.xlarge`** with an NVIDIA L4 and **24 GB of GPU memory**, triple the laptop’s 8 GB. It used the same Qwen3 base revision, 4-bit NF4 format, and E4 adapter as the laptop evaluation. The extra memory leaves room for active requests. [AWS G6 specifications](https://aws.amazon.com/ec2/instance-types/g6/) · [Deployment settings](results.md#stage-45--hosted-development-comparison)
 
 ### What Causes Slowdowns
 
@@ -422,13 +422,13 @@ We start with one **AWS `g6.xlarge`** with an NVIDIA L4 and **24 GB of GPU memor
 
 Concurrency counts requests that are waiting or receiving a reply. Under steady traffic, **average concurrency = requests per second × average time to complete a reply in seconds**. [Little’s Law in *Performance Modeling and Design of Computer Systems*](https://www.cambridge.org/core/books/abs/performance-modeling-and-design-of-computer-systems/littles-law-and-other-operational-laws/2EBC457636D73AE89ABB1A983A8146EB)
 
-| Metric | Baseline planning estimate | How it’s derived |
+| Metric | Illustrative break-even scenario | How it’s derived |
 |---|---:|---|
-| Simultaneous requests | **10** | 200 questions per minute (about 3.33 per second) × 3 seconds per reply |
-| Shoppers active in support chat | **100** | 200 questions per minute, with each shopper sending one question every 30 seconds |
-| Total shoppers online | **3,333** | 100 active chat users make up an assumed 3% of online shoppers |
+| Simultaneous requests | **11.4** | About 6.87 requests per second × the 1.66-second average implied by the short EC2 run |
+| Shoppers active in support chat | **206** | 24,730 requests per hour divided by 120 per chat when each shopper sends one message every 30 seconds |
+| Total shoppers online | **About 6,900** | 206 active chats make up an assumed 3% of online shoppers |
 
-Chat share and message frequency are planning assumptions for fictional Sahara. Replace them with observed usage when available. [Cost comparison](#12-cloud-llm-inference-economics)
+Chat share and message frequency are planning assumptions for fictional Sahara. [Break-even calculation](results.md#stage-48--inference-cost-and-break-even)
 
 ### How We Add Capacity
 
@@ -443,7 +443,7 @@ Chat share and message frequency are planning assumptions for fictional Sahara. 
 
 Stage 4.8 compares the same number of Sahara ticket-labeling and extraction
 requests on Oregon EC2 and GPT-6 Luna. EC2 costs money while the server is
-available, and Luna charges for the text it processes. The pilot uses
+available, and Luna charges for the text it processes. The cost model uses
 **125 requests in progress per server** as its planning limit. The longer
 test at 100 verified **67.59 replies/sec** as a more conservative capacity
 estimate. [Stage 4.7 measurements](results.md#stage-47--hosted-speed-and-capacity)
@@ -542,7 +542,7 @@ Each run has a unique ID and manifest with model revision, dataset version, prom
 - Validate each feature with a small run before scaling. Reuse shared evaluation logic across checkpoints and backends.
 - Never invent measured results or conceal failed or incompatible configurations.
 - Treat experimental settings as starting values. Propose and document deviations before costly experiments; maintain fairness across branches.
-- Keep work local by default except approved downloads, explicit API calls, and the focused EC2 pilot. Obtain approval before paid API or infrastructure usage, set budgets, and clean up resources.
+- Keep work local by default except approved downloads, explicit API calls, and the single-GPU EC2 deployment. Obtain approval before paid API or infrastructure usage and set budgets. Stop the retained EC2 instance between sessions.
 - Protect API keys and credentials. Never commit secrets or confidential customer, employer, or university data.
 - Respect model licenses and API terms; keep OpenAI comparative outputs separate from training and student-development signals.
 - Update the roadmap as decisions change, `commands.md` as commands change, and `results.md` as measurements and findings are verified. Keep run metadata in experiment manifests.

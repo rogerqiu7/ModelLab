@@ -1,6 +1,6 @@
 # ModelLab
 
-Can a small model trained on a laptop match the customer-support quality of a proprietary model accessed through an API, at lower cost? ModelLab explored this question using **Sahara** (Amazon), a fictional online retailer. We trained Qwen3 on reviewed Sahara examples with supervised fine-tuning, then used direct preference optimization to teach it which replies were better. We compared its ticket classifications, extracted details, policy decisions, and support replies with GPT-6 Luna on shared tests. We then hosted Qwen3 on an AWS EC2 GPU instance to measure quality, response speed, and capacity, and estimate the traffic levels at which it could cost less than Luna's API.
+Can a small model trained on a laptop match the customer-support quality of a proprietary model accessed through an API, at lower cost? The ModelLab study explored this question using **Sahara**, a fictional online retailer. We trained Qwen3 on reviewed Sahara examples with supervised fine-tuning, then used direct preference optimization to teach it which replies were better. We compared its ticket classifications, extracted details, policy decisions, and support replies with GPT-6 Luna on shared tests. The cloud inference evaluation used a single-GPU EC2 deployment to measure Qwen3's quality, response speed, and capacity, and estimate when it could cost less than Luna's API.
 
 **Research paper**
 
@@ -70,15 +70,15 @@ This table compares the original Qwen3, its fine-tuned versions, and GPT-6 Luna 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
-| [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
+| [E2 — QLoRA fine-tuning, all linear layers](results.md#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
 | E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
-| [E4 — E2 followed by DPO, beta 0.1](#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
+| [E4 — E2 followed by DPO, beta 0.1](results.md#stage-32--full-e4-training) | 18 | 13 | 13 | 12 | 4.92 | 4.42 |
 | E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
 | E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
 
 **Takeaway:** SFT raised Qwen3's automatic Sahara score from 27/38 to 37/38, and E4 with DPO at beta 0.1 raised it to 38/38. E4 was the strongest overall Qwen3 option on these development results, but E2 had a slightly better support rating, and Luna scored higher on general questions and customer replies. [Development comparison](results.md#before-and-after-development-comparison)
 
-### EC2 Hosted post-trained Qwen3 Qwen3 comparison vs Luna
+### Held-out Sahara quality
 
 This table compares our post-trained Qwen3 model on the laptop, the same model hosted on EC2, and GPT-6 Luna on 100 Sahara cases.
 
@@ -91,7 +91,7 @@ This table compares our post-trained Qwen3 model on the laptop, the same model h
 | Terra policy correctness | 3.80/5 | 3.76/5 | 4.08/5 |
 | Terra support correctness | 4.04/5 | 4.08/5 | 4.68/5 |
 
-**Takeaway:** EC2 Qwen3 slightly led on ticket labels and extraction combined (47/50 vs. Luna's 46/50) and matched laptop Qwen3 on policy decisions. Luna scored higher on policy and support quality, so EC2 Qwen3 was competitive on structured tasks but weaker on customer replies.
+**Takeaway.** EC2 Qwen3 and Luna were one case apart on ticket labels and extraction combined, at 47/50 and 46/50. Luna scored higher on policy and customer-facing support. [Paired results and limitations](results.md#stage-51--research-results-review)
 
 ### Hosted speed and capacity comparison
 

@@ -452,7 +452,7 @@ under `results/evaluation/<timestamp>-stage3-dev-<suffix>/` for the seven
 scorecard rows. `comparison.json` records the adapter checksums, judge,
 scores, and run paths. Each new suite folder contains `summary.json` and
 `cases.jsonl` with the individual replies and scores for Stage 3.5.
-Use the completed comparison to fill the four pending rows in `results.md`.
+Compare the generated rows with the [recorded development scorecard](results.md#before-and-after-development-comparison).
 
 ## Phase 3.7 — Compare E4 and Luna on the frozen final questions
 
@@ -511,7 +511,7 @@ Expect `Stage 3.7 lock verified`, revision
 `cdbee75f17c01a7cc42f958dc650907174af0554`, and the adapter path under
 `results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/`.
 
-## Phase 4.3 — Prepare and launch the EC2 pilot
+## Phase 4.3 — Prepare and launch the EC2 deployment
 
 ### Check the server's firewall
 
@@ -527,7 +527,7 @@ aws ec2 describe-security-groups --profile modellab --region us-west-2 --group-i
 
 ### Launch the instance
 
-This command records how the Oregon pilot was launched. The current pilot
+This command records how the Oregon instance was launched. The retained instance
 is `i-0bca969f612aea13e` in `us-west-2c`. For a fresh launch, confirm at
 least 4 unused On-Demand G/VT vCPUs, run from the repo root, and use a new
 client token. Reuse the token when retrying that same request. The launch
@@ -565,7 +565,7 @@ printf '%s\n' 'print("Hello from ModelLab on EC2!")' > ~/modellab/hello_world.py
 python3 ~/modellab/hello_world.py
 ```
 
-### Stop and restart the pilot
+### Stop and restart the EC2 instance
 
 From laptop PowerShell, stop to pause compute charges while keeping EBS.
 Expect `stopping`, then `stopped` in the state check above. Start to resume
@@ -632,7 +632,7 @@ df -hT /var/lib/containerd
 
 Install the [Windows Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/install-plugin-windows.html)
 if needed. From laptop PowerShell, check its version and open the tunnel.
-The command targets the Oregon pilot. Expect `Port 8000
+The command targets the Oregon instance. Expect `Port 8000
 opened` or `Waiting for connections`. Leave this terminal open.
 
 ```powershell
@@ -777,7 +777,7 @@ python -m benchmarks.compare_serving --cases-per-task 2 --concurrency 1 2 --allo
 
 Run the full 50-prompt workload at concurrency 1, 2, 4, 8, and 16. Expect
 50 measured requests per endpoint per level and up to 252 Luna calls
-including warm-ups. The pilot targets are p95 first text within 1 s, p95
+including warm-ups. The evaluation targets are p95 first text within 1 s, p95
 last text within 3 s, and at most 1% failed replies.
 Repeated passes reuse prompts and can benefit from cached input.
 

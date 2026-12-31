@@ -29,25 +29,25 @@ The NF4 check passed with Triton absent. The warning concerned FLOP counting for
 
 ### Hosted API smoke checks
 
-Both providers returned a reply in the recorded smoke checks. Each measurement is one end-to-end request, including network and provider latency.
+Both providers passed twice. Each measurement is one end-to-end request, including network and provider latency.
 
-| Model | End-to-end reply time |
-| --- | ---: |
-| Luna | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) |
-| DeepSeek | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) |
+| Returned model ID | First reply | Repeat reply |
+| --- | ---: | ---: |
+| `gpt-6-luna` | [2.25 s](results/api_smoke/20261222T151045-luna-639c1395.json) | [2.48 s](results/api_smoke/20261222T235449-luna-ac0e9f8d.json) |
+| `deepseek-v4-pro` | [1.50 s](results/api_smoke/20261222T151314-deepseek-d5dcc24c.json) | [1.65 s](results/api_smoke/20261222T235455-deepseek-a69aa19d.json) |
 
 ## Saved inference profiles
 
-Each profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. Both runs used Python 3.12.13. Generation timing started after prompt preparation and ended when the reply completed.
+Each profile measured 12 replies per model using four fixed prompts, 4-bit NF4 weights, BF16 compute, and greedy decoding. The table covers the three saved four-model profiles. Generation timing started after prompt preparation and ended when the reply completed.
 
 | Model | Range of median reply times | Peak allocated VRAM |
 | --- | ---: | ---: |
-| Qwen 0.5B | 0.680–1.002 s | 0.45 GiB |
+| Qwen 0.5B | 0.680–1.108 s | 0.45 GiB |
 | SmolLM2 | 0.823–1.108 s | 0.43 GiB |
 | Gemma | 0.766–0.995 s | 0.37 GiB |
 | Granite | 0.628–0.860 s | 0.38 GiB |
 
-The profiling logs lack resolved model revisions. [First run](results/inference/20261222T155703-all-56732582.json) · [Second run](results/inference/20261222T160459-all-e3553f7a.json) · [Profiling commands](commands.md#phase-12--inference-profiling)
+The profiling logs lack resolved model revisions. The project also saved two Qwen-only checks. Qwen2 and Qwen3 timing and memory appear in the development benchmark below. [First profile](results/inference/20261222T155703-all-56732582.json) · [Second profile](results/inference/20261222T160459-all-e3553f7a.json) · [Third profile](results/inference/20261222T235200-all-562ed89a.json) · [Profiling commands](commands.md#phase-12--inference-profiling)
 
 ## Development benchmark
 
@@ -116,7 +116,7 @@ In the earlier Sahara runs without Terra, Luna scored 13/13 on extraction and De
 | Finding | Evidence |
 | --- | --- |
 | Qwen3's arithmetic score reflects the reply format | It reached the right number on all five arithmetic questions, including `91` envelopes, and gave an explanation each time. The tasks call for a number by itself, so the recorded score is 0/5. [General replies](results/evaluation/20261225T154108-qwen3-general_dev-1b934b42/cases.jsonl) |
-| Qwen3 made the biggest local gain on Sahara | It got all 13 ticket labels right and all 13 extraction replies passed the JSON and schema checks. It got every extraction issue label right, with 12/13 order IDs and 9/13 product names correct. One reply put a tracking number in the order ID field. [Sahara replies](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
+| Qwen3 led the local candidates on Sahara | It got all 13 ticket labels right and all 13 extraction replies passed the JSON and schema checks. It got every extraction issue label right, with 12/13 order IDs and 9/13 product names correct. One reply put a tracking number in the order ID field. [Sahara replies](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
 | Qwen3 still needs work on policy and support | One return reply started with `Eligible` and then explained that the item was outside the 30-day window. Another assumed an order had yet to ship when the case gave no shipping status. Terra gave its policy explanations 3.08/5 for correctness and its support replies 3.58/5. [Sahara replies and reviews](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
 | Qwen2 found useful details but often missed the expected format | It went 5/5 on general reasoning. On the broken mixer case it found the order ID, product, and issue label, then wrapped the object in a Markdown code fence. All 13 Sahara extraction replies failed the raw JSON check. [Sahara replies](results/evaluation/20261225T153555-qwen2-sahara_dev-3dbda591/cases.jsonl) |
 | The original four struggled on both format and substance | Each got 0/38 on the automatic Sahara checks. Granite still produced valid JSON on 13/13 extraction cases and followed the schema on 7/13. Its mixer reply used the correct issue label plus extra description in the field. On a separate policy case, it incorrectly approved a return after 47 days. [Granite replies](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/cases.jsonl) |
@@ -137,7 +137,9 @@ Median full-reply time comes from `inference.elapsed_seconds`. Local measurement
 | Luna | 1.02 s | 0.91 s | — |
 | DeepSeek | 1.56 s | 1.24 s | — |
 
-Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. The AWS deployment comparison will measure both endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Deployment plan](roadmap.md#stage-4--cloud-inference-and-economic-evaluation)
+Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. Stage 4 measured both hosted endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Hosted speed and capacity](#stage-47--hosted-speed-and-capacity)
+
+Across the selected 75 development replies per provider, Luna reported **10,909 input tokens and 1,399 output tokens**, with no cached input. At the rates used in Stage 4.8, that is **about $0.0018** for generation. DeepSeek reported **11,139 input tokens**, including **7,808 cache hits**, and **2,338 output tokens**. These totals cover the selected runs. Judge calls and earlier attempts have separate records. [Luna general](results/evaluation/20261224T171904-luna-general_dev-491e4340/cases.jsonl) · [Luna Sahara](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/cases.jsonl) · [DeepSeek general](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/cases.jsonl) · [DeepSeek Sahara](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/cases.jsonl)
 
 ## Stage 2 training data and pilots
 
@@ -149,6 +151,8 @@ Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual sl
 | [BF16 LoRA](results/training/20261225T215508-qwen3-16bit-c219c83e/summary.json) | 1 | 143.23 s | 8.23 GiB | 8.64 GiB | Matched saved weights |
 
 The BF16 probe exceeded the computer's 7.96 GiB of dedicated VRAM. QLoRA fit with cases ranging from 158 to 313 tokens, so the training plan uses 4-bit QLoRA. [Pilot commands](commands.md#phase-21--laptop-adapter-training-pilot)
+
+The first 4-bit attempt stopped before training because it could not resolve the Qwen3 revision required for adapter reload. The successful retry recorded the revision and verified the reload. [First attempt](results/training/20261225T215146-qwen3-4bit-b605a99c/summary.json) · [Successful retry](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json)
 
 ### Stage 2.2 — Sahara training data
 
@@ -254,10 +258,9 @@ Qwen3-4B-Instruct-2507
 
 The pilot used BF16 for computation in the 4-bit layers. At rank 8, it trained
 **16,515,072 parameters**, or about **0.41%** of the model's parameters.
-The planned query/value-only experiment attaches adapters to `q_proj` and
-`v_proj` in each block. [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Experiment plan](roadmap.md#9-controlled-experiments-and-ablations)
+The query/value-only variant attached adapters to `q_proj` and `v_proj` in each block. [Pilot summary](results/training/20261226T193836-qwen3-4bit-sahara-pilot-6d8251e8/summary.json) · [Variant results](#stage-33--queryvalue-adapter-and-dpo-beta-variants)
 
-## Selected student and next experiment
+## Selected student and E2 comparison
 
 Qwen3-4B-Instruct-2507 is the selected student. The full E2 run and its development comparison with E0 are complete. [E2 training results](#stage-24--full-e2-qlora-run)
 
@@ -556,6 +559,8 @@ DPO runs start from the standard E2 adapter.
 | E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
 | E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
 
+On the same development sets, DeepSeek scored **23/38** on the automatic Sahara checks, **20/25** on general questions, and **4.75/5** on Terra support correctness. E4 scored **38/38**, **18/25**, and **4.42/5**, respectively. The Sahara total includes strict output formatting. Ten DeepSeek extraction replies used Markdown fences, which the raw JSON rule rejects. These were development cases used to select E4. [DeepSeek baseline](#scores) · [E4 development run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json)
+
 ### Stage 3.6 — Selected checkpoint and final evaluation settings
 
 **Selected checkpoint: E4 at beta `0.1`.** It starts from 4-bit
@@ -614,7 +619,7 @@ Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145
 
 ### Stage 4.1 — AWS preflight
 
-The pilot moved from `us-east-1` to Oregon (`us-west-2`) after EC2
+The single-GPU EC2 deployment moved from `us-east-1` to Oregon (`us-west-2`) after EC2
 capacity errors.
 
 | Check | Observed result |
@@ -632,7 +637,7 @@ capacity errors.
 | Stage 3.7 lock | Passed on the laptop. The verifier matched the locked files, E4 weights and configuration, and Qwen3 revision `cdbee75f17c01a7cc42f958dc650907174af0554`. |
 | Startup script | Bash syntax and `--check` passed with the saved adapter. The check exited with an error when the adapter files were missing. [Startup script](deployment/serve_e4.sh) |
 | vLLM candidate | `docker.io/vllm/vllm-openai:v0.24.0`. The release source shows that its in-flight 4-bit loader uses NF4 and compresses quantization statistics (double quantization). The 4-bit linear path uses BF16. Qwen3 supports LoRA, and the LoRA linear wrapper applies the base layer's quantization method before adding the adapter output. [NF4 loader](https://docs.vllm.ai/en/v0.24.0/api/vllm/model_executor/model_loader/bitsandbytes_loader/) · [BF16 linear path](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/layers/quantization/bitsandbytes.py) · [Qwen3 model](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/models/qwen3.py) · [LoRA wrapper](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/lora/layers/base_linear.py) |
-| Pilot context | The recorded E4 inputs reached 283 tokens on Sahara development and 285 on the frozen Sahara suite. The initial 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
+| Serving context | The recorded E4 inputs reached 283 tokens on Sahara development and 285 on the frozen Sahara suite. The 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
 | Runtime verification | Stage 4.4 verified the image digest, GPU visibility in Docker, and serving through Session Manager. See the startup and streaming results below. |
 
 [Preparation and startup commands](commands.md#phase-42--prepare-the-e4-deployment)
@@ -648,7 +653,7 @@ capacity errors.
 | GPU | `nvidia-smi` reported one NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, CUDA UMD `13.5`, and 0 MiB in use. |
 | Python smoke test | `/home/ssm-user/modellab/hello_world.py` ran and printed `Hello from ModelLab on EC2!`. |
 
-[Oregon launch commands](commands.md#phase-43--prepare-and-launch-the-ec2-pilot) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
+[Oregon launch commands](commands.md#phase-43--prepare-and-launch-the-ec2-deployment) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
 
 ### Stage 4.4 — vLLM deployment smoke test
 
@@ -719,6 +724,8 @@ might still be pending after issuance. The three automatic Sahara tasks
 totaled 64/75 for both EC2 E4 and Luna. Luna led on policy explanations and
 customer-facing support replies.
 
+Five policy-decision cases supplied a replacement return policy. Laptop and EC2 E4 each got **4/5** correct, and Luna got **1/5**. This subset covers one rule change. The overall policy decision scores above cover all 25 cases. [Frozen cases](data/evaluation/sahara_final.jsonl) · [EC2 replies and scores](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/cases.jsonl) · [Luna replies and scores](results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150659-luna-sahara_final-2c9b9de1/cases.jsonl)
+
 Use ticket labeling and extraction for the primary cost-per-correct-answer
 comparison. The one-case edge for EC2 E4 on these 50 cases supports
 testing comparable workloads in Stage 4.7. Measure latency, throughput,
@@ -729,7 +736,7 @@ and failures under load before calculating break-even in Stage 4.8.
 
 The laptop sent the same 50 Sahara ticket-labeling and extraction prompts
 to EC2 through Session Manager and to Luna through its API. The table
-shows selected short runs. Luna was untested at concurrency 200.
+shows selected short runs. Luna was untested above concurrency 175.
 
 | Concurrent requests | EC2 first / last text p95 (s) | Luna first / last text p95 (s) | EC2 replies/s | Luna replies/s |
 | ---: | ---: | ---: | ---: | ---: |
@@ -739,10 +746,13 @@ shows selected short runs. Luna was untested at concurrency 200.
 | 100 | 0.529 / 2.493 | 0.863 / 0.978 | 62.24 | 103.28 |
 | 125 | 0.462 / 2.802 | 1.070 / 1.135 | 75.31 | 116.86 |
 | 150 | 0.508 / 3.166 | 1.754 / 1.907 | 80.76 | 79.31 |
+| 175 | 0.570 / 3.496 | 1.050 / 1.112 | 85.71 | 164.22 |
 | 200 | 0.716 / 3.870 | — | 87.91 | — |
+| 300 | 1.100 / 4.970 | — | 98.94 | — |
+| 500 | 3.402 / 7.109 | — | 98.17 | — |
 
 A **service-level objective (SLO)** is a target for what users experience.
-We chose a pilot target of finishing **95% of completed replies within
+We chose an evaluation target of finishing **95% of completed replies within
 3 seconds**. The table gives that slow-end timing as **p95**. We also set
 a 1-second p95 target for first text and a failure limit of 1%.
 
@@ -753,15 +763,16 @@ exceeded that target. Use 75.31 replies/sec as the short-run planning
 estimate for Stage 4.8. The longer test at 100 sustained **67.59
 replies/sec** for 111 seconds with zero failures. That gives us a
 conservative comparison point until we confirm the rate at 125 over a
-longer run.
+longer run. EC2 also completed every request at 300 and 500, with throughput near 98–99 replies/sec and p95 completion well over the target. That shows how throughput can rise while individual responses slow down. [EC2 high-load runs](results/benchmarks/20261230T142303-hosted-serving-3d6ac801/summary.json)
+
+At 125, 150, and 175 concurrent requests, Luna recorded **19/5,213**, **38/4,619**, and **19/6,838** failures, respectively, all logged as `APIConnectionError`. Each level stayed below the 1% failure limit and missed the 1-second first-text target. EC2 had zero request failures at all three levels. The 125-request comparison ran for about 32 seconds on EC2 and 44 seconds on Luna, including completion of requests already in progress at the end of the timed window. These runs characterize the tested client-to-endpoint path. [Matched 125–175 run](results/benchmarks/20261230T143700-hosted-serving-20989efd/summary.json)
 
 **What the 1.67-second gap means.** At 125 concurrent requests, EC2 started
 showing text sooner at p95 (0.462 s versus Luna’s 1.070 s), and Luna
 finished sooner (1.135 s versus EC2’s 2.802 s). For example, if Sahara’s
 support app is waiting for the full JSON reply to fill in an order number
 and product name, that step can take about **2.8 seconds on EC2 versus
-1.1 seconds on Luna** at the slow end. We accepted that difference for this
-pilot because EC2 still met the 3-second completion objective.
+1.1 seconds on Luna** at the slow end. EC2 still met the 3-second completion objective.
 
 Starting a reply and finishing it are two different parts of the job.
 Before the first text appears, the request has to reach the server, wait
@@ -793,7 +804,7 @@ requests**. [Measured Luna usage](results/benchmarks/20261230T150730-hosted-serv
 
 One Oregon `g6.xlarge` costs **$0.8048 per hour for compute**. The 150 GiB
 gp3 boot disk adds about **$12 per month** at $0.08 per GB-month, and the
-pilot's public IPv4 address adds **$0.005 per hour** while assigned. That
+deployment's public IPv4 address adds **$0.005 per hour** while assigned. That
 works out to about **$0.83 per running hour** when the disk is spread over
 a 730-hour month. The estimates below exclude load balancing, data
 transfer, taxes, and spare capacity. [Oregon EC2 price](https://comparecloudservices.com/providers/aws/services/amazon-ec2/pricing/g6-xlarge) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [IPv4 pricing](https://aws.amazon.com/vpc/pricing/)
@@ -872,11 +883,34 @@ extraction scores of **47/50** and **46/50**, respectively. The estimate
 applies to those structured tasks. Luna scored higher on customer-facing
 support replies. [Held-out quality comparison](#stage-46--hosted-held-out-sahara-evaluation)
 
-### Stage 4.9 — Pilot closeout
+### Stage 4.9 — EC2 deployment closeout
 
 Stage 4 is complete. The serving settings, evaluation runs, benchmark
 summaries, and cost assumptions are recorded above. We are keeping
 `modellab-e4-oregon` for future tests. The owner plans to stop the instance
 between sessions. Its EBS disk keeps the deployment files and continues
 to incur storage charges while retained.
-[Stop and restart commands](commands.md#stop-and-restart-the-pilot)
+[Stop and restart commands](commands.md#stop-and-restart-the-ec2-instance)
+
+## Stage 5.1 — Research results review
+
+Reviewed the Stage 1 model selection, Stage 2 training data and SFT, Stage 3 checkpoint comparisons, and Stage 4 cloud inference evaluation against the saved records. The headline scores, serving capacity, and break-even estimates reconciled with their sources. Break-even divides the **$0.8048** hourly compute price by **$0.0000325433** in Luna generation cost per request, giving about **24,730 requests/hour**. The short EC2 test implies about **2,169 requests/hour** per average request in progress, giving the **11.4** concurrency estimate. [Model benchmark run files](#run-files) · [Training comparisons](#before-and-after-development-comparison) · [Serving results](#stage-47--hosted-speed-and-capacity) · [Cost assumptions](#stage-48--inference-cost-and-break-even)
+
+### Paired accuracy changes
+
+Each comparison matches the same case ID, prompt, and answer key. Accuracy changes are in percentage points. The 95% intervals use 20,000 paired bootstrap resamples with replacement within each task, preserving its case count. Each comparison resets Python's random seed to 42. The interval uses the 2.5th and 97.5th percentiles of the resampled accuracy changes. These intervals describe uncertainty across the tested cases and leave training-seed variability unmeasured.
+
+| Comparison | Cases | Newly correct | Newly incorrect | Accuracy change | 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| E2 vs. E0 on automatic Sahara development checks | 38 | 11 | 1 | +26.3 | +10.5 to +39.5 |
+| E4 vs. E2 on automatic Sahara development checks | 38 | 1 | 0 | +2.6 | 0.0 to +7.9 |
+| EC2 E4 vs. Luna on held-out ticket labeling and extraction | 50 | 1 | 0 | +2.0 | 0.0 to +6.0 |
+
+The SFT comparison showed the largest improvement on the shared development cases. The DPO change and hosted structured-task difference each came down to one case. [Development run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Hosted case records](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/cases.jsonl) · [Luna case records](results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150659-luna-sahara_final-2c9b9de1/cases.jsonl)
+
+### Evidence limits for the paper
+
+- **What caused the training gains.** E2 measures the combined effect of SFT and the reviewed teacher-response dataset. The study has no SFT control trained only on independently authored answers. The five full training runs used seed 42. The adapter and beta comparisons capture one training run per setting. [SFT results](#stage-24--full-e2-qlora-run) · [Training variants](#stage-33--queryvalue-adapter-and-dpo-beta-variants)
+- **Which models ran on the frozen sets.** The original Qwen3 and SFT checkpoints have matched development results. The frozen general and Sahara sets compare selected E4 with Luna, with an additional EC2 E4 run on Sahara. DeepSeek was benchmarked on the development sets and served as the teacher. A held-out E4-versus-DeepSeek comparison and held-out before-and-after checkpoint comparisons remain unmeasured. [Development scorecard](#before-and-after-development-comparison) · [Frozen evaluation](#stage-37--frozen-final-evaluation) · [Hosted held-out evaluation](#stage-46--hosted-held-out-sahara-evaluation)
+- **How quality was scored.** Sahara uses project-authored synthetic cases, and the automatic scores include adherence to the requested response format. Open-ended correctness scores come from one judge model and rubric, with case-level spot checks. The main evaluation has no independently scored human rating set. [Scoring rules](#scores) · [Judge discrepancy](#stage-35--what-changed-in-the-replies) · [Locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
+- **How far capacity and cost estimates travel.** The load tests repeated 50 short prompts on one L4, with 125 concurrent requests tested in a short sweep and the longer run at 100. Fleet sizing projects from one instance. The economics cover inference for the tested workload at the recorded prices and traffic assumptions. Production traffic, longer conversations, operational labor, and redundancy are outside these estimates. [Capacity measurements](#stage-47--hosted-speed-and-capacity) · [Cost model](#stage-48--inference-cost-and-break-even)
