@@ -139,16 +139,28 @@ This table estimates hourly API and EC2 GPU-compute costs for the tested labelin
 
 **Takeaway:** The estimated break-even point is about 11.4 requests in progress on average, or roughly 24,730 requests per hour for this workload. Below that, Luna's API estimate is cheaper; above it, EC2 compute alone is estimated to cost less. This is a workload-specific estimate based on synthetic cases and depends on request length, sustained traffic, and server uptime. [Cost assumptions](results.md#stage-48--inference-cost-and-break-even) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-retail-support-evaluation)
 
-### What break-even could mean for a company
+### What this means
 
-If each customer sends one message every 30 seconds, this break-even volume
-is equivalent to about **206 ongoing support chats**. Because each chat would generate
-120 questions per hour (3,600 seconds ÷ 30 seconds), so 24,730 (our break-even requests per hour) ÷ 120 ≈ 206
-chats. Assuming those chats represent **3% of online shoppers**, that
-implies about **6,900 shoppers online** across the store. 
-These are illustrative figures for fictional
-Sahara; we did not measure Amazon's traffic or customer base.
-[Sahara traffic assumptions](roadmap.md#estimating-support-traffic-with-littles-law)
+One EC2 `g6.xlarge` costs about **$0.80 per hour in compute**. In our
+short load test, it handled **125 concurrent requests**, with 95% of
+replies finishing within **2.802 seconds**.
+
+At an average of **11.4 requests in progress**, GPT-6 Luna's estimated API
+cost is also about **$0.80 per hour**, roughly matching one EC2 server's compute
+cost. Using the throughput measured at 125 concurrent requests and
+assuming it scales proportionally, this break-even workload corresponds
+to about **24,730 requests per hour**.
+
+If each ongoing support chat user sends one question every 30 seconds, it
+generates **120 questions per hour**. So **24,730 ÷ 120 ≈ 206 ongoing
+chats**. Above this level, EC2's estimated compute cost is lower than
+Luna's API cost for this workload, but other cloud costs are not included
+and EC2 is not automatically the better choice overall.
+
+If **206 ongoing chats** represent an assumed **3% of online shoppers**,
+that implies about **6,900 shoppers online**. These are illustrative
+figures for fictional Sahara; we did not measure Amazon's traffic or
+customer base. [Sahara traffic assumptions](roadmap.md#estimating-support-traffic-with-littles-law)
 
 ## Key visuals
 
