@@ -1,5 +1,7 @@
 # ModelLab results
 
+The domain-specific cases test customer support for Sahara, a fictional online retailer.
+
 ## Setup and smoke checks
 
 <a name="verified-laptop-environment"></a>
@@ -51,7 +53,7 @@ The profiling logs lack resolved model revisions. The project also saved two Qwe
 
 ## Development benchmark
 
-**Qwen3 4B was the strongest local model on this benchmark.** It led the local models on general questions and automatic Sahara checks with 15/25 and 27/38, respectively. It matched both hosted models on ticket classification. Luna and DeepSeek scored higher on general questions, policy decisions, and customer support replies.
+**Qwen3 4B was the strongest local model on this benchmark.** It led the local models on general questions (15/25) and retail support tasks with answer keys (27/38). It matched both hosted models on ticket classification. Luna and DeepSeek scored higher on general questions, policy decisions, and customer support replies.
 
 ### What we tested
 
@@ -59,14 +61,14 @@ The profiling logs lack resolved model revisions. The project also saved two Qwe
 | --- | --- |
 | Models | Six local instruction-tuned checkpoints and two hosted references, GPT-6 Luna and DeepSeek V4 Pro |
 | General development | 25 questions per model, with five each for factual knowledge, arithmetic, reasoning, instruction following, and structured output |
-| Sahara development | 50 cases per model, with 13 ticket classification, 13 extraction, 12 policy Q&A, and 12 support replies |
+| Retail support development | 50 cases per model, with 13 ticket classification, 13 extraction, 12 policy Q&A, and 12 support replies |
 | Local inference | RTX 5050, 4-bit weights, BF16 compute, one model loaded at a time |
 | Comparable settings | Same prompts, facts, policy excerpts, answer keys, scoring rules, and 128-token output cap |
-| Grading | The evaluator checks 25 general answers and 38 Sahara answers per model. GPT-6.1 Terra rubric v1.0 reviews the 12 policy explanations and 12 support replies per model. |
+| Grading | The evaluator compares 25 general answers and 38 retail support answers with answer keys. For retail support, this covers ticket labeling, detail extraction, and policy decisions. GPT-6.1 Terra rubric v1.0 reviews the 12 policy explanations and 12 support replies per model. |
 | Run coverage | 16 completed runs, 600 saved candidate replies, 192 completed Terra reviews, and zero request errors in the selected runs |
-| Final evaluation | The 100 Sahara and 50 general final cases are held out for the locked evaluation. |
+| Final evaluation | The 100 retail support and 50 general final cases are held out for the locked evaluation. |
 
-The tables use the judged Sahara run and the full general run for each model. Each run has a `summary.json` scorecard and a `cases.jsonl` file with prompts, replies, answer keys, timings, and any Terra comments. [Dataset manifest](data/evaluation/manifest.json) · [Evaluation commands](commands.md#phase-15--evaluation-runner)
+The tables use the retail support run with Terra ratings and the full general run for each model. Each run has a `summary.json` scorecard and a `cases.jsonl` file with prompts, replies, answer keys, timings, and any Terra comments. [Dataset manifest](data/evaluation/manifest.json) · [Evaluation commands](commands.md#phase-15--evaluation-runner)
 
 ### Local model lineup
 
@@ -109,24 +111,24 @@ Ticket labels require an exact match. Extraction requires a raw JSON object with
 | Luna | 4 | 5 | 5 | 5 | 4 |
 | DeepSeek | 5 | 3 | 4 | 5 | 3 |
 
-In the earlier Sahara runs without Terra, Luna scored 13/13 on extraction and DeepSeek scored 3/13. The judged runs generated fresh replies and scored 12/13 and 2/13. Both rounds show the same 10-case advantage for Luna under the raw JSON rule. [Earlier Luna run](results/evaluation/20261224T171737-luna-sahara_dev-7dc0295d/summary.json) · [Earlier DeepSeek run](results/evaluation/20261224T172005-deepseek-sahara_dev-fface2d2/summary.json)
+In the earlier retail support runs without Terra, Luna scored 13/13 on extraction and DeepSeek scored 3/13. The judged runs generated fresh replies and scored 12/13 and 2/13. Both rounds show the same 10-case advantage for Luna under the raw JSON rule. [Earlier Luna run](results/evaluation/20261224T171737-luna-sahara_dev-7dc0295d/summary.json) · [Earlier DeepSeek run](results/evaluation/20261224T172005-deepseek-sahara_dev-fface2d2/summary.json)
 
 ### What the saved replies show
 
 | Finding | Evidence |
 | --- | --- |
 | Qwen3's arithmetic score reflects the reply format | It reached the right number on all five arithmetic questions, including `91` envelopes, and gave an explanation each time. The tasks call for a number by itself, so the recorded score is 0/5. [General replies](results/evaluation/20261225T154108-qwen3-general_dev-1b934b42/cases.jsonl) |
-| Qwen3 led the local candidates on Sahara | It got all 13 ticket labels right and all 13 extraction replies passed the JSON and schema checks. It got every extraction issue label right, with 12/13 order IDs and 9/13 product names correct. One reply put a tracking number in the order ID field. [Sahara replies](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
-| Qwen3 still needs work on policy and support | One return reply started with `Eligible` and then explained that the item was outside the 30-day window. Another assumed an order had yet to ship when the case gave no shipping status. Terra gave its policy explanations 3.08/5 for correctness and its support replies 3.58/5. [Sahara replies and reviews](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
-| Qwen2 found useful details but often missed the expected format | It went 5/5 on general reasoning. On the broken mixer case it found the order ID, product, and issue label, then wrapped the object in a Markdown code fence. All 13 Sahara extraction replies failed the raw JSON check. [Sahara replies](results/evaluation/20261225T153555-qwen2-sahara_dev-3dbda591/cases.jsonl) |
-| The original four struggled on both format and substance | Each got 0/38 on the automatic Sahara checks. Granite still produced valid JSON on 13/13 extraction cases and followed the schema on 7/13. Its mixer reply used the correct issue label plus extra description in the field. On a separate policy case, it incorrectly approved a return after 47 days. [Granite replies](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/cases.jsonl) |
+| Qwen3 led the local candidates on retail support | It got all 13 ticket labels right and all 13 extraction replies passed the JSON and schema checks. It got every extraction issue label right, with 12/13 order IDs and 9/13 product names correct. One reply put a tracking number in the order ID field. [Retail support replies](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
+| Qwen3 still needs work on policy and support | One return reply started with `Eligible` and then explained that the item was outside the 30-day window. Another assumed an order had yet to ship when the case gave no shipping status. Terra gave its policy explanations 3.08/5 for correctness and its support replies 3.58/5. [Retail support replies and reviews](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl) |
+| Qwen2 found useful details but often missed the expected format | It went 5/5 on general reasoning. On the broken mixer case it found the order ID, product, and issue label, then wrapped the object in a Markdown code fence. All 13 extraction replies failed the raw JSON check. [Retail support replies](results/evaluation/20261225T153555-qwen2-sahara_dev-3dbda591/cases.jsonl) |
+| The original four struggled on both format and substance | Each got 0/38 on retail support tasks with answer keys. Granite still produced valid JSON on 13/13 extraction cases and followed the schema on 7/13. Its mixer reply used the correct issue label plus extra description in the field. On a separate policy case, it incorrectly approved a return after 47 days. [Granite replies](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/cases.jsonl) |
 | Luna and DeepSeek each had strengths | Both averaged 4.75/5 for support correctness. Luna's support replies were more concise per Terra, 4.92 versus 4.33. DeepSeek scored slightly higher on policy correctness, 4.00 versus 3.92. In the judged run, DeepSeek wrapped 10 extraction replies in Markdown, and both models mistook a tracking number for an order ID on one case. [Luna replies](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/cases.jsonl) · [DeepSeek replies](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/cases.jsonl) |
 
 ### Inference timing and memory
 
-Median full-reply time comes from `inference.elapsed_seconds`. Local measurements include prompt preparation and decoding after warm-up and model loading. Hosted measurements include the API round trip. Terra review time is recorded independently. Peak memory is the maximum PyTorch allocated value observed on the Sahara run.
+Median full-reply time comes from `inference.elapsed_seconds`. Local measurements include prompt preparation and decoding after warm-up and model loading. Hosted measurements include the API round trip. Terra review time is recorded independently. Peak memory is the maximum PyTorch allocated value observed on the retail support run.
 
-| Model | Sahara median | General median | Sahara peak allocated VRAM |
+| Model | Retail support median | General median | Retail support peak allocated VRAM |
 | --- | ---: | ---: | ---: |
 | Qwen3 4B | 2.26 s | 0.38 s | 2.61 GiB |
 | Qwen2 1.5B | 1.76 s | 0.15 s | 1.13 GiB |
@@ -139,7 +141,7 @@ Median full-reply time comes from `inference.elapsed_seconds`. Local measurement
 
 Qwen2 was the fastest local model by median on both sets. SmolLM2 had unusual slow requests on general questions, including a three-token reply that took about 45 seconds. The observed timings include different reply lengths and separate local and API runs. Stage 4 measured both hosted endpoints from the same client under a shared workload. [SmolLM2 general replies](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/cases.jsonl) · [Hosted speed and capacity](#stage-47--hosted-speed-and-capacity)
 
-Across the selected 75 development replies per provider, Luna reported **10,909 input tokens and 1,399 output tokens**, with no cached input. At the rates used in Stage 4.8, that is **about $0.0018** for generation. DeepSeek reported **11,139 input tokens**, including **7,808 cache hits**, and **2,338 output tokens**. These totals cover the selected runs. Judge calls and earlier attempts have separate records. [Luna general](results/evaluation/20261224T171904-luna-general_dev-491e4340/cases.jsonl) · [Luna Sahara](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/cases.jsonl) · [DeepSeek general](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/cases.jsonl) · [DeepSeek Sahara](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/cases.jsonl)
+Across the selected 75 development replies per provider, Luna reported **10,909 input tokens and 1,399 output tokens**, with no cached input. At the rates used in Stage 4.8, that is **about $0.0018** for generation. DeepSeek reported **11,139 input tokens**, including **7,808 cache hits**, and **2,338 output tokens**. These totals cover the selected runs. Judge calls and earlier attempts have separate records. [Luna general](results/evaluation/20261224T171904-luna-general_dev-491e4340/cases.jsonl) · [Luna retail support](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/cases.jsonl) · [DeepSeek general](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/cases.jsonl) · [DeepSeek retail support](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/cases.jsonl)
 
 ## Stage 2 training data and pilots
 
@@ -154,7 +156,9 @@ The BF16 probe exceeded the computer's 7.96 GiB of dedicated VRAM. QLoRA fit wit
 
 The first 4-bit attempt stopped before training because it could not resolve the Qwen3 revision required for adapter reload. The successful retry recorded the revision and verified the reload. [First attempt](results/training/20261225T215146-qwen3-4bit-b605a99c/summary.json) · [Successful retry](results/training/20261225T215230-qwen3-4bit-d37482e9/summary.json)
 
-### Stage 2.2 — Sahara training data
+<a name="stage-22--sahara-training-data"></a>
+
+### Stage 2.2 — Retail support training data
 
 | DeepSeek draft review outcome | Answers |
 | --- | ---: |
@@ -174,7 +178,9 @@ The first 4-bit attempt stopped before training because it could not resolve the
 
 [Dataset manifest](data/training/stage2/manifest.json) · [Teacher manifest](data/training/stage2/teacher_manifest.json) · [Review decisions](data/training/stage2/teacher_reviews.jsonl)
 
-### Stage 2.3 — QLoRA pilot with reviewed Sahara cases
+<a name="stage-23--qlora-pilot-with-reviewed-sahara-cases"></a>
+
+### Stage 2.3 — QLoRA pilot with reviewed retail support cases
 
 | Measure | Recorded result |
 | --- | --- |
@@ -280,13 +286,13 @@ Stage 2.5 ran the same 75 development questions for E0 and E2. Both used the sam
 
 ### Stage 2.6 — What changed in the replies
 
-| Automatically scored questions | Correct for both | Fixed by E2 | Newly missed by E2 | Missed by both |
+| Questions with answer keys | Correct for both | Fixed by E2 | Newly missed by E2 | Missed by both |
 | --- | ---: | ---: | ---: | ---: |
 | General (25) | 14 | 3 | 1 | 7 |
-| Sahara ticket labels (13) | 13 | 0 | 0 | 0 |
-| Sahara extraction (13) | 9 | 4 | 0 | 0 |
-| Sahara policy decisions (12) | 4 | 7 | 1 | 0 |
-| **Sahara automatic checks (38)** | **26** | **11** | **1** | **0** |
+| Ticket labels (13) | 13 | 0 | 0 | 0 |
+| Detail extraction (13) | 9 | 4 | 0 | 0 |
+| Policy decisions (12) | 4 | 7 | 1 | 0 |
+| **Retail support tasks with answer keys (38)** | **26** | **11** | **1** | **0** |
 
 | Finding | Example from the saved runs |
 | --- | --- |
@@ -296,14 +302,14 @@ Stage 2.5 ran the same 75 development questions for E0 and E2. Both used the sam
 | **Short replies can leave out the next step.** | E2 correctly said an unshipped order could be canceled, but left out the offer to submit a request and how to confirm cancellation from the order record. In a separate refund case, it correctly explained that approval had to wait for inspection. |
 | **The general gain came from answer format.** | E2 gave the expected short answers `Oxygen`, `No`, and `electrician`. It lost a JSON point for using curly quotation marks. Both models reached the right numbers on all five arithmetic questions and scored 0/5 because the prompts asked for the number alone. |
 
-On Sahara, the median reply fell from **33 to 21 tokens**. Median time per
+For retail support, the median reply fell from **33 to 21 tokens**. Median time per
 reply was **2.00 s for E0** and **2.09 s for E2** on this run. These are
 development measurements from one E2 run. The frozen final sets will give
-us a separate check on new cases after model selection. [E0 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181202-e0-sahara_dev-03dbba50/cases.jsonl) · [E2 Sahara replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d/cases.jsonl) · [E0 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181126-e0-general_dev-9fa15f5b/cases.jsonl) · [E2 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2/cases.jsonl)
+us a separate check on new cases after model selection. [E0 retail support replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181202-e0-sahara_dev-03dbba50/cases.jsonl) · [E2 retail support replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181526-e2-sahara_dev-1e62784d/cases.jsonl) · [E0 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181126-e0-general_dev-9fa15f5b/cases.jsonl) · [E2 general replies](results/evaluation/20261227T181115-e0-e2-f47e79c4/20261227T181438-e2-general_dev-7a607fe2/cases.jsonl)
 
 #### Example prompts shared by E0 and E2
 
-These are three saved Sahara development prompts with Qwen3's chat markers shown. The `user` marker starts the request, and the `assistant` marker tells the model where to begin its reply. E0 and E2 receive the same input for each case. The possible replies below are examples for the reader. The evaluator keeps reference answers and scoring checklists separate from the model input. [Saved E0 case records](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl)
+These are three saved retail support development prompts with Qwen3's chat markers shown. The `user` marker starts the request, and the `assistant` marker tells the model where to begin its reply. E0 and E2 receive the same input for each case. The possible replies below are examples for the reader. The evaluator keeps reference answers and scoring checklists separate from the model input. [Saved E0 case records](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/cases.jsonl)
 
 **Policy decision — Can I return this power strip? (`sahara-dev-policy-01`)**
 
@@ -384,16 +390,16 @@ The party came and went without the present. Where is it?<|im_end|>
 
 ## Run files
 
-| Model | Sahara summary | General summary |
+| Model | Retail support summary | General summary |
 | --- | --- | --- |
-| Qwen3 4B | [Sahara](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/summary.json) | [General](results/evaluation/20261225T154108-qwen3-general_dev-1b934b42/summary.json) |
-| Qwen2 1.5B | [Sahara](results/evaluation/20261225T153555-qwen2-sahara_dev-3dbda591/summary.json) | [General](results/evaluation/20261225T153520-qwen2-general_dev-8715c21b/summary.json) |
-| Granite 350M | [Sahara](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/summary.json) | [General](results/evaluation/20261225T140017-granite-general_dev-d2c051ef/summary.json) |
-| Qwen 0.5B | [Sahara](results/evaluation/20261225T140111-qwen-sahara_dev-5234d685/summary.json) | [General](results/evaluation/20261225T135010-qwen-general_dev-39b22b03/summary.json) |
-| SmolLM2 360M | [Sahara](results/evaluation/20261225T140605-smollm-sahara_dev-857f2129/summary.json) | [General](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/summary.json) |
-| Gemma 270M | [Sahara](results/evaluation/20261225T141139-gemma-sahara_dev-36f81da8/summary.json) | [General](results/evaluation/20261225T135827-gemma-general_dev-723facc2/summary.json) |
-| Luna | [Sahara](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/summary.json) | [General](results/evaluation/20261224T171904-luna-general_dev-491e4340/summary.json) |
-| DeepSeek | [Sahara](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/summary.json) | [General](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/summary.json) |
+| Qwen3 4B | [Retail support](results/evaluation/20261225T154159-qwen3-sahara_dev-f6c8b257/summary.json) | [General](results/evaluation/20261225T154108-qwen3-general_dev-1b934b42/summary.json) |
+| Qwen2 1.5B | [Retail support](results/evaluation/20261225T153555-qwen2-sahara_dev-3dbda591/summary.json) | [General](results/evaluation/20261225T153520-qwen2-general_dev-8715c21b/summary.json) |
+| Granite 350M | [Retail support](results/evaluation/20261225T141558-granite-sahara_dev-3225d3b0/summary.json) | [General](results/evaluation/20261225T140017-granite-general_dev-d2c051ef/summary.json) |
+| Qwen 0.5B | [Retail support](results/evaluation/20261225T140111-qwen-sahara_dev-5234d685/summary.json) | [General](results/evaluation/20261225T135010-qwen-general_dev-39b22b03/summary.json) |
+| SmolLM2 360M | [Retail support](results/evaluation/20261225T140605-smollm-sahara_dev-857f2129/summary.json) | [General](results/evaluation/20261225T135255-smollm-general_dev-bc3455fb/summary.json) |
+| Gemma 270M | [Retail support](results/evaluation/20261225T141139-gemma-sahara_dev-36f81da8/summary.json) | [General](results/evaluation/20261225T135827-gemma-general_dev-723facc2/summary.json) |
+| Luna | [Retail support](results/evaluation/20261224T172715-luna-sahara_dev-06627e76/summary.json) | [General](results/evaluation/20261224T171904-luna-general_dev-491e4340/summary.json) |
+| DeepSeek | [Retail support](results/evaluation/20261224T172925-deepseek-sahara_dev-cb71e1e8/summary.json) | [General](results/evaluation/20261224T172233-deepseek-general_dev-b91f728a/summary.json) |
 
 ## Stage 3 — Preference optimization and model selection
 
@@ -403,7 +409,7 @@ frozen final evaluation. [Experiment plan](roadmap.md#9-controlled-experiments-a
 
 ### Stage 3.1 — DPO pilot with the frozen E2 reference
 
-The pilot completed four updates at beta `0.1` using 16 pairs, four per Sahara
+The pilot completed four updates at beta `0.1` using 16 pairs, four per retail support
 task. All 200 available pairs passed the data checks. The longest sequence
 was 343 tokens, within the 384-token limit. The pilot cached the original
 E2 scores for its 16 training pairs and all 40 validation pairs. The original
@@ -493,7 +499,7 @@ development questions.
 
 ### Stage 3.4 — Shared development benchmark
 
-All four checkpoints completed the same 25 general and 50 Sahara questions
+All four checkpoints completed the same 25 general and 50 retail support cases
 as E2. The saved runs match the case IDs, prompts, answer keys, and scoring
 settings. The four runs produced 300 answers and completed all 96 Terra
 reviews, including 21 reused from the cache. [Saved scorecard](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.md) · [Run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Evaluation command](commands.md#phase-34--compare-the-four-new-checkpoints)
@@ -509,10 +515,10 @@ reviews, including 21 reused from the cache. [Saved scorecard](results/evaluatio
   extraction, and both Terra correctness averages fell.
 - **E4, beta 0.5** fixed E2's only policy decision miss and matched E2 on
   general questions, ticket labels, and extraction. It matched standard E4
-  on every Sahara score.
+  on every retail support score.
 
 Standard E2 retained the highest support correctness among the Qwen3
-checkpoints. Standard E4 tied beta 0.5 on the automatic Sahara checks
+checkpoints. Standard E4 tied beta 0.5 on retail support tasks with answer keys
 (38/38) and beta 0.05 on general (18/25).
 
 ### Stage 3.5 — What changed in the replies
@@ -549,9 +555,9 @@ development set.
 Both QLoRA fine-tuning runs start from the original 4-bit Qwen3. All three
 DPO runs start from the standard E2 adapter.
 
-| Model | General /25 | Sahara ticket labels /13 | Sahara extraction /13 | Sahara policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
+| Model | General /25 | Ticket labels /13 | Detail extraction /13 | Policy decisions /12 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3 4B + prompt context (E0, 4-bit, before Sahara fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
+| Qwen3 4B + prompt context (E0, 4-bit, before domain fine-tuning) | 15 | 13 | 9 | 5 | 3.08 | 3.58 |
 | GPT-6 Luna | 23 | 13 | 12 | 8 | 3.92 | 4.75 |
 | [E2 — QLoRA fine-tuning, all linear layers](#stage-24--full-e2-qlora-run) | 17 | 13 | 13 | 11 | 4.75 | 4.50 |
 | E2 variant — QLoRA fine-tuning, query and value layers only | 16 | 13 | 12 | 11 | 4.58 | 3.92 |
@@ -559,15 +565,15 @@ DPO runs start from the standard E2 adapter.
 | E4 variant — E2 followed by DPO, beta 0.05 | 18 | 12 | 13 | 10 | 4.42 | 4.33 |
 | E4 variant — E2 followed by DPO, beta 0.5 | 17 | 13 | 13 | 12 | 4.92 | 4.42 |
 
-On the same development sets, DeepSeek scored **23/38** on the automatic Sahara checks, **20/25** on general questions, and **4.75/5** on Terra support correctness. E4 scored **38/38**, **18/25**, and **4.42/5**, respectively. The Sahara total includes strict output formatting. Ten DeepSeek extraction replies used Markdown fences, which the raw JSON rule rejects. These were development cases used to select E4. [DeepSeek baseline](#scores) · [E4 development run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json)
+On the same development sets, DeepSeek scored **23/38** on retail support tasks with answer keys, **20/25** on general questions, and **4.75/5** on Terra support correctness. E4 scored **38/38**, **18/25**, and **4.42/5**, respectively. The retail support score includes strict output formatting. Ten DeepSeek extraction replies used Markdown fences, which the raw JSON rule rejects. These were development cases used to select E4. [DeepSeek baseline](#scores) · [E4 development run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json)
 
 ### Stage 3.6 — Selected checkpoint and final evaluation settings
 
 **Selected checkpoint: E4 at beta `0.1`.** It starts from 4-bit
 Qwen3-4B-Instruct-2507, uses all-linear QLoRA SFT (E2), then continues that
-adapter with DPO. E4 got **38/38** on the automatic Sahara checks and
+adapter with DPO. E4 got **38/38** on retail support tasks with answer keys and
 **18/25** on general questions, up from **37/38** and **17/25** for E2. It
-tied beta `0.5` on every Sahara score and gained one general point.
+tied beta `0.5` on every retail support score and gained one general point.
 E2 scored slightly higher on support (**4.50 vs. 4.42**). In the final
 case review, check whether E4 reports refund and charge status accurately
 and tells the customer what to do next. [E4 training run](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) · [Development scorecard](#before-and-after-development-comparison)
@@ -579,8 +585,8 @@ and tells the customer what to do next. [E4 training run](results/training/20261
 | Local inference | 4-bit NF4 with double quantization and BF16 compute, `use_kernels=False`, greedy decoding, and a cap of 128 new tokens. |
 | API reference | GPT-6 Luna (`gpt-6-luna`), with a cap of 128 completion tokens and `reasoning_effort=none`. Record the model ID returned by the API. |
 | Prompts | Use the shared version 1.0 templates. Supply the same task instructions, output requirements, case facts, and applicable policies to both models. Apply any policy override supplied by a case. |
-| Scoring | Use the existing automatic checks for general questions, ticket labels, extraction, and policy decisions. Use GPT-6.1 Terra (`gpt-6.1-terra`), rubric 1.0, for policy explanations and support replies. Keep the checkpoint name out of the judge prompt and record the returned judge model ID. |
-| Held-out questions | All 50 general and 100 Sahara final cases, including 25 per Sahara task. Use the dataset and retailer-file fingerprints in the [frozen evaluation manifest](data/evaluation/manifest.json). |
+| Scoring | Compare responses with answer keys for general questions, ticket labels, detail extraction, and policy decisions. Use GPT-6.1 Terra (`gpt-6.1-terra`), rubric 1.0, for policy explanations and support replies. Keep the checkpoint name out of the judge prompt and record the returned judge model ID. |
+| Held-out questions | All 50 general and 100 retail support final cases, including 25 per task. Use the dataset and retailer-file fingerprints in the [frozen evaluation manifest](data/evaluation/manifest.json). |
 
 The evaluator, prompts, scoring rules, and model-loading code are pinned at
 repository revision `caf44d130ae19ca3ffd83465e8796e71569dc421`. The evaluation
@@ -589,13 +595,12 @@ manifest itself is pinned at normalized-text SHA-256
 
 ### Stage 3.7 — Frozen final evaluation
 
-E4 and GPT-6 Luna completed the same 50 general questions and 100 Sahara
+E4 and GPT-6 Luna completed the same 50 general questions and 100 retail support
 cases using the locked Stage 3.6 settings. Both runs had zero request errors
 and all 100 Terra reviews completed. This is the quality baseline for the
 Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.md) · [Run records](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) · [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions)
 
-- **Sahara's structured tasks were close.** E4 got 63 of 75 automatic
-  checks right and Luna got 64. E4 extracted one more case correctly. It
+- **Scores on retail support tasks with answer keys were close.** E4 got 63 of 75 right and Luna got 64. E4 extracted one more case correctly. It
   recognized an empty bike-light delivery locker as a missing package,
   while Luna left the issue blank. Luna got one more ticket label and one
   more policy decision right. E4 correctly applied a supplied 45-day return
@@ -610,7 +615,7 @@ Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145
   the instructions asked for a number alone. It also made reasoning errors,
   including answering “No” to a question whose correct answer was “Yes.”
 
-| Model | General /50 | Sahara ticket labels /25 | Sahara extraction /25 | Sahara policy decisions /25 | Terra policy correctness /5 | Terra support correctness /5 |
+| Model | General /50 | Ticket labels /25 | Detail extraction /25 | Policy decisions /25 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | E4, beta 0.1 | 26 | 24 | 22 | 17 | 3.80 | 4.04 |
 | GPT-6 Luna | 49 | 25 | 21 | 18 | 4.08 | 4.68 |
@@ -637,7 +642,7 @@ capacity errors.
 | Stage 3.7 lock | Passed on the laptop. The verifier matched the locked files, E4 weights and configuration, and Qwen3 revision `cdbee75f17c01a7cc42f958dc650907174af0554`. |
 | Startup script | Bash syntax and `--check` passed with the saved adapter. The check exited with an error when the adapter files were missing. [Startup script](deployment/serve_e4.sh) |
 | vLLM candidate | `docker.io/vllm/vllm-openai:v0.24.0`. The release source shows that its in-flight 4-bit loader uses NF4 and compresses quantization statistics (double quantization). The 4-bit linear path uses BF16. Qwen3 supports LoRA, and the LoRA linear wrapper applies the base layer's quantization method before adding the adapter output. [NF4 loader](https://docs.vllm.ai/en/v0.24.0/api/vllm/model_executor/model_loader/bitsandbytes_loader/) · [BF16 linear path](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/layers/quantization/bitsandbytes.py) · [Qwen3 model](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/model_executor/models/qwen3.py) · [LoRA wrapper](https://raw.githubusercontent.com/vllm-project/vllm/v0.24.0/vllm/lora/layers/base_linear.py) |
-| Serving context | The recorded E4 inputs reached 283 tokens on Sahara development and 285 on the frozen Sahara suite. The 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
+| Serving context | The recorded E4 inputs reached 283 tokens on the retail support development set and 285 on the final set. The 4,096-token context budget fits those inputs plus the 128-token reply cap. [Development runs](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Frozen runs](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) |
 | Runtime verification | Stage 4.4 verified the image digest, GPU visibility in Docker, and serving through Session Manager. See the startup and streaming results below. |
 
 [Preparation and startup commands](commands.md#phase-42--prepare-the-e4-deployment)
@@ -670,18 +675,18 @@ capacity errors.
 
 ### Stage 4.5 — Hosted development comparison
 
-The four-case check completed one case per Sahara task with zero errors.
-All four hosted replies matched the saved laptop replies exactly. The
-automatic checks passed on all three applicable cases, and the two Terra
-reviews were served from the cache. Laptop-observed request time was
+The four-case check completed one case per retail support task with zero errors.
+All four hosted replies matched the saved laptop replies exactly. Both runs
+got all three cases with answer keys right and reused the two cached Terra
+reviews. Laptop-observed request time was
 0.581 s at the median and 0.744 s at the slowest of the four.
 [Saved comparison](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/comparison.md) · [Run summary](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/summary.json)
 
 The full Oregon run completed 50 of 50 cases with zero request errors and
 24 completed Terra reviews, including 18 cache hits. The case IDs, prompts,
-and answer keys matched the saved laptop run. All 38 automatic checks
-passed on both systems. The replies matched exactly on 44 cases, including
-all ticket labels and extractions. The other six were three policy and
+and answer keys matched the saved laptop run. Both systems answered all 38
+cases with answer keys correctly. The replies matched exactly on 44 cases,
+including all ticket labels and extractions. The other six were three policy and
 three support replies. One damaged-item policy explanation rose from 4/5
 to 5/5 for Terra correctness. Both versions reached the same decision and
 offered a review. The comments show a grading difference on similar wording.
@@ -692,14 +697,16 @@ the laptop through the tunnel, versus 2.333 s in the saved local run.
 Carry the development-tested configuration into Stage 4.6: vLLM `v0.24.0`
 at the image digest above, the pinned Qwen3 base and E4 adapter, bitsandbytes
 with BF16, a 4,096-token context, a 75% GPU memory budget, temperature 0,
-and a 128-token reply cap. Use the held-out Sahara cases and the same
+and a 128-token reply cap. Use the held-out retail support cases and the same
 scoring protocol for the final quality comparison.
 
 [Disk recovery commands](commands.md#recover-from-a-full-docker-disk)
 
-### Stage 4.6 — Hosted held-out Sahara evaluation
+<a name="stage-46--hosted-held-out-sahara-evaluation"></a>
 
-EC2 E4 completed all 100 frozen Sahara cases with zero request errors and
+### Stage 4.6 — Hosted held-out retail support evaluation
+
+EC2 E4 completed all 100 frozen retail support cases with zero request errors and
 50 completed Terra reviews, including 38 cache hits. The case IDs, prompts,
 and answer keys matched both saved Stage 3.7 runs. All 100 hosted replies
 ended normally. Median laptop-observed request time through the tunnel was
@@ -720,8 +727,7 @@ a product question to `product_inquiry` instead of `needs_review`. Five
 Terra correctness grades changed. The largest improvement was a refund
 reply that stopped asking for new card details, rising from 2/5 to 4/5.
 Another refund reply fell from 4/5 to 3/5 after it suggested that inspection
-might still be pending after issuance. The three automatic Sahara tasks
-totaled 64/75 for both EC2 E4 and Luna. Luna led on policy explanations and
+might still be pending after issuance. EC2 E4 and Luna both scored 64/75 across ticket labeling, detail extraction, and policy decisions. Luna led on policy explanations and
 customer-facing support replies.
 
 Five policy-decision cases supplied a replacement return policy. Laptop and EC2 E4 each got **4/5** correct, and Luna got **1/5**. This subset covers one rule change. The overall policy decision scores above cover all 25 cases. [Frozen cases](data/evaluation/sahara_final.jsonl) · [EC2 replies and scores](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/cases.jsonl) · [Luna replies and scores](results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150659-luna-sahara_final-2c9b9de1/cases.jsonl)
@@ -734,7 +740,7 @@ and failures under load before calculating break-even in Stage 4.8.
 
 ### Stage 4.7 — Hosted speed and capacity
 
-The laptop sent the same 50 Sahara ticket-labeling and extraction prompts
+The laptop sent the same 50 ticket-labeling and extraction prompts
 to EC2 through Session Manager and to Luna through its API. The table
 shows selected short runs. Luna was untested above concurrency 175.
 
@@ -769,7 +775,7 @@ At 125, 150, and 175 concurrent requests, Luna recorded **19/5,213**, **38/4,619
 
 **What the 1.67-second gap means.** At 125 concurrent requests, EC2 started
 showing text sooner at p95 (0.462 s versus Luna’s 1.070 s), and Luna
-finished sooner (1.135 s versus EC2’s 2.802 s). For example, if Sahara’s
+finished sooner (1.135 s versus EC2’s 2.802 s). For example, if the retailer’s
 support app is waiting for the full JSON reply to fill in an order number
 and product name, that step can take about **2.8 seconds on EC2 versus
 1.1 seconds on Luna** at the slow end. EC2 still met the 3-second completion objective.
@@ -795,7 +801,7 @@ not isolate which factor caused the gap.
 
 ### Stage 4.8 — Inference cost and break-even
 
-The estimate uses the same short Sahara ticket-labeling and extraction
+The estimate uses the same short ticket-labeling and extraction
 workload on both services. The Luna benchmark averaged **258.84 input
 tokens and 13.32 output tokens per request**, with zero cached input
 reported. At Standard API rates of $0.10 per million uncached input tokens
@@ -844,7 +850,7 @@ message every 30 seconds, this break-even volume is equivalent to about
 (3,600 seconds ÷ 30 seconds), so 24,730 ÷ 120 ≈ 206 chats. If those chats
 represent **3% of online shoppers**, that implies roughly **6,900 shoppers
 online**. We did not measure Amazon's traffic or customer base.
-[Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
+[Support traffic assumptions](roadmap.md#estimating-support-traffic-with-littles-law)
 
 For example, the first row represents about **2,169 short questions in
 one hour**, or one new question every **1.66 seconds**. Those requests use
@@ -881,7 +887,7 @@ number of correct answers gives about **$4.05 per million correct answers
 on EC2** and **$35.37 on Luna**. This uses the frozen ticket-labeling and
 extraction scores of **47/50** and **46/50**, respectively. The estimate
 applies to those structured tasks. Luna scored higher on customer-facing
-support replies. [Held-out quality comparison](#stage-46--hosted-held-out-sahara-evaluation)
+support replies. [Held-out quality comparison](#stage-46--hosted-held-out-retail-support-evaluation)
 
 ### Stage 4.9 — EC2 deployment closeout
 
@@ -902,8 +908,8 @@ Each comparison matches the same case ID, prompt, and answer key. Accuracy chang
 
 | Comparison | Cases | Newly correct | Newly incorrect | Accuracy change | 95% interval |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| E2 vs. E0 on automatic Sahara development checks | 38 | 11 | 1 | +26.3 | +10.5 to +39.5 |
-| E4 vs. E2 on automatic Sahara development checks | 38 | 1 | 0 | +2.6 | 0.0 to +7.9 |
+| E2 vs. E0 on retail support development cases with answer keys | 38 | 11 | 1 | +26.3 | +10.5 to +39.5 |
+| E4 vs. E2 on retail support development cases with answer keys | 38 | 1 | 0 | +2.6 | 0.0 to +7.9 |
 | EC2 E4 vs. Luna on held-out ticket labeling and extraction | 50 | 1 | 0 | +2.0 | 0.0 to +6.0 |
 
 The SFT comparison showed the largest improvement on the shared development cases. The DPO change and hosted structured-task difference each came down to one case. [Development run records](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Hosted case records](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/cases.jsonl) · [Luna case records](results/evaluation/20261228T145738-stage3-final-4efd9a02/20261228T150659-luna-sahara_final-2c9b9de1/cases.jsonl)
@@ -911,6 +917,16 @@ The SFT comparison showed the largest improvement on the shared development case
 ### Evidence limits for the paper
 
 - **What caused the training gains.** E2 measures the combined effect of SFT and the reviewed teacher-response dataset. The study has no SFT control trained only on independently authored answers. The five full training runs used seed 42. The adapter and beta comparisons capture one training run per setting. [SFT results](#stage-24--full-e2-qlora-run) · [Training variants](#stage-33--queryvalue-adapter-and-dpo-beta-variants)
-- **Which models ran on the frozen sets.** The original Qwen3 and SFT checkpoints have matched development results. The frozen general and Sahara sets compare selected E4 with Luna, with an additional EC2 E4 run on Sahara. DeepSeek was benchmarked on the development sets and served as the teacher. A held-out E4-versus-DeepSeek comparison and held-out before-and-after checkpoint comparisons remain unmeasured. [Development scorecard](#before-and-after-development-comparison) · [Frozen evaluation](#stage-37--frozen-final-evaluation) · [Hosted held-out evaluation](#stage-46--hosted-held-out-sahara-evaluation)
-- **How quality was scored.** Sahara uses project-authored synthetic cases, and the automatic scores include adherence to the requested response format. Open-ended correctness scores come from one judge model and rubric, with case-level spot checks. The main evaluation has no independently scored human rating set. [Scoring rules](#scores) · [Judge discrepancy](#stage-35--what-changed-in-the-replies) · [Locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
+- **Which models ran on the frozen sets.** The original Qwen3 and SFT checkpoints have matched development results. The frozen general and retail support sets compare selected E4 with Luna. EC2 E4 also ran on the retail support set. DeepSeek was benchmarked on the development sets and served as the teacher. A held-out E4-versus-DeepSeek comparison and held-out before-and-after checkpoint comparisons remain unmeasured. [Development scorecard](#before-and-after-development-comparison) · [Frozen evaluation](#stage-37--frozen-final-evaluation) · [Hosted held-out evaluation](#stage-46--hosted-held-out-retail-support-evaluation)
+- **How quality was scored.** The retail support cases are synthetic. Scores against answer keys also depend on following the requested response format. Open-ended correctness scores come from one judge model and rubric, with case-level spot checks. The main evaluation has no independently scored human rating set. [Scoring rules](#scores) · [Judge discrepancy](#stage-35--what-changed-in-the-replies) · [Locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
 - **How far capacity and cost estimates travel.** The load tests repeated 50 short prompts on one L4, with 125 concurrent requests tested in a short sweep and the longer run at 100. Fleet sizing projects from one instance. The economics cover inference for the tested workload at the recorded prices and traffic assumptions. Production traffic, longer conversations, operational labor, and redundancy are outside these estimates. [Capacity measurements](#stage-47--hosted-speed-and-capacity) · [Cost model](#stage-48--inference-cost-and-break-even)
+
+## Stage 5.2 — Reproducible figures
+
+The first figure compares the eight development models on 25 general questions, 38 retail support tasks with answer keys, and 12 Terra-graded support replies per model. Its values come directly from the 16 saved summary files used in the development scorecard. Figure names start with the stage that produced their data. [Scorecard](#scores) · [Source runs](#run-files)
+
+| Figure | Exports |
+| --- | --- |
+| Eight-model development benchmark | [SVG](visuals/1.5-model-evaluation-comparison.svg) · [PNG](visuals/1.5-model-evaluation-comparison.png) |
+
+[Plotting script](visuals/visualizations.py) · [Regeneration command](commands.md#phase-52--regenerate-research-figures)

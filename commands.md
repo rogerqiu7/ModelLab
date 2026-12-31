@@ -825,3 +825,14 @@ Check for HTTP `429` in `summary.json` if Luna reports failures.
 ```powershell
 python -m benchmarks.compare_serving --provider both --concurrency 125 150 175 --duration-seconds 30 --summary-only --allow-api
 ```
+
+## Phase 5.2 — Regenerate research figures
+
+From the repository root, activate the Python 3.12 environment and install the plotting dependency once. Figure generation reads saved runs on disk. It needs no GPU or hosted API credentials.
+
+```powershell
+python -m pip install matplotlib==3.11.2
+python visuals/visualizations.py
+```
+
+Expect `Saved visuals/1.5-model-evaluation-comparison.svg and visuals/1.5-model-evaluation-comparison.png`. The script writes a vector SVG and a 300 dpi PNG preview next to the source in `visuals/`. Run the same command to regenerate the exports. [Figure and supporting runs](results.md#stage-52--reproducible-figures)

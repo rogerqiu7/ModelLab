@@ -10,7 +10,7 @@ The ModelLab study uses Python, PyTorch, Hugging Face Transformers, PEFT, and bi
 
 [Project overview](README.md) · [Results](results.md) · [Commands](commands.md)
 
-**Project status.** The Stage 4 cloud inference evaluation and Stage 5.1 results review are complete. Hosted Qwen3 scored 47/50 on held-out Sahara ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon deployment measured serving capacity and provided the data for the break-even estimate. [Results review](results.md#stage-51--research-results-review)
+**Project status.** The Stage 4 cloud inference evaluation and Stage 5.1 results review are complete. Hosted Qwen3 scored 47/50 on held-out ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon deployment measured serving capacity and provided the data for the break-even estimate. [Results review](results.md#stage-51--research-results-review)
 
 ## 1. Research objectives
 
@@ -44,10 +44,10 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
    - Run one short, synthetic prompt against `gpt-6-luna` and `deepseek-v4-pro` to confirm authentication, model access, response parsing, timing, and usage reporting.
    - Keep paid smoke tests opt-in; document commands, expected output, and troubleshooting in commands.md. Record observed responses rather than inventing results.
 2. **Stage 1.2 — Inference profiling.** Reuse the local model loader, chat formatting, and generation profiler to time repeated replies and record GPU memory. Share the Luna and DeepSeek request code with the smoke checks, including timeouts, errors, and token usage.
-3. **Stage 1.3 — Define the fictional retailer tasks.** Document Sahara's policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
-4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 Sahara and 25 general development cases, and freeze 100 Sahara and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
+3. **Stage 1.3 — Define the fictional retailer tasks.** Document the fictional retailer’s policies, ticket labels, extraction format, and worked examples. [Task definitions](data/retailer/tasks.md)
+4. **Stage 1.4 — Create evaluation datasets.** Prepare 50 retail support and 25 general development cases, and freeze 100 retail support and 50 general final cases. Check reference answers against their source facts or policy and record counts and fingerprints in the [evaluation manifest](data/evaluation/manifest.json).
 5. **Stage 1.5 — Evaluate candidate replies.** Build shared prompts and score local and hosted replies against the same answer keys. Save per-case results and support optional GPT-6.1 Terra review for open-ended answers. [Evaluation commands](commands.md#phase-15--evaluation-runner)
-6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Build each Sahara business request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. The local development results led to the selection of Qwen3-4B-Instruct-2507. Luna results are for evaluation only.
+6. Benchmark the six local candidates, Luna, and DeepSeek on the same development cases. Build each retail support request from the task template, applicable policy excerpts, and case facts. Record quality, inference performance, and API usage and estimated cost. The local development results led to the selection of Qwen3-4B-Instruct-2507. Luna results are for evaluation only.
 7. Export per-example results and comparison tables. Reserve final held-out benchmarks for locked configurations and generate publication charts in Stage 5.3.
 
 **Completion gate:** Local checks and both paid API smoke tests pass or documented blockers are resolved. All eight models have inspectable development results, and the final test sets are frozen.
@@ -55,9 +55,9 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 ### Stage 2 — Knowledge distillation and fine-tuning
 
 1. Use Qwen3-4B-Instruct-2507 with 4-bit QLoRA for the full training experiments. Use Stage 1 to select the student and rerun the original 4-bit Qwen3 as E0 at the pinned revision for the matched checkpoint comparison. [Adapter training pilot results](results.md#stage-21--adapter-training-pilot) · [Matched E0 run](results.md#stage-25--e0-versus-e2-development-comparison)
-2. Prepare the Sahara training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--sahara-training-data)
-3. Run the short QLoRA pilot on the reviewed Sahara cases to check answer masking, validation, memory, runtime, and adapter reload. [Sahara pilot results](results.md#stage-23--qlora-pilot-with-reviewed-sahara-cases)
-4. Train E2 on all 300 reviewed Sahara examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
+2. Prepare the retail support training and validation cases. Use the case facts, policies, and reference answers to review DeepSeek's drafts, and export DPO pairs from their respective case splits. [Training data results](results.md#stage-22--retail-support-training-data)
+3. Run the short QLoRA pilot on the reviewed support cases to check answer masking, validation, memory, runtime, and adapter reload. [QLoRA pilot results](results.md#stage-23--qlora-pilot-with-reviewed-retail-support-cases)
+4. Train E2 on all 300 reviewed retail support examples using 4-bit QLoRA with adapters on all supported linear layers. [Full E2 training command](commands.md#phase-24--full-e2-qlora-training)
 5. Save and reload adapters, record validation loss, and compare E2 against E0 on the same 75 development questions using the shared evaluator. [E0 vs. E2 comparison command](commands.md#phase-25--compare-e0-and-e2-on-development-questions)
 6. Review the paired replies for task improvements, general regressions, and remaining mistakes. [Case-level findings](results.md#stage-26--what-changed-in-the-replies)
 
@@ -71,7 +71,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 4. Compared all five trained checkpoints with E0 and the saved Luna reference on the same 75 development questions. [Development comparison command](commands.md#phase-34--compare-the-four-new-checkpoints) · [Complete scorecard](results.md#before-and-after-development-comparison)
 5. Reviewed which replies improved or regressed, including mistakes that the average scores obscured. [Case review](results.md#stage-35--what-changed-in-the-replies)
 6. Selected E4 at beta 0.1 and locked the checkpoint, prompts, and scoring settings for the final evaluation. [Selection and locked settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
-7. **Completed the frozen final evaluation before AWS deployment.** Compared local E4 with GPT-6 Luna on the same 50 general questions and 100 Sahara cases using the locked Stage 3.6 settings. [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions) · [Scores and representative errors](results.md#stage-37--frozen-final-evaluation)
+7. **Completed the frozen final evaluation before AWS deployment.** Compared local E4 with GPT-6 Luna on the same 50 general questions and 100 retail support cases using the locked Stage 3.6 settings. [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions) · [Scores and representative errors](results.md#stage-37--frozen-final-evaluation)
 
 **Complete:** The checkpoint comparison, selection, and frozen final evaluation are documented. The final results establish the quality baseline for Stage 4.
 
@@ -83,9 +83,9 @@ The [command guide](commands.md#phase-43--prepare-and-launch-the-ec2-deployment)
 2. **Stage 4.2 — Prepare our fine-tuned Qwen3 model for serving.** Verify the adapter selected in Stage 3 (E4 at beta `0.1`) and the pinned Qwen3 base revision. Match the Stage 3.7 setup with 4-bit bitsandbytes NF4 base weights, double quantization, BF16 compute, the original chat template, greedy decoding, and a cap of 128 new tokens. The prebuilt vLLM container on EC2 is a cloud-only exception to the project's Triton and optional kernel guidance. The deployment uses vLLM `v0.24.0` as the candidate. Verify the combined NF4 and E4 load in Stage 4.4. [Preparation commands](commands.md#phase-42--prepare-the-e4-deployment) · [Compatibility findings](results.md#stage-42--e4-deployment-preparation)
 3. **Stage 4.3 — Launch one GPU instance.** Use the AWS CLI to launch one Linux `g6.xlarge` On-Demand instance with EBS storage and restricted access. Record the region, instance type, storage size, and launch settings.
 4. **Stage 4.4 — Start and smoke-test the endpoint.** Serve our Qwen3 model and connect from the laptop through AWS Systems Manager Session Manager. Keep the model port closed to public inbound traffic and use synthetic data. Verify and record the loaded quantization settings and adapter. Check that one request returns a reply and that two overlapping requests can both stream replies.
-5. **Stage 4.5 — Check development quality.** Ran the 50 Sahara development cases through hosted Qwen3, compared them with the saved local replies, and carried the tested serving configuration into the final run. The benchmark recorded latency and failure targets. Quality was compared by task. [Hosted development comparison](results.md#stage-45--hosted-development-comparison)
-6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen Sahara cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
-7. **Stage 4.7 — Measure speed and concurrent capacity.** Compared both endpoints on the same Sahara case mix and measured first-text and completion times, throughput, and failures under load. Use **125 concurrent requests per EC2 server** for planning, with the sustained run at 100 as a more conservative throughput estimate. [Serving benchmark](results.md#stage-47--hosted-speed-and-capacity)
+5. **Stage 4.5 — Check development quality.** Ran the 50 retail support development cases through hosted Qwen3, compared them with the saved local replies, and carried the tested serving configuration into the final run. The benchmark recorded latency and failure targets. Quality was compared by task. [Hosted development comparison](results.md#stage-45--hosted-development-comparison)
+6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen retail support cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
+7. **Stage 4.7 — Measure speed and concurrent capacity.** Compared both endpoints on the same mix of ticket labeling and detail extraction cases and measured first-text and completion times, throughput, and failures under load. Use **125 concurrent requests per EC2 server** for planning, with the sustained run at 100 as a more conservative throughput estimate. [Serving benchmark](results.md#stage-47--hosted-speed-and-capacity)
 8. **Stage 4.8 — Calculate break-even.** Compared Oregon EC2 costs with Luna’s measured token usage at the same request volumes, including cost per correct structured answer. [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
 9. **Stage 4.9 — Save results and retain the EC2 deployment.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the Oregon instance for follow-up testing and stop it between sessions. [EC2 deployment closeout](results.md#stage-49--ec2-deployment-closeout)
 
@@ -94,7 +94,7 @@ The [command guide](commands.md#phase-43--prepare-and-launch-the-ec2-deployment)
 ### Stage 5 — Visualizations and research publication
 
 1. **Stage 5.1 — Review and complete the research results.** Checked the Stage 1–4 claims against saved runs, recalculated cost estimates, and documented omitted outcomes, uncertainty, and evidence gaps for the paper. [Research results review](results.md#stage-51--research-results-review)
-2. **Stage 5.2 — Set up reproducible visuals.** Create `visuals/` for Python plotting scripts and figure exports. Use Matplotlib for charts and a diagramming tool where it makes the system design clearer. Set a consistent visual style with readable labels, units, and colors. Read the data from saved run files and document how to regenerate the figures in `commands.md`.
+2. **Stage 5.2 — Set up reproducible visuals.** Created one Matplotlib script in `visuals/`, set the figure style, and verified the export workflow with the eight-model benchmark chart. Figures are named by their source stage. [Figure and supporting runs](results.md#stage-52--reproducible-figures) · [Regeneration command](commands.md#phase-52--regenerate-research-figures)
 3. **Stage 5.3 — Build and review the paper figures.** Create charts for model quality, training, and ablations, plus the Stage 4 quality, latency, concurrency, and cost comparisons. Draw a system diagram showing how requests reach our Qwen3 model on EC2 and the Luna API. Review the figures at paper size, export them as vector files where practical, and link each figure to its source runs in `results.md`. Label cost projections and capacity estimates as such.
 4. **Stage 5.4 — Review related work and outline the paper.** Begin once `README.md` documents the project and its findings, `results.md` links the measured outcomes to saved runs, and `commands.md` explains how to reproduce the experiments and figures. Use those finished documents and figures as the basis for the paper. Review related work on distillation, small-model fine-tuning, quantization, preference optimization, and inference economics.
 5. **Stage 5.5 — Write and verify the paper.** Draft *Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Cloud-Hosted Open-Weight LLMs*. Describe the methodology, data provenance, model versions, experiment settings, uncertainty, and limitations. Check every reported number against the saved runs or documented cost assumptions.
@@ -173,7 +173,7 @@ GPT-6 Luna is used for comparative evaluation only. Do not use OpenAI outputs, l
 
 **Selected student:** `Qwen/Qwen3-4B-Instruct-2507` (`qwen3`) led the local models in the development benchmark. [Development benchmark results](results.md#scores)
 
-E0 is the original Qwen3 before Sahara fine-tuning. In evaluation, it receives the same prompts as the trained checkpoints, including the supplied case facts and applicable Sahara policy excerpts. Both SFT runs start from E0, and the DPO runs continue from the standard SFT checkpoint, E2. Compare every checkpoint on the same cases, scoring rules, and 4-bit inference setup. Aim to improve Sahara performance, preserve general ability, and match or exceed Luna on the held-out Sahara tasks.
+E0 is the original Qwen3 before domain fine-tuning. In evaluation, it receives the same prompts as the trained checkpoints, including the supplied case facts and applicable store policy excerpts. Both SFT runs start from E0, and the DPO runs continue from the standard SFT checkpoint, E2. Compare every checkpoint on the same cases, scoring rules, and 4-bit inference setup. Aim to improve retail support performance, preserve general ability, and match or exceed Luna on held-out retail support tasks.
 
 ### 4.4 Model inspection and inference profiling
 
@@ -185,7 +185,7 @@ For hosted models, capture client-observed latency, time to first token where su
 
 ## 5. Business domain: e-commerce customer support
 
-Use Sahara, a fictional online store that sells electronics and household goods. All store rules and customer cases are synthetic.
+Sahara is the fictional online store used in the retail support tests. It sells electronics and household goods. All store rules and customer cases are synthetic.
 
 - [Store policies](data/retailer/policies.md) for returns, refunds, deliveries, item issues, duplicate charges, and cancellations.
 - [Task instructions](data/retailer/tasks.md), [allowed ticket labels](data/retailer/ticket_labels.json), and [extraction format](data/retailer/extraction.schema.json).
@@ -204,7 +204,7 @@ Preference optimization uses these same tasks. Chosen responses follow the suppl
 
 Test the ability to apply new or modified policies supplied at inference time, not just recall rules seen during training. Include ambiguity, missing information, escalation, and uncertainty scenarios.
 
-### Building a Sahara request
+### Building a retail support request
 
 Keep one versioned prompt template per task. The template gives the model the task instructions and required reply format, including allowed ticket labels when applicable. For each case, the application selects the current policy excerpts by their policy IDs and adds the customer message and any available order facts. Supply this context to E0 and every trained checkpoint in the development and final evaluations. The evaluator keeps the expected answer or scoring checklist for use after generation.
 
@@ -216,22 +216,22 @@ Define an explicit category taxonomy, output schemas, fictional retailer policy 
 
 | Dataset | Target size | Purpose |
 |---|---:|---|
-| Distilled SFT training | 300 Sahara pairs | Learn from verified DeepSeek responses |
+| Distilled SFT training | 300 retail support pairs | Learn from verified DeepSeek responses |
 | Distilled SFT validation | 64 examples | Monitor loss and select settings |
 | DPO training | 160 chosen/rejected pairs | Optimize preferences |
 | DPO validation | 40 pairs | Monitor preference optimization |
-| Development benchmark | 50 [Sahara](data/evaluation/sahara_dev.jsonl) and 25 [general](data/evaluation/general_dev.jsonl) cases | Select model and settings before final evaluation |
-| Business final evaluation | 100 [Sahara cases](data/evaluation/sahara_final.jsonl) | Frozen held-out specialization test |
+| Development benchmark | 50 [retail support](data/evaluation/sahara_dev.jsonl) and 25 [general](data/evaluation/general_dev.jsonl) cases | Select model and settings before final evaluation |
+| Business final evaluation | 100 [retail support cases](data/evaluation/sahara_final.jsonl) | Frozen held-out specialization test |
 | General capabilities final evaluation | 50 [general cases](data/evaluation/general_final.jsonl) | Frozen held-out regression test |
 
-The Sahara final set has 25 cases per task. General evaluation covers factual questions, arithmetic, reasoning, instruction following, and structured output. The four files use project-authored cases and reference answers. Development cases support prompt, scoring, and model selection work. Frozen final cases are reserved for the locked evaluation. The [manifest](data/evaluation/manifest.json) records counts, source, status, and fingerprints.
+The final retail support set has 25 cases per task. General evaluation covers factual questions, arithmetic, reasoning, instruction following, and structured output. The four files use project-authored cases and reference answers. Development cases support prompt, scoring, and model selection work. Frozen final cases are reserved for the locked evaluation. The [manifest](data/evaluation/manifest.json) records counts, source, status, and fingerprints.
 
-Some Sahara final cases include `policy_overrides`. For those cases, use the supplied replacement text for that policy ID in the model's prompt. The evaluator holds back `expected` until scoring. Keep these case families separate from future training and validation cases.
+Some final retail support cases include `policy_overrides`. For those cases, use the supplied replacement text for that policy ID in the model's prompt. The evaluator holds back `expected` until scoring. Keep these case families separate from future training and validation cases.
 
 ### Response-based knowledge distillation
 
 1. Define retailer policies, expected behavior, and unique training scenarios.
-2. Send separate Sahara training and validation scenarios with relevant instructions to DeepSeek V4 Pro through its API. Generate 300 training question-answer pairs and use the separate validation target above.
+2. Send separate retail support training and validation scenarios with relevant instructions to DeepSeek V4 Pro through its API. Generate 300 training question-answer pairs and use the separate validation target above.
 3. Collect high-quality responses and convert them to supervised user/assistant training pairs.
 4. Validate formatting, factual correctness, policy adherence, and ambiguity using independent reference rules and human review. Reject or correct invalid examples and record the changes.
 5. Save teacher responses, model version, prompt version, usage, cost, and dataset provenance.
@@ -296,7 +296,7 @@ SFT teaches demonstrated answers. Response-based distillation supplies teacher-g
 
 | ID | Checkpoint | Purpose |
 |---|---|---|
-| E0 | Original Qwen3-4B-Instruct-2507 in 4-bit, with the shared prompt context | Baseline before Sahara fine-tuning |
+| E0 | Original Qwen3-4B-Instruct-2507 in 4-bit, with the shared prompt context | Baseline before domain fine-tuning |
 | E2 | QLoRA SFT on all supported linear layers | Measure improvement from fine-tuning |
 | E2 variant | QLoRA SFT on query and value layers only | Measure the effect of using fewer adapter layers |
 | E4 | E2 followed by DPO, beta 0.1 | Measure the effect of preference training |
@@ -372,31 +372,31 @@ Report E2 versus E4 as the observed effect of adding the DPO training stage. A s
 
 ## 10. Cloud LLM inference basics with EC2 and vLLM
 
-A Sahara shopper asks, “Can I return my headphones?” The app sends the question, the delivery date, and the current return policy to our model. Using a trained model to generate an answer is called **inference**. In our single-GPU EC2 deployment, a computer rented from AWS does that work.
+A shopper asks, “Can I return my headphones?” The app sends the question, the delivery date, and the current return policy to our model. Using a trained model to generate an answer is called **inference**. In our single-GPU EC2 deployment, a computer rented from AWS does that work.
 
 ### What runs where?
 
-| Component | What it does for Sahara |
+| Component | Role in the support system |
 |---|---|
 | **Amazon EC2** | Provides a remote computer called an *instance*. Its graphics processor (GPU) does the calculations needed to generate replies. |
 | **Docker** | Runs vLLM and the software it needs together in a package called a *container* on that computer. |
 | **vLLM** | Receives questions, schedules work on the GPU, and sends each reply back to the app. |
-| **Sahara fine-tuned Qwen3** | Generates the reply. We trained it on example support answers, then taught it to prefer better answers over weaker ones. |
+| **Fine-tuned Qwen3** | Generates the reply. We trained it on example support answers, then taught it to prefer better answers over weaker ones. |
 
 ### How a shopper gets a reply
 
-We copy the startup script and the adapter, a small file containing what Qwen3 learned during Sahara training, to EC2. The script starts the Docker container. Inside it, vLLM loads Qwen3 and its adapter onto the GPU so the fine-tuned model is ready for each question. [Startup script](deployment/serve_e4.sh)
+We copy the startup script and the adapter, a small file containing what Qwen3 learned during retail support training, to EC2. The script starts the Docker container. Inside it, vLLM loads Qwen3 and its adapter onto the GPU so the fine-tuned model is ready for each question. [Startup script](deployment/serve_e4.sh)
 
-In the cloud inference evaluation, our laptop played the role of the Sahara app. It sent questions through a Session Manager tunnel to EC2 and received replies over the same connection.
+In the cloud inference evaluation, our laptop played the role of the retailer’s support app. It sent questions through a Session Manager tunnel to EC2 and received replies over the same connection.
 
 ```mermaid
 flowchart LR
-    A["Laptop running the Sahara test"] <-->|"Question and reply"| B["Private AWS tunnel"]
+    A["Laptop running the support tests"] <-->|"Question and reply"| B["Private AWS tunnel"]
     subgraph EC2["EC2 instance"]
         subgraph Docker["Docker container"]
             C["vLLM"]
         end
-        D["GPU running Sahara fine-tuned Qwen3"]
+        D["GPU running fine-tuned Qwen3"]
         C <--> D
     end
     B <--> C
@@ -418,7 +418,9 @@ We deployed one **AWS `g6.xlarge`** with an NVIDIA L4 and **24 GB of GPU memory*
 - **Long replies (decode)** keep requests open and occupy conversation memory, called the KV cache, for longer.
 - **High concurrency** means requests share the GPU’s computing power and memory bandwidth. Streams can slow down and new requests can queue as the server nears its limit. [vLLM scheduling and memory](https://docs.vllm.ai/en/latest/configuration/optimization/)
 
-### Sizing Sahara’s Traffic with Little’s Law
+<a name="sizing-saharas-traffic-with-littles-law"></a>
+
+### Estimating Support Traffic with Little’s Law
 
 Concurrency counts requests that are waiting or receiving a reply. Under steady traffic, **average concurrency = requests per second × average time to complete a reply in seconds**. [Little’s Law in *Performance Modeling and Design of Computer Systems*](https://www.cambridge.org/core/books/abs/performance-modeling-and-design-of-computer-systems/littles-law-and-other-operational-laws/2EBC457636D73AE89ABB1A983A8146EB)
 
@@ -428,7 +430,7 @@ Concurrency counts requests that are waiting or receiving a reply. Under steady 
 | Shoppers active in support chat | **206** | 24,730 requests per hour divided by 120 per chat when each shopper sends one message every 30 seconds |
 | Total shoppers online | **About 6,900** | 206 active chats make up an assumed 3% of online shoppers |
 
-Chat share and message frequency are planning assumptions for fictional Sahara. [Break-even calculation](results.md#stage-48--inference-cost-and-break-even)
+Chat share and message frequency are planning assumptions for a fictional retailer. [Break-even calculation](results.md#stage-48--inference-cost-and-break-even)
 
 ### How We Add Capacity
 
@@ -441,7 +443,7 @@ Chat share and message frequency are planning assumptions for fictional Sahara. 
 
 ## 12. Cloud LLM inference economics
 
-Stage 4.8 compares the same number of Sahara ticket-labeling and extraction
+Stage 4.8 compares the same number of ticket-labeling and extraction
 requests on Oregon EC2 and GPT-6 Luna. EC2 costs money while the server is
 available, and Luna charges for the text it processes. The cost model uses
 **125 requests in progress per server** as its planning limit. The longer
@@ -465,10 +467,12 @@ Compare the probability or sequence log probability of an identical answer acros
 
 Generate the static figures and diagrams in `visuals/` from completed runs. Link each figure to its supporting results and keep the regeneration commands in `commands.md`.
 
+Use task names that make sense on their own. For the retail support benchmark, identify ticket labeling, detail extraction, and policy decisions as tasks scored against answer keys. Label ratings of written support replies separately.
+
 | Output | Purpose |
 |---|---|
 | Eight-model benchmark | Compare six local candidates with Luna and DeepSeek. GPU memory measurements apply to local runs. |
-| Post-training results | E0 and all five trained checkpoints on Sahara and general capabilities |
+| Post-training results | E0 and all five trained checkpoints on retail support and general questions |
 | Training curves | SFT/DPO training and validation diagnostics |
 | Before/after chart | Distillation improvement and regressions |
 | Performance-efficiency charts | Quality vs. GPU memory, runtime, and latency |

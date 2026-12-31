@@ -38,7 +38,7 @@ ModelLab/
 
 ## What we did
 
-We benchmarked eight models on the same development questions and selected Qwen3-4B-Instruct-2507 as the student. On an RTX 5050 laptop, we used **distillation** to learn from reviewed DeepSeek answers. **Supervised fine-tuning (SFT)** taught Qwen3 from 300 worked examples, and **direct preference optimization (DPO)** continued training on 160 pairs of better and worse replies. We compared training variants on the same prompts and selected E4 for the held-out tests. [Model benchmark](results.md#development-benchmark) · [Training data](results.md#stage-22--sahara-training-data) · [Checkpoint comparison](results.md#before-and-after-development-comparison)
+We benchmarked eight models on the same development questions and selected Qwen3-4B-Instruct-2507 as the student. On an RTX 5050 laptop, we used **distillation** to learn from reviewed DeepSeek answers. **Supervised fine-tuning (SFT)** taught Qwen3 from 300 worked examples, and **direct preference optimization (DPO)** continued training on 160 pairs of better and worse replies. We compared training variants on the same prompts and selected E4 for the held-out tests. [Model benchmark](results.md#development-benchmark) · [Training data](results.md#stage-22--retail-support-training-data) · [Checkpoint comparison](results.md#before-and-after-development-comparison)
 
 ```mermaid
 flowchart LR
@@ -60,7 +60,7 @@ flowchart LR
 
 ## Key Findings
 
-Hosted Qwen3 and Luna scored within one case of each other on ticket labeling and extraction. Self-hosting cost less in our estimates at sustained traffic above the break-even point. Luna gave better customer-facing replies and finished responses faster in the 125-concurrent-request test. [Evaluation and cost results](results.md#stage-46--hosted-held-out-sahara-evaluation)
+Hosted Qwen3 and Luna scored within one case of each other on ticket labeling and extraction. Self-hosting cost less in our estimates at sustained traffic above the break-even point. Luna gave better customer-facing replies and finished responses faster in the 125-concurrent-request test. [Evaluation and cost results](results.md#stage-46--hosted-held-out-retail-support-evaluation)
 
 ### Post-Training comparison
 
@@ -123,7 +123,7 @@ This table estimates hourly API and EC2 GPU-compute costs for the tested labelin
 | 500 | 4 | $3.22 | 295.17 million | $35.29 | +$32.08 |
 | 1,000 | 8 | $6.44 | 590.33 million | $70.59 | +$64.15 |
 
-**Takeaway:** The estimated break-even point is about 11.4 requests in progress on average, or roughly 24,730 requests per hour for this workload. Below that, Luna's API estimate is cheaper; above it, EC2 compute alone is estimated to cost less. This is a workload-specific estimate based on synthetic cases and depends on request length, sustained traffic, and server uptime. [Cost assumptions](results.md#stage-48--inference-cost-and-break-even) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-sahara-evaluation)
+**Takeaway:** The estimated break-even point is about 11.4 requests in progress on average, or roughly 24,730 requests per hour for this workload. Below that, Luna's API estimate is cheaper; above it, EC2 compute alone is estimated to cost less. This is a workload-specific estimate based on synthetic cases and depends on request length, sustained traffic, and server uptime. [Cost assumptions](results.md#stage-48--inference-cost-and-break-even) · [Held-out results](results.md#stage-37--frozen-final-evaluation) · [Hosted quality](results.md#stage-46--hosted-held-out-retail-support-evaluation)
 
 ### What break-even could mean for a company
 
@@ -134,7 +134,7 @@ chats. Assuming those chats represent **3% of online shoppers**, that
 implies about **6,900 shoppers online** across the store. 
 These are illustrative figures for fictional
 Sahara; we did not measure Amazon's traffic or customer base.
-[Sahara traffic assumptions](roadmap.md#sizing-saharas-traffic-with-littles-law)
+[Sahara traffic assumptions](roadmap.md#estimating-support-traffic-with-littles-law)
 
 ## Reproduce the experiments
 
