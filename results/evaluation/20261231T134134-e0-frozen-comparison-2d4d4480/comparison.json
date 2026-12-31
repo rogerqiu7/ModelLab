@@ -1,0 +1,28 @@
+{
+  "reference_comparison": "results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "judge": {
+    "model_id": "gpt-6.1-terra",
+    "rubric_version": "1.0"
+  },
+  "review_counts": {
+    "scored": 50,
+    "cache_hits": 0,
+    "api_calls": 50
+  },
+  "runs": {
+    "general_final": "results/evaluation/20261231T134134-e0-general_final-2d4d4480",
+    "sahara_final": "results/evaluation/20261231T134401-e0-sahara_final-05fbf5a1"
+  },
+  "reviewed_cases": "results/evaluation/20261231T134134-e0-frozen-comparison-2d4d4480/retail_reviewed_cases.jsonl",
+  "scores": {
+    "E0": {
+      "general": 24,
+      "ticket_classification": 24,
+      "information_extraction": 16,
+      "policy_qa": 14,
+      "policy_review": 3.28,
+      "support_review": 3.4
+    }
+  }
+}

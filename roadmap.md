@@ -10,7 +10,7 @@ The ModelLab study uses Python, PyTorch, Hugging Face Transformers, PEFT, and bi
 
 [Project overview](README.md) · [Results](results.md) · [Commands](commands.md)
 
-**Project status.** The Stage 4 cloud inference evaluation and Stage 5.1 results review are complete. Hosted Qwen3 scored 47/50 on held-out ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The Oregon deployment measured serving capacity and provided the data for the break-even estimate. [Results review](results.md#stage-51--research-results-review)
+**Project status.** The Stage 4 cloud inference evaluation and Stage 5.1 results review are complete. Hosted Qwen3 scored 47/50 on held-out ticket labeling and extraction combined, and GPT-6 Luna scored 46/50. Luna led on customer-facing support replies. The deployment in `us-west-2` measured serving capacity and provided the data for the break-even estimate. [Results review](results.md#stage-51--research-results-review)
 
 ## 1. Research objectives
 
@@ -71,7 +71,7 @@ These are research hypotheses, not assumed benefits or universal claims. Report 
 4. Compared all five trained checkpoints with E0 and the saved Luna reference on the same 75 development questions. [Development comparison command](commands.md#phase-34--compare-the-four-new-checkpoints) · [Complete scorecard](results.md#before-and-after-development-comparison)
 5. Reviewed which replies improved or regressed, including mistakes that the average scores obscured. [Case review](results.md#stage-35--what-changed-in-the-replies)
 6. Selected E4 at beta 0.1 and locked the checkpoint, prompts, and scoring settings for the final evaluation. [Selection and locked settings](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings)
-7. **Completed the frozen final evaluation before AWS deployment.** Compared local E4 with GPT-6 Luna on the same 50 general questions and 100 retail support cases using the locked Stage 3.6 settings. [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions) · [Scores and representative errors](results.md#stage-37--frozen-final-evaluation)
+7. **Completed the frozen final evaluation before AWS deployment.** Compared local E4 with GPT-6 Luna on the same 50 general questions and 100 retail support cases using the locked Stage 3.6 settings. A follow-up during the figure work evaluated local E0 on both frozen suites with the same inputs and scoring. [Final evaluation command](commands.md#phase-37--compare-e4-and-luna-on-the-frozen-final-questions) · [Scores and representative errors](results.md#stage-37--frozen-final-evaluation)
 
 **Complete:** The checkpoint comparison, selection, and frozen final evaluation are documented. The final results establish the quality baseline for Stage 4.
 
@@ -86,8 +86,8 @@ The [command guide](commands.md#phase-43--prepare-and-launch-the-ec2-deployment)
 5. **Stage 4.5 — Check development quality.** Ran the 50 retail support development cases through hosted Qwen3, compared them with the saved local replies, and carried the tested serving configuration into the final run. The benchmark recorded latency and failure targets. Quality was compared by task. [Hosted development comparison](results.md#stage-45--hosted-development-comparison)
 6. **Stage 4.6 — Verify held-out quality.** Run the hosted Qwen3 model on all 100 frozen retail support cases with the Stage 3.7 prompts and scoring. Compare with the saved results for our local model and Luna by task. Focus the economics comparison on ticket labeling and information extraction.
 7. **Stage 4.7 — Measure speed and concurrent capacity.** Compared both endpoints on the same mix of ticket labeling and detail extraction cases and measured first-text and completion times, throughput, and failures under load. Use **125 concurrent requests per EC2 server** for planning, with the sustained run at 100 as a more conservative throughput estimate. [Serving benchmark](results.md#stage-47--hosted-speed-and-capacity)
-8. **Stage 4.8 — Calculate break-even.** Compared Oregon EC2 costs with Luna’s measured token usage at the same request volumes, including cost per correct structured answer. [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
-9. **Stage 4.9 — Save results and retain the EC2 deployment.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the Oregon instance for follow-up testing and stop it between sessions. [EC2 deployment closeout](results.md#stage-49--ec2-deployment-closeout)
+8. **Stage 4.8 — Calculate break-even.** Compared EC2 costs in `us-west-2` with Luna’s measured token usage at the same request volumes, including cost per correct structured answer. [Cost comparison](results.md#stage-48--inference-cost-and-break-even)
+9. **Stage 4.9 — Save results and retain the EC2 deployment.** Saved the benchmark records, serving configuration, and cost assumptions. Keep the instance in `us-west-2` for follow-up testing and stop it between sessions. [EC2 deployment closeout](results.md#stage-49--ec2-deployment-closeout)
 
 **Complete.** The cloud inference evaluation measured quality and serving capacity on one GPU. The cost analysis estimates when the tested structured workload can cost less to self-host.
 
@@ -444,7 +444,7 @@ Chat share and message frequency are planning assumptions for a fictional retail
 ## 12. Cloud LLM inference economics
 
 Stage 4.8 compares the same number of ticket-labeling and extraction
-requests on Oregon EC2 and GPT-6 Luna. EC2 costs money while the server is
+requests on EC2 in `us-west-2` and GPT-6 Luna. EC2 costs money while the server is
 available, and Luna charges for the text it processes. The cost model uses
 **125 requests in progress per server** as its planning limit. The longer
 test at 100 verified **67.59 replies/sec** as a more conservative capacity
@@ -465,7 +465,7 @@ Compare the probability or sequence log probability of an identical answer acros
 
 ## 14. Results and visualizations
 
-Generate the static figures and diagrams in `visuals/` from completed runs. Link each figure to its supporting results and keep the regeneration commands in `commands.md`.
+Generate the static figures and diagrams from completed runs with `visuals/visualizations.py`. Save both formats for each figure in `visuals/svg/` and `visuals/png/`. Link each figure to its supporting results and keep the regeneration commands in `commands.md`.
 
 Use task names that make sense on their own. For the retail support benchmark, identify ticket labeling, detail extraction, and policy decisions as tasks scored against answer keys. Label ratings of written support replies separately.
 
@@ -482,6 +482,8 @@ Use task names that make sense on their own. For the retail support benchmark, i
 | Privacy/data-flow diagram | Compare self-hosted and proprietary API data paths and limitations |
 | Error analysis | Predictions, expected answers, scores, error categories, judge reasons |
 | Research paper | Hypotheses, methods, findings, prior work, limitations, and conclusions |
+
+The accuracy, speed, and memory comparison, both training curves, and the chart of fixes and newly missed answers are supporting figures. [Supporting figures and source runs](results.md#supporting-figures)
 
 Do not publish example scores as real results. Mark unavailable metrics as pending, failed, or not applicable with explanations.
 

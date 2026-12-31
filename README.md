@@ -52,11 +52,24 @@ We then served the selected 4-bit model with vLLM on one AWS `g6.xlarge` with an
 
 ```mermaid
 flowchart LR
-    A[RTX 5050 laptop] -->|AWS Session Manager tunnel| B["Oregon EC2 runs Qwen3 E4 with vLLM"]
+    A[RTX 5050 laptop] -->|AWS Session Manager tunnel| B["EC2 in us-west-2 runs Qwen3 E4 with vLLM"]
     A -->|Hosted API| C[GPT-6 Luna]
     B --> D[Compare quality, speed, and cost]
     C --> D
 ```
+
+### Evaluation methods
+
+The retail support evaluation has four types of cases and five scored outputs. Each policy question yields both a decision and an explanation, which we score separately. [General questions](data/evaluation/general_dev.jsonl) · [Retail support task definitions](data/retailer/tasks.md) · [Worked examples](data/retailer/examples.jsonl)
+
+| Task | Evaluation technique | How we evaluate it | Examples |
+| --- | --- | --- | --- |
+| **General questions** | General capability evaluation | Check the answer and its format against the answer key. | **Q** A box has 7 stacks of 13 envelopes. How many envelopes are in the box? Answer with a number.<br>**A** `91` |
+| **Ticket labels** | Single-label, multi-class classification | Count exact matches to the expected label. | **Q** What label fits a package marked delivered that the customer cannot find?<br>**A** `missing_package` |
+| **Detail extraction** | Structured information extraction (slot filling) | Require valid JSON with the expected fields and values. | **Q** Extract the details from “I was charged twice for the laptop on order 0058321.”<br>**A** `{"order_id":"0058321","product":"laptop","issue":"duplicate_charge"}` |
+| **Policy decisions** | Policy-conditioned decision classification | Match the opening decision to the answer key. | **Q** Can I return unopened headphones delivered 30 days ago? The store accepts returns through day 30.<br>**A** `eligible` |
+| **Policy explanations** | Grounded explanation generation | Terra rates how well the explanation matches the facts and policy (1–5). | **Q** Why can I return those headphones?<br>**A** The headphones are unopened, and day 30 is still within the return window. |
+| **Written support replies** | Open-ended customer-support response generation | Terra rates the reply with a rubric (1–5). Charts show correctness. | **Q** My package is two days late. Can you tell me what is going on? Tracking shows it is still in transit.<br>**A** I’m sorry your package is late. Tracking shows it’s still in transit, and I can check for an update. |
 
 ## Key Findings
 
@@ -78,20 +91,21 @@ This table compares the original Qwen3, its fine-tuned versions, and GPT-6 Luna 
 
 **Takeaway:** SFT raised Qwen3's automatic Sahara score from 27/38 to 37/38, and E4 with DPO at beta 0.1 raised it to 38/38. E4 was the strongest overall Qwen3 option on these development results, but E2 had a slightly better support rating, and Luna scored higher on general questions and customer replies. [Development comparison](results.md#before-and-after-development-comparison)
 
-### Held-out Sahara quality
+### Final evaluation of general and domain-specific tasks
 
-This table compares our post-trained Qwen3 model on the laptop, the same model hosted on EC2, and GPT-6 Luna on 100 Sahara cases.
+The final evaluation used the same 50 general questions and 100 retail support cases for all three models. Base Qwen3 ran on the laptop. Qwen3 + SFT + DPO ran on the laptop for general questions and on EC2 for domain-specific tasks.
 
-| Measure | Laptop Qwen3 | EC2 Qwen3 | GPT-6 Luna |
+| Measure | Qwen3 base (E0) | Qwen3 + SFT + DPO | GPT-6 Luna API |
 | --- | ---: | ---: | ---: |
+| General questions | 24/50 | 26/50 | 49/50 |
 | Ticket labels | 24/25 | 25/25 | 25/25 |
-| Information extraction | 22/25 | 22/25 | 21/25 |
-| Ticket labels and extraction combined | 46/50 | 47/50 | 46/50 |
-| Policy decisions | 17/25 | 17/25 | 18/25 |
-| Terra policy correctness | 3.80/5 | 3.76/5 | 4.08/5 |
-| Terra support correctness | 4.04/5 | 4.08/5 | 4.68/5 |
+| Detail extraction | 16/25 | 22/25 | 21/25 |
+| Policy decisions | 14/25 | 17/25 | 18/25 |
+| Policy explanations (Terra correctness) | 3.28/5 | 3.76/5 | 4.08/5 |
+| Written support replies (Terra correctness) | 3.40/5 | 4.08/5 | 4.68/5 |
+| **Ticket labeling and detail extraction combined** | **40/50** | **47/50** | **46/50** |
 
-**Takeaway.** EC2 Qwen3 and Luna were one case apart on ticket labels and extraction combined, at 47/50 and 46/50. Luna scored higher on policy and customer-facing support. [Paired results and limitations](results.md#stage-51--research-results-review)
+Trained Qwen3 on EC2 scored 47/50 on ticket labeling and detail extraction combined, compared with 40/50 for base Qwen3 on the laptop and 46/50 for Luna. Luna led on general questions, policy decisions, policy explanations, and written support replies. [Figure 4.6](visuals/svg/4.6-final-evaluation-comparison.svg) · [Results and source runs](results.md#final-evaluation-of-general-and-domain-specific-tasks)
 
 ### Hosted speed and capacity comparison
 
@@ -135,6 +149,38 @@ implies about **6,900 shoppers online** across the store.
 These are illustrative figures for fictional
 Sahara; we did not measure Amazon's traffic or customer base.
 [Sahara traffic assumptions](roadmap.md#estimating-support-traffic-with-littles-law)
+
+## Key visuals
+
+### 1.5 · Eight-model starting benchmark
+
+Compares eight models on general questions and retail support tasks before training. We used this benchmark to select Qwen3 4B for training.
+
+[![Eight-model benchmark before training](visuals/png/1.5-model-evaluation-comparison.png)](visuals/svg/1.5-model-evaluation-comparison.svg)
+
+### 3.4 · Answer quality before and after training
+
+Compares base Qwen3, SFT, and SFT + DPO on the same development questions. The selected SFT + DPO checkpoint answered all 38 retail support questions with answer keys correctly.
+
+[![Development scores before and after Qwen3 training](visuals/png/3.4-post-training-comparison.png)](visuals/svg/3.4-post-training-comparison.svg)
+
+### 4.4 · How requests reach Qwen3 and Luna
+
+Shows how the laptop reaches Qwen3 through an AWS Session Manager tunnel to EC2 in `us-west-2`, and how Docker, vLLM, and the NVIDIA L4 serve the model. The laptop calls Luna over HTTPS.
+
+[![Cloud serving architecture and EC2 request sequence](visuals/png/4.4-cloud-serving-diagram.png)](visuals/svg/4.4-cloud-serving-diagram.svg)
+
+### 4.6 · Final evaluation on held-out questions
+
+Compares base Qwen3, Qwen3 + SFT + DPO, and Luna on 50 general questions and 100 retail support cases. Trained Qwen3 scored 47/50 on ticket labeling and detail extraction combined, and Luna scored 46/50.
+
+[![Held-out general and domain-specific evaluation scores](visuals/png/4.6-final-evaluation-comparison.png)](visuals/svg/4.6-final-evaluation-comparison.svg)
+
+### 4.7 · Time to first text and full reply
+
+Shows the 95th-percentile wait for the first text and the full reply as load increased. At 125 simultaneous requests, EC2 started replying sooner and Luna finished sooner.
+
+[![95th-percentile time to first text and full reply under load](visuals/png/4.7-hosted-latency.png)](visuals/svg/4.7-hosted-latency.svg)
 
 ## Reproduce the experiments
 

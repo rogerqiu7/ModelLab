@@ -70,6 +70,19 @@ The profiling logs lack resolved model revisions. The project also saved two Qwe
 
 The tables use the retail support run with Terra ratings and the full general run for each model. Each run has a `summary.json` scorecard and a `cases.jsonl` file with prompts, replies, answer keys, timings, and any Terra comments. [Dataset manifest](data/evaluation/manifest.json) · [Evaluation commands](commands.md#phase-15--evaluation-runner)
 
+### Evaluation methods
+
+The retail support evaluation has four types of cases and five scored outputs. Each policy question yields both a decision and an explanation, which we score separately. [General questions](data/evaluation/general_dev.jsonl) · [Retail support task definitions](data/retailer/tasks.md) · [Worked examples](data/retailer/examples.jsonl)
+
+| Task | Evaluation technique | How we evaluate it | Examples |
+| --- | --- | --- | --- |
+| **General questions** | General capability evaluation | Check the answer and its format against the answer key. | **Q** A box has 7 stacks of 13 envelopes. How many envelopes are in the box? Answer with a number.<br>**A** `91` |
+| **Ticket labels** | Single-label, multi-class classification | Count exact matches to the expected label. | **Q** What label fits a package marked delivered that the customer cannot find?<br>**A** `missing_package` |
+| **Detail extraction** | Structured information extraction (slot filling) | Require valid JSON with the expected fields and values. | **Q** Extract the details from “I was charged twice for the laptop on order 0058321.”<br>**A** `{"order_id":"0058321","product":"laptop","issue":"duplicate_charge"}` |
+| **Policy decisions** | Policy-conditioned decision classification | Match the opening decision to the answer key. | **Q** Can I return unopened headphones delivered 30 days ago? The store accepts returns through day 30.<br>**A** `eligible` |
+| **Policy explanations** | Grounded explanation generation | Terra rates how well the explanation matches the facts and policy (1–5). | **Q** Why can I return those headphones?<br>**A** The headphones are unopened, and day 30 is still within the return window. |
+| **Written support replies** | Open-ended customer-support response generation | Terra rates the reply with a rubric (1–5). Charts show correctness. | **Q** My package is two days late. Can you tell me what is going on? Tracking shows it is still in transit.<br>**A** I’m sorry your package is late. Tracking shows it’s still in transit, and I can check for an update. |
+
 ### Local model lineup
 
 Rank follows the measured general development score. Weight downloads are the published checkpoint files on disk. GPU memory figures appear in the timing table.
@@ -617,14 +630,17 @@ Stage 4 deployment comparison. [Saved scorecard](results/evaluation/20261228T145
 
 | Model | General /50 | Ticket labels /25 | Detail extraction /25 | Policy decisions /25 | Terra policy correctness /5 | Terra support correctness /5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original Qwen3 (E0), evaluated later | 24 | 24 | 16 | 14 | 3.28 | 3.40 |
 | E4, beta 0.1 | 26 | 24 | 22 | 17 | 3.80 | 4.04 |
 | GPT-6 Luna | 49 | 25 | 21 | 18 | 4.08 | 4.68 |
+
+The E0 follow-up used the same 4-bit Qwen3 revision, prompts, answer keys, and 128-token cap as local E4. All 150 cases completed on the laptop with zero request errors. GPT-6.1 Terra scored all 50 policy explanations and written replies with the same rubric. All 50 reviews were new API calls. [E0 scorecard](results/evaluation/20261231T134134-e0-frozen-comparison-2d4d4480/comparison.json) · [Reviewed replies](results/evaluation/20261231T134134-e0-frozen-comparison-2d4d4480/retail_reviewed_cases.jsonl)
 
 ## Stage 4 — Cloud inference and economic evaluation
 
 ### Stage 4.1 — AWS preflight
 
-The single-GPU EC2 deployment moved from `us-east-1` to Oregon (`us-west-2`) after EC2
+The single-GPU EC2 deployment moved from `us-east-1` to `us-west-2` after EC2
 capacity errors.
 
 | Check | Observed result |
@@ -658,20 +674,20 @@ capacity errors.
 | GPU | `nvidia-smi` reported one NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, CUDA UMD `13.5`, and 0 MiB in use. |
 | Python smoke test | `/home/ssm-user/modellab/hello_world.py` ran and printed `Hello from ModelLab on EC2!`. |
 
-[Oregon launch commands](commands.md#phase-43--prepare-and-launch-the-ec2-deployment) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
+[Launch commands for `us-west-2`](commands.md#phase-43--prepare-and-launch-the-ec2-deployment) · [vLLM smoke test](commands.md#phase-44--start-vllm-and-smoke-test-the-endpoint)
 
 ### Stage 4.4 — vLLM deployment smoke test
 
 | Check | Observed result |
 | --- | --- |
-| Docker Engine | The Oregon server reported `29.10.2`. |
+| Docker Engine | The server in `us-west-2` reported `29.10.2`. |
 | Initial image pulls | Both attempts to unpack `vllm/vllm-openai:v0.24.0` failed with `no space left on device` under `/var/lib/containerd`. |
-| Disk recovery | The user expanded the Oregon boot disk to 150 GiB and grew its ext4 root partition and filesystem online. Before retrying the pull, `df` reported 145 GiB total, 51 GiB used, and 94 GiB available on the filesystem containing `/var/lib/containerd`, up from 22 GiB available before the resize. |
+| Disk recovery | The user expanded the EC2 boot disk in `us-west-2` to 150 GiB and grew its ext4 root partition and filesystem online. Before retrying the pull, `df` reported 145 GiB total, 51 GiB used, and 94 GiB available on the filesystem containing `/var/lib/containerd`, up from 22 GiB available before the resize. |
 | Image digest | The retry succeeded. Docker reported `vllm/vllm-openai@sha256:251eba5cc7c12fed0b75da22a9240e582b1c9e39f6fbc064f86781b963bd814f`. |
 | GPU inside Docker | At 12:30 UTC on December 30, 2026, `nvidia-smi` inside the vLLM image detected the NVIDIA L4 with 23,034 MiB visible, driver `620.70.10`, and CUDA UMD `13.5`. |
 | First vLLM startup | Both copied adapter files passed their hash checks. The pinned base loaded with bitsandbytes and BF16, and vLLM reported 2.75 GiB for model loading and 16.72 GiB available for the KV cache. CUDA graph capture then hit a GPU out-of-memory error during a bitsandbytes operation. The server did not finish starting. |
 | Startup retry | The server came up with `--gpu-memory-utilization 0.75`, leaving more room for graph capture and temporary buffers. |
-| Endpoint smoke test | From the laptop through the Oregon Session Manager tunnel, `python -m checks.check_ec2_endpoint` found `e4`, received `ModelLab OK` from one request, and observed **6.688 s** of overlap between text chunks from two concurrent streams. Both streams ended with `length` at the 128-token cap. This was a functional check. |
+| Endpoint smoke test | From the laptop through the Session Manager tunnel to `us-west-2`, `python -m checks.check_ec2_endpoint` found `e4`, received `ModelLab OK` from one request, and observed **6.688 s** of overlap between text chunks from two concurrent streams. Both streams ended with `length` at the 128-token cap. This was a functional check. |
 
 ### Stage 4.5 — Hosted development comparison
 
@@ -682,7 +698,7 @@ reviews. Laptop-observed request time was
 0.581 s at the median and 0.744 s at the slowest of the four.
 [Saved comparison](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/comparison.md) · [Run summary](results/evaluation/20261230T132947-ec2-e4-sahara_dev-a3cde5db/summary.json)
 
-The full Oregon run completed 50 of 50 cases with zero request errors and
+The full run in `us-west-2` completed 50 of 50 cases with zero request errors and
 24 completed Terra reviews, including 18 cache hits. The case IDs, prompts,
 and answer keys matched the saved laptop run. Both systems answered all 38
 cases with answer keys correctly. The replies matched exactly on 44 cases,
@@ -737,6 +753,22 @@ comparison. The one-case edge for EC2 E4 on these 50 cases supports
 testing comparable workloads in Stage 4.7. Measure latency, throughput,
 and failures under load before calculating break-even in Stage 4.8.
 [Held-out evaluation command](commands.md#phase-46--compare-hosted-e4-on-the-frozen-sahara-set)
+
+#### Final evaluation of general and domain-specific tasks
+
+The final evaluation used the same 50 general questions and 100 retail support cases for all three models. Base Qwen3 ran on the laptop. Qwen3 + SFT + DPO ran on the laptop for general questions and on EC2 for domain-specific tasks.
+
+| Measure | Qwen3 base (E0) | Qwen3 + SFT + DPO | GPT-6 Luna API |
+| --- | ---: | ---: | ---: |
+| General questions | 24/50 | 26/50 | 49/50 |
+| Ticket labels | 24/25 | 25/25 | 25/25 |
+| Detail extraction | 16/25 | 22/25 | 21/25 |
+| Policy decisions | 14/25 | 17/25 | 18/25 |
+| Policy explanations (Terra correctness) | 3.28/5 | 3.76/5 | 4.08/5 |
+| Written support replies (Terra correctness) | 3.40/5 | 4.08/5 | 4.68/5 |
+| **Ticket labeling and detail extraction combined** | **40/50** | **47/50** | **46/50** |
+
+[Figure 4.6](visuals/svg/4.6-final-evaluation-comparison.svg) · [Base Qwen3 scorecard](results/evaluation/20261231T134134-e0-frozen-comparison-2d4d4480/comparison.json) · [Final general scores](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) · [Hosted retail support scorecard](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/summary.json)
 
 ### Stage 4.7 — Hosted speed and capacity
 
@@ -808,12 +840,12 @@ reported. At Standard API rates of $0.10 per million uncached input tokens
 and $0.50 per million output tokens, that is about **$32.54 per million
 requests**. [Measured Luna usage](results/benchmarks/20261230T150730-hosted-serving-18c6867f/summary.json) · [Luna pricing](https://developers.openai.com/api/docs/models/gpt-6-luna#pricing)
 
-One Oregon `g6.xlarge` costs **$0.8048 per hour for compute**. The 150 GiB
+One `g6.xlarge` in `us-west-2` costs **$0.8048 per hour for compute**. The 150 GiB
 gp3 boot disk adds about **$12 per month** at $0.08 per GB-month, and the
 deployment's public IPv4 address adds **$0.005 per hour** while assigned. That
 works out to about **$0.83 per running hour** when the disk is spread over
 a 730-hour month. The estimates below exclude load balancing, data
-transfer, taxes, and spare capacity. [Oregon EC2 price](https://comparecloudservices.com/providers/aws/services/amazon-ec2/pricing/g6-xlarge) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [IPv4 pricing](https://aws.amazon.com/vpc/pricing/)
+transfer, taxes, and spare capacity. [EC2 price for `us-west-2`](https://comparecloudservices.com/providers/aws/services/amazon-ec2/pricing/g6-xlarge) · [EBS pricing](https://aws.amazon.com/ebs/pricing/) · [IPv4 pricing](https://aws.amazon.com/vpc/pricing/)
 
 Each row is a full hour at the stated load. To price the **same number of
 questions** on both services, we use the EC2 test as a reference: 125
@@ -882,9 +914,10 @@ token mix and about **$603/month** for compute, disk, and IP. For example,
 The monthly total drives the API bill. How busy the busiest hour gets
 determines how many EC2 servers need to be available.
 
-At the 100-request load in the table, dividing the cost by the expected
-number of correct answers gives about **$4.05 per million correct answers
-on EC2** and **$35.37 on Luna**. This uses the frozen ticket-labeling and
+At the 100-request load in the table, the estimate is **$3.81 per million
+requests on EC2** (including disk and IP) and **$32.54 on Luna**. Dividing
+cost by the expected number of correct answers gives **$4.05 per million
+correct answers on EC2** and **$35.37 on Luna**. This uses the frozen ticket-labeling and
 extraction scores of **47/50** and **46/50**, respectively. The estimate
 applies to those structured tasks. Luna scored higher on customer-facing
 support replies. [Held-out quality comparison](#stage-46--hosted-held-out-retail-support-evaluation)
@@ -917,7 +950,7 @@ The SFT comparison showed the largest improvement on the shared development case
 ### Evidence limits for the paper
 
 - **What caused the training gains.** E2 measures the combined effect of SFT and the reviewed teacher-response dataset. The study has no SFT control trained only on independently authored answers. The five full training runs used seed 42. The adapter and beta comparisons capture one training run per setting. [SFT results](#stage-24--full-e2-qlora-run) · [Training variants](#stage-33--queryvalue-adapter-and-dpo-beta-variants)
-- **Which models ran on the frozen sets.** The original Qwen3 and SFT checkpoints have matched development results. The frozen general and retail support sets compare selected E4 with Luna. EC2 E4 also ran on the retail support set. DeepSeek was benchmarked on the development sets and served as the teacher. A held-out E4-versus-DeepSeek comparison and held-out before-and-after checkpoint comparisons remain unmeasured. [Development scorecard](#before-and-after-development-comparison) · [Frozen evaluation](#stage-37--frozen-final-evaluation) · [Hosted held-out evaluation](#stage-46--hosted-held-out-retail-support-evaluation)
+- **Which models ran on the frozen sets.** The frozen general and retail support sets compare local E0, local E4, and Luna. EC2 E4 also ran on the retail support set. The SFT-only checkpoints and DeepSeek have development results, so the frozen sets measure the combined training change from E0 to E4. [Development scorecard](#before-and-after-development-comparison) · [Frozen evaluation](#stage-37--frozen-final-evaluation) · [Hosted held-out evaluation](#stage-46--hosted-held-out-retail-support-evaluation)
 - **How quality was scored.** The retail support cases are synthetic. Scores against answer keys also depend on following the requested response format. Open-ended correctness scores come from one judge model and rubric, with case-level spot checks. The main evaluation has no independently scored human rating set. [Scoring rules](#scores) · [Judge discrepancy](#stage-35--what-changed-in-the-replies) · [Locked settings](#stage-36--selected-checkpoint-and-final-evaluation-settings)
 - **How far capacity and cost estimates travel.** The load tests repeated 50 short prompts on one L4, with 125 concurrent requests tested in a short sweep and the longer run at 100. Fleet sizing projects from one instance. The economics cover inference for the tested workload at the recorded prices and traffic assumptions. Production traffic, longer conversations, operational labor, and redundancy are outside these estimates. [Capacity measurements](#stage-47--hosted-speed-and-capacity) · [Cost model](#stage-48--inference-cost-and-break-even)
 
@@ -927,6 +960,29 @@ The first figure compares the eight development models on 25 general questions, 
 
 | Figure | Exports |
 | --- | --- |
-| Eight-model development benchmark | [SVG](visuals/1.5-model-evaluation-comparison.svg) · [PNG](visuals/1.5-model-evaluation-comparison.png) |
+| Eight-model benchmark before ModelLab training | [SVG](visuals/svg/1.5-model-evaluation-comparison.svg) · [PNG](visuals/png/1.5-model-evaluation-comparison.png) |
 
 [Plotting script](visuals/visualizations.py) · [Regeneration command](commands.md#phase-52--regenerate-research-figures)
+
+## Stage 5.3 — Paper figures
+
+| Figure | Supporting runs | Exports |
+| --- | --- | --- |
+| Fine-tuning all linear layers vs. query and value layers | [E2 training](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) · [E2-QV training](results/training/20261228T133128-qwen3-4bit-e2-qv-23a225aa/summary.json) · [Shared development scorecard](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) | [SVG](visuals/svg/3.3-adapter-layer-comparison.svg) · [PNG](visuals/png/3.3-adapter-layer-comparison.png) |
+| How preference strength affected answer quality | [Shared development scorecard](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Beta variants and training runs](#stage-33--queryvalue-adapter-and-dpo-beta-variants) | [SVG](visuals/svg/3.3-preference-strength-comparison.svg) · [PNG](visuals/png/3.3-preference-strength-comparison.png) |
+| Answer quality before and after training | [Shared development scorecard and run paths](results/evaluation/20261228T140348-stage3-dev-3173eb37/comparison.json) · [Before-and-after results](#before-and-after-development-comparison) | [SVG](visuals/svg/3.4-post-training-comparison.svg) · [PNG](visuals/png/3.4-post-training-comparison.png) |
+| Where requests go: EC2 and the Luna API | [EC2 launch and firewall](#stage-43--ec2-launch-and-smoke-test) · [Deployment smoke test](#stage-44--vllm-deployment-smoke-test) · [Container, storage mounts, and port mapping](deployment/serve_e4.sh) · [Benchmark routing and workload](commands.md#phase-47--benchmark-hosted-e4-and-luna-under-load) | [SVG](visuals/svg/4.4-cloud-serving-diagram.svg) · [PNG](visuals/png/4.4-cloud-serving-diagram.png) |
+| Final evaluation of general and domain-specific tasks | [Original Qwen3 on the laptop](results/evaluation/20261231T134134-e0-frozen-comparison-2d4d4480/comparison.json) · [General questions on trained Qwen3 and Luna](results/evaluation/20261228T145738-stage3-final-4efd9a02/comparison.json) · [Domain-specific cases on EC2 Qwen3 and Luna](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/summary.json) | [SVG](visuals/svg/4.6-final-evaluation-comparison.svg) · [PNG](visuals/png/4.6-final-evaluation-comparison.png) |
+| How long users wait for the first text and full reply | [Hosted speed and capacity and source runs](#stage-47--hosted-speed-and-capacity) · [Matched 125–175 request sweep](results/benchmarks/20261230T143700-hosted-serving-20989efd/summary.json) | [SVG](visuals/svg/4.7-hosted-latency.svg) · [PNG](visuals/png/4.7-hosted-latency.png) |
+| Replies per second and request failures under load | [Hosted speed and capacity and source runs](#stage-47--hosted-speed-and-capacity) · [Longer EC2 run at 100](results/benchmarks/20261230T140942-hosted-serving-ed906d8e/summary.json) | [SVG](visuals/svg/4.7-hosted-throughput-and-failures.svg) · [PNG](visuals/png/4.7-hosted-throughput-and-failures.png) |
+| Projected hourly serving cost and EC2 servers needed | [Pricing and fleet sizing assumptions](#stage-48--inference-cost-and-break-even) · [Luna token usage](results/benchmarks/20261230T150730-hosted-serving-18c6867f/summary.json) · [EC2 capacity at 125 simultaneous requests](results/benchmarks/20261230T143700-hosted-serving-20989efd/summary.json) | [SVG](visuals/svg/4.8-hosted-hourly-cost-and-servers.svg) · [PNG](visuals/png/4.8-hosted-hourly-cost-and-servers.png) |
+| Projected serving cost per request and per correct answer | [Traffic and pricing assumptions](#stage-48--inference-cost-and-break-even) · [Luna token usage](results/benchmarks/20261230T150730-hosted-serving-18c6867f/summary.json) · [Matched EC2 capacity benchmark](results/benchmarks/20261230T143700-hosted-serving-20989efd/summary.json) · [Held-out structured task scores](results/evaluation/20261230T133917-ec2-e4-sahara_final-a658bc3a/summary.json) | [SVG](visuals/svg/4.8-cost-per-request-and-correct-answer.svg) · [PNG](visuals/png/4.8-cost-per-request-and-correct-answer.png) |
+
+### Supporting figures
+
+| Figure | Supporting runs | Exports |
+| --- | --- | --- |
+| Retail support accuracy, speed, and GPU memory | [Development run files](#run-files) · [Timing and memory measurements](#inference-timing-and-memory) | [SVG](visuals/svg/1.5-retail-support-accuracy-speed-memory.svg) · [PNG](visuals/png/1.5-retail-support-accuracy-speed-memory.png) |
+| How supervised fine-tuning learned the example answers | [E2 training and validation](results/training/20261227T173947-qwen3-4bit-e2-5987e03f/summary.json) | [SVG](visuals/svg/2.4-supervised-fine-tuning-learning-curve.svg) · [PNG](visuals/png/2.4-supervised-fine-tuning-learning-curve.png) |
+| What supervised fine-tuning fixed and missed | [Matched E0 and E2 runs](results/evaluation/20261227T181115-e0-e2-f47e79c4/comparison.json) · [Case-level findings](#stage-26--what-changed-in-the-replies) | [SVG](visuals/svg/2.6-answers-fixed-and-missed-after-fine-tuning.svg) · [PNG](visuals/png/2.6-answers-fixed-and-missed-after-fine-tuning.png) |
+| How preference training learned to rank replies | [E4 training and validation](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) | [SVG](visuals/svg/3.2-preference-training-learning-curve.svg) · [PNG](visuals/png/3.2-preference-training-learning-curve.png) |

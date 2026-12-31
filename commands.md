@@ -479,6 +479,30 @@ model IDs, locked fingerprints, and run paths. Each suite folder contains
 Use those replies to record representative errors by task and put the
 completed scorecard at the end of Stage 3.7 in `results.md`.
 
+### Add the original Qwen3 baseline to the frozen comparison
+
+From the repository root with the verified environment active, run the
+original Qwen3 without a trained adapter on the same final suites. These
+commands use the locked base revision and reply cap. They need the local
+GPU and cached Qwen3 weights. Each run saves `cases.jsonl` and `summary.json`
+under `results/evaluation/` and prints its run folder.
+
+```powershell
+python -c "from evaluation.compare_final import QWEN_REVISION, MAX_NEW_TOKENS; from evaluation.run import run_evaluation; run_evaluation('qwen3', 'general_final', checkpoint='E0', revision=QWEN_REVISION, max_new_tokens=MAX_NEW_TOKENS)"
+python -c "from evaluation.compare_final import QWEN_REVISION, MAX_NEW_TOKENS; from evaluation.run import run_evaluation; run_evaluation('qwen3', 'sahara_final', checkpoint='E0', revision=QWEN_REVISION, max_new_tokens=MAX_NEW_TOKENS)"
+```
+
+With approval for paid Terra reviews and `OPENAI_API_KEY` configured, replace
+`GENERAL_RUN` and `RETAIL_RUN` with the two saved run folders. The command
+checks the prompts against the locked final comparison, reuses exact cached
+reviews, and permits up to 50 paid reviews on cache misses. Expect 50 scored
+reviews and a new `e0-frozen-comparison` run folder with `comparison.json`
+and `retail_reviewed_cases.jsonl`.
+
+```powershell
+python -m evaluation.review_final_e0 GENERAL_RUN RETAIL_RUN --allow-api
+```
+
 ## Phase 4.1 — Verify AWS access
 
 From laptop PowerShell, switch to `ModelLabEC2Operator` in the AWS Console
@@ -835,4 +859,4 @@ python -m pip install matplotlib==3.11.2
 python visuals/visualizations.py
 ```
 
-Expect `Saved visuals/1.5-model-evaluation-comparison.svg and visuals/1.5-model-evaluation-comparison.png`. The script writes a vector SVG and a 300 dpi PNG preview next to the source in `visuals/`. Run the same command to regenerate the exports. [Figure and supporting runs](results.md#stage-52--reproducible-figures)
+Expect a `Saved` line for each figure. The script writes vector exports to `visuals/svg/` and 300 dpi previews to `visuals/png/`. Run the same command to regenerate both formats. [Benchmark figure](results.md#stage-52--reproducible-figures) · [Paper and supporting figures](results.md#stage-53--paper-figures)
