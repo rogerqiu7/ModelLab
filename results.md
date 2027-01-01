@@ -606,6 +606,17 @@ repository revision `caf44d130ae19ca3ffd83465e8796e71569dc421`. The evaluation
 manifest itself is pinned at normalized-text SHA-256
 `c750bcd9d6224aecbf598310d2f77270326d44b16da6f5a418bd046162285044`.
 
+### E4 release status
+
+| Item | Record |
+| --- | --- |
+| Selected artifact | [E4 training run](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/summary.json) · [Local adapter directory](results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter) |
+| Release contents | `adapter_model.safetensors` (66,126,768 bytes), `adapter_config.json`, and the [E4 model card](deployment/huggingface/e4/README.md). The adapter config pins the upstream Qwen3 revision listed above. |
+| Local release check | Both adapter file hashes matched the selected checkpoint record. The model card example ran on the RTX 5050 with the cached base and local E4 files. It correctly told the customer that the unopened laptop delivered 12 days ago was within the 30-day return window. |
+| Hugging Face | [Public E4 model repo](https://huggingface.co/rogerqiu77/modellab-qwen3-4b-e4-sft-dpo) · [Release commit `ddb2dca041f7badbdb3ae8eecab9ca6d194b569b`](https://huggingface.co/rogerqiu77/modellab-qwen3-4b-e4-sft-dpo/commit/ddb2dca041f7badbdb3ae8eecab9ca6d194b569b) |
+| Public release check | The repo was public and ungated. Both adapter files downloaded without credentials, matched the SHA-256 hashes above, and loaded on the RTX 5050 with the cached base. The model generated the expected reply on the model card's return-policy example. |
+| License | The published card declares `apache-2.0`. The release commit does not include a standalone copy of the license text. |
+
 ### Stage 3.7 — Frozen final evaluation
 
 E4 and GPT-6 Luna completed the same 50 general questions and 100 retail support

@@ -4,7 +4,11 @@ Can a small model trained on a laptop match the customer-support quality of a pr
 
 **Research paper**
 
-*Small Models, Big Savings? Evaluating Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Cloud-Hosted Open-Weight LLMs*
+*Small Models, Big Savings? Evaluating Knowledge Distillation, Supervised Fine-Tuning, and Direct Preference Optimization for Cost-Efficient Cloud-Hosted Open-Weight LLMs*
+
+## Model weights
+
+E4 is the selected Qwen3-4B-Instruct-2507 adapter trained with SFT and DPO. [Download E4 on Hugging Face](https://huggingface.co/rogerqiu77/modellab-qwen3-4b-e4-sft-dpo) · [Verified release and checksums](results.md#e4-release-status) · [Loading example](deployment/huggingface/e4/README.md#load-the-adapter)
 
 ## Technology stack
 

@@ -860,3 +860,42 @@ python visuals/visualizations.py
 ```
 
 Expect a `Saved` line for each figure. The script writes vector exports to `visuals/svg/` and 300 dpi previews to `visuals/png/`. Run the same command to regenerate both formats. [Benchmark figure](results.md#stage-52--reproducible-figures) · [Paper and supporting figures](results.md#stage-53--paper-figures)
+
+## Publish the E4 adapter on Hugging Face
+
+From the repository root on the laptop, use the [activated project environment](#create-and-activate-the-environment), the local E4 checkpoint, and a Hugging Face account with write access to the destination namespace. Replace `your-hf-namespace` with your Hub username or organization. The upload itself needs no GPU. [Hub CLI reference](https://huggingface.co/docs/huggingface_hub/en/package_reference/cli)
+
+### Stage and check the files
+
+Copy the E4 weights, adapter config, and model card into a staging folder under `%TEMP%`. Check the two hashes against the [selected checkpoint record](results.md#stage-36--selected-checkpoint-and-final-evaluation-settings). The listing should contain exactly the three release files.
+
+```powershell
+New-Item -ItemType Directory -Path "$env:TEMP/modellab-e4-release" -Force
+Copy-Item -Path 'results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/adapter_config.json','results/training/20261227T222838-qwen3-dpo-e4-9aa209c2/adapter/adapter_model.safetensors','deployment/huggingface/e4/README.md' -Destination "$env:TEMP/modellab-e4-release"
+Get-ChildItem -Force -LiteralPath "$env:TEMP/modellab-e4-release"
+Get-FileHash -Algorithm SHA256 -Path "$env:TEMP/modellab-e4-release/adapter_config.json","$env:TEMP/modellab-e4-release/adapter_model.safetensors" | Format-List Hash,Path
+```
+
+### Create, upload, and verify the model repo
+
+In the staged model card, replace `your-hf-namespace` with the publisher's namespace and set the chosen adapter license in the YAML metadata. Include any files required by that license. Run `hf auth login` with a [write-capable token](https://huggingface.co/settings/tokens) the first time. `hf auth whoami` should show the intended publisher. Use `hf repos create` once per new model repo. The upload creates a Hub commit and prints the destination URL.
+
+```powershell
+hf auth login
+hf auth whoami
+hf repos create your-hf-namespace/modellab-qwen3-4b-e4-sft-dpo --public
+hf upload your-hf-namespace/modellab-qwen3-4b-e4-sft-dpo "$env:TEMP/modellab-e4-release" . --commit-message "Release the ModelLab E4 adapter"
+```
+
+Open the model page in a signed-out browser to check that the card and files are publicly accessible. The commands below download the original E4 release to `%TEMP%` without sending the saved login token. For a future release, substitute the repo ID and full commit SHA from the upload. Compare the downloaded hashes with the staged files. On the laptop, run the [model card loading example](deployment/huggingface/e4/README.md#load-the-adapter) with that repo and commit. Expect a generated reply. Record the verified Hub URL and commit in [results.md](results.md#e4-release-status), and link the public model from [README.md](README.md#model-weights).
+
+```powershell
+$env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'
+hf download rogerqiu77/modellab-qwen3-4b-e4-sft-dpo --revision ddb2dca041f7badbdb3ae8eecab9ca6d194b569b --local-dir "$env:TEMP/modellab-e4-verify"
+Remove-Item Env:HF_HUB_DISABLE_IMPLICIT_TOKEN
+Get-FileHash -Algorithm SHA256 -Path "$env:TEMP/modellab-e4-verify/adapter_config.json","$env:TEMP/modellab-e4-verify/adapter_model.safetensors" | Format-List Hash,Path
+```
+
+### Repeat for a future release
+
+Select the evaluated checkpoint, verify its weights and config, and stage its adapter files with an updated model card in a fresh folder. Record the training run, pinned base revision, and inference settings. For another version of the same model, upload to the existing repo and record the new commit SHA alongside the old one so earlier releases remain reproducible. Use a separate repo for a separately named model. Repeat the download and inference checks for every release.
