@@ -899,3 +899,29 @@ Get-FileHash -Algorithm SHA256 -Path "$env:TEMP/modellab-e4-verify/adapter_confi
 ### Repeat for a future release
 
 Select the evaluated checkpoint, verify its weights and config, and stage its adapter files with an updated model card in a fresh folder. Record the training run, pinned base revision, and inference settings. For another version of the same model, upload to the existing repo and record the new commit SHA alongside the old one so earlier releases remain reproducible. Use a separate repo for a separately named model. Repeat the download and inference checks for every release.
+
+## Publish the Sahara dataset on Hugging Face
+
+Run from the repository root on the laptop with the project environment active and write access to the destination Hugging Face namespace. The staging command creates a fresh folder under `%TEMP%` with 18 files, including the [dataset card](deployment/huggingface/sahara/README.md), original Sahara inputs and manifests, retailer policies and schemas, and two evaluation files formatted for the Hub viewer. Review the staged file list and provenance before uploading. Use a fresh folder name for a later release.
+
+```powershell
+python -m deployment.huggingface.stage_sahara --output "$env:TEMP/modellab-sahara-release-v1"
+Get-ChildItem -LiteralPath "$env:TEMP/modellab-sahara-release-v1" -Recurse -File
+hf auth whoami
+```
+
+Run `hf repos create` only for a new dataset repo. The upload prints the URL and commit. For updates, reuse the existing repo and update the commit message.
+
+```powershell
+hf repos create rogerqiu77/modellab-sahara --repo-type dataset --public
+hf upload rogerqiu77/modellab-sahara "$env:TEMP/modellab-sahara-release-v1" . --repo-type dataset --commit-message "Release ModelLab Sahara dataset v1.0"
+```
+
+Open the [dataset page](https://huggingface.co/datasets/rogerqiu77/modellab-sahara) signed out and check the `sft`, `dpo`, and `evaluation` configurations. The expected split counts are 300/64, 160/40, and 50/100. These commands download and verify the original release in `%TEMP%` without the saved token. For a future release, substitute its commit and record it alongside E4 in [results.md](results.md#sahara-dataset-release).
+
+```powershell
+$env:HF_HUB_DISABLE_IMPLICIT_TOKEN = '1'
+hf download rogerqiu77/modellab-sahara --repo-type dataset --revision 30e54d06d8a83cc66bbd10e8cea125b17ca145a2 --local-dir "$env:TEMP/modellab-sahara-verify-v1"
+hf cache verify rogerqiu77/modellab-sahara --repo-type dataset --revision 30e54d06d8a83cc66bbd10e8cea125b17ca145a2 --local-dir "$env:TEMP/modellab-sahara-verify-v1"
+Remove-Item Env:HF_HUB_DISABLE_IMPLICIT_TOKEN
+```

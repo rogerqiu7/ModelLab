@@ -617,6 +617,20 @@ manifest itself is pinned at normalized-text SHA-256
 | Public release check | The repo was public and ungated. Both adapter files downloaded without credentials, matched the SHA-256 hashes above, and loaded on the RTX 5050 with the cached base. The model generated the expected reply on the model card's return-policy example. |
 | License | The published card declares `apache-2.0`. The release commit does not include a standalone copy of the license text. |
 
+### Sahara dataset release
+
+Published the companion [ModelLab Sahara dataset](https://huggingface.co/datasets/rogerqiu77/modellab-sahara). The [verified release commit `30e54d06d8a83cc66bbd10e8cea125b17ca145a2`](https://huggingface.co/datasets/rogerqiu77/modellab-sahara/commit/30e54d06d8a83cc66bbd10e8cea125b17ca145a2) follows the initial upload and aligns the two evaluation viewer schemas. The underlying experiment files remain byte-for-byte copies. [Dataset card](deployment/huggingface/sahara/README.md) · [Publishing and verification commands](commands.md#publish-the-sahara-dataset-on-hugging-face)
+
+| Configuration | Published splits | Source |
+| --- | --- | --- |
+| SFT | 300 train, 64 validation | [Reviewed DeepSeek-drafted examples](data/training/stage2/teacher_manifest.json) |
+| DPO | 160 train, 40 validation | [Project-authored preference pairs](data/training/stage2/manifest.json) |
+| Evaluation | 50 dev, 100 test | [Project-authored retail-support benchmark](data/evaluation/manifest.json) |
+
+Verified anonymous access to the corrected commit. All 18 staged files matched by SHA-256, and both evaluation splits loaded in the Hub viewer with 50 development and 100 test rows.
+
+The [license update commit `a8d10e638284ccfb13bb62629089550abf40cf22`](https://huggingface.co/datasets/rogerqiu77/modellab-sahara/commit/a8d10e638284ccfb13bb62629089550abf40cf22) updates only the dataset card. Verified without signing in that the Hub metadata declares CC BY 4.0 and the published card matches the local copy. The dataset files, model license, and code license are unchanged.
+
 ### Stage 3.7 — Frozen final evaluation
 
 E4 and GPT-6 Luna completed the same 50 general questions and 100 retail support
