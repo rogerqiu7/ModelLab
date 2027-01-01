@@ -1,6 +1,6 @@
 # ModelLab
 
-Can a small model trained on a laptop match the customer-support quality of a proprietary model accessed through an API, at lower cost? The ModelLab study explored this question using **Sahara**, a fictional online retailer. We trained Qwen3 on reviewed Sahara examples with supervised fine-tuning, then used direct preference optimization to teach it which replies were better. We compared its ticket classifications, extracted details, policy decisions, and support replies with GPT-6 Luna on shared tests. The cloud inference evaluation used a single-GPU EC2 deployment to measure Qwen3's quality, response speed, and capacity, and estimate when it could cost less than Luna's API.
+Can a small model trained on a laptop match the customer-support quality of a proprietary model accessed through an API, at lower cost? The ModelLab study explored this question using **Sahara**, a fictional online retailer. We trained a small Qwen3 4B model on reviewed Sahara examples with supervised fine-tuning, then used direct preference optimization to teach it which replies were better. We compared its ticket classifications, extracted details, policy decisions, and support replies with GPT-6 Luna on shared tests. The cloud inference evaluation used a single-GPU EC2 deployment to measure Qwen3's quality, response speed, and capacity, and estimate when it could cost less than Luna's API.
 
 **Research paper**
 
